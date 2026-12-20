@@ -1,212 +1,163 @@
-# GeneradorWeb · generador-php (prototipo 0.8)
+# GeneradorWeb
 
-Servidor MCP que recibe el **contexto de la página** (de qué va, para quién) y la **lista de componentes** elegidos, y escribe una página PHP lista para un servidor LAMP. Funciona con Claude Code, GitHub Copilot (VS Code) y OpenAI Codex: los tres lanzan el servidor por stdio.
+GeneradorWeb crea páginas web para negocios (una panadería, un despacho de abogados, un taller…) hablando con un asistente de inteligencia artificial. Tú le cuentas de qué va tu negocio, eliges el aspecto y las secciones, y él escribe la web completa, lista para subir a tu hosting.
 
-Sigue las reglas de PHP de [duxman/agentes](https://github.com/duxman/agentes) (`php.md`, `php-seguridad.md`). El estilo es **propio** (clases `.ui-*`, tokens `--c-*`), sin nada de Cencora.
+No hace falta saber programar. Esta guía explica todo paso a paso.
 
-## Instalar (global, comando /GeneradorWeb)
+> ¿Eres programador? La documentación técnica está en [TECNICO.md](TECNICO.md).
 
-```
-git clone https://github.com/duxman/GeneradorWeb.git
-cd GeneradorWeb
-python3 instalar_global.py            # Python 3.10 o superior; al final pregunta, paso a paso, si quieres imágenes con IA
-```
+---
 
-Instala el servidor en `~/.generadorweb` (con su propio entorno virtual) y lo registra **para tu usuario**, así sirve en cualquier proyecto. Reinicia el cliente y escribe `/GeneradorWeb <de qué va la página>`.
+## 1. Qué necesitas antes de empezar
 
-| Cliente | Qué registra | Cómo se llama |
-|---|---|---|
-| Claude Code | servidor en `~/.claude.json`, comando `~/.claude/commands/GeneradorWeb.md` y skill `~/.claude/skills/generadorweb/` | `/GeneradorWeb` |
-| Copilot en VS Code | servidor en `mcp.json` del perfil de usuario y prompt `prompts/GeneradorWeb.prompt.md` | `/GeneradorWeb` |
-| Copilot CLI | servidor en `~/.copilot/mcp-config.json` y skill `~/.copilot/skills/generadorweb/` | `/generadorweb` |
-| (todos) | también `/GeneradorWebContenido` (skill `generadorweb-contenido`) para artículos, noticias y galería | |
-| Codex | bloque `[mcp_servers.GeneradorWeb]` en `~/.codex/config.toml`, skill `~/.agents/skills/generadorweb/` y prompt `~/.codex/prompts/GeneradorWeb.md` | `$generadorweb` o `/prompts:GeneradorWeb` |
+1. **Un asistente de IA para programar**, uno de estos tres (basta con uno):
+   - **Claude Code** (de Anthropic).
+   - **Visual Studio Code con GitHub Copilot**.
+   - **Codex** (de OpenAI).
+2. **Python 3.10 o más nuevo.** Es un programa gratuito que necesita el instalador.
+   - **Windows:** descárgalo de [python.org/downloads](https://www.python.org/downloads/). Al instalarlo, **marca la casilla «Add python.exe to PATH»** antes de pulsar «Install Now».
+   - **Mac:** descárgalo de la misma página e instálalo como cualquier programa.
+3. **Opcional:** una cuenta de [OpenRouter](https://openrouter.ai) si quieres que la IA cree las fotos de la web. Cada foto cuesta unos céntimos. Sin ella, la web sale con imágenes de ejemplo.
 
-Las skills van en minúsculas porque el estándar de skills no admite mayúsculas en el nombre; por eso en Claude Code y VS Code se añade además el comando con el nombre exacto `/GeneradorWeb`.
+---
 
-Opciones: `--simular` (muestra lo que haría), `--clientes claude,copilot,vscode,codex`, `--sin-venv` (usa tu Python; necesita `pip install mcp`), `--forzar` (sustituye un comando `GeneradorWeb` que no sea suyo). Antes de cambiar un archivo tuyo deja una copia `*.antes-generadorweb`. Repetir la instalación actualiza sin duplicar.
+## 2. Instalar GeneradorWeb
 
-Para quitarlo: `python3 desinstalar_global.py` (borra solo lo que puso, según `~/.generadorweb/manifiesto.json`).
+Solo se hace una vez.
 
-Instalación por proyecto (alternativa): `pip install .` y las configuraciones de `clientes/`. Opcional: `GENERADOR_PHP_RAIZ` limita dónde puede escribir.
+1. **Descarga GeneradorWeb.** En [github.com/duxman/GeneradorWeb](https://github.com/duxman/GeneradorWeb), pulsa el botón verde **«Code»** y después **«Download ZIP»**.
+2. **Descomprime el ZIP** en una carpeta fácil de encontrar, por ejemplo `Documentos\GeneradorWeb`.
+3. **Abre una ventana de comandos dentro de esa carpeta:**
+   - **Windows:** abre la carpeta en el Explorador, haz clic en la barra de la dirección (arriba), escribe `cmd` y pulsa Intro.
+   - **Mac:** abre la app Terminal, escribe `cd ` (con un espacio al final), arrastra la carpeta a la ventana y pulsa Intro.
+4. **Escribe esto y pulsa Intro:**
+   - **Windows:** `py instalar_global.py`
+   - **Mac:** `python3 instalar_global.py`
+5. **Contesta las preguntas.** El instalador te pregunta, paso a paso, si quieres fotos con IA. Si dices que sí:
+   - elige el proveedor (se recomienda OpenRouter);
+   - pega tu clave. No se verá en pantalla al pegarla, es normal;
+   - elige el modelo (te dice lo que cuesta cada foto);
+   - si quieres, haz una prueba creando una foto.
 
-## La web se configura con un JSON
+   Si no tienes clave todavía, di que no. Podrás activarlo más tarde (mira el apartado 8).
+6. **Cierra y vuelve a abrir** tu asistente (Claude Code, VS Code o Codex) para que vea GeneradorWeb.
 
-Todo lo configurable está en **`config/sitio.json`**, fuera de `public/`: nombre, título, descripción, logo, teléfono, correo, dirección, horario, redes, menú, noticias, imágenes de la galería, estilo, gama y las secciones de cada página. Para cambiar la web solo se edita ese archivo; las páginas de `public/` son tres líneas que lo leen (`src/web.php`).
+---
 
-El estándar (qué hay que aportar, dónde van las imágenes y un ejemplo completo) está en [`generador_php/ESTANDAR.md`](generador_php/ESTANDAR.md), que se copia a cada proyecto como `config/LEEME.md`. Junto al JSON va `sitio.schema.json`, para que VS Code avise y complete al editar. Comprobarlo: `python -m generador_php validar config/sitio.json`.
+## 3. Crear tu primera web
 
-## Webs de ejemplo
+Hay dos formas. Elige la que te resulte más cómoda.
 
-En [`ejemplos/`](ejemplos/LEEME.md) hay cinco webs completas, cada una con su `encargo.json` y la web generada: panadería, abogados, electricistas, juguetería y taller de coches. Para probar una, `php -S localhost:8000 -t ejemplos/taller/public`.
+### Forma A: hablando con el asistente
 
-## Encargo del diseñador
+1. Crea una carpeta vacía para tu web, por ejemplo `Documentos\Web-Panaderia`.
+2. Abre esa carpeta en tu asistente.
+3. Escribe el comando con una frase sobre tu negocio:
+   - **Claude Code y VS Code:** `/GeneradorWeb web para mi panadería artesana de Huesca`
+   - **Codex:** `$generadorweb web para mi panadería artesana de Huesca`
+4. El asistente te enseña los estilos, los colores y las secciones posibles, y **te pregunta qué prefieres**. No crea nada hasta que elijas.
+5. Contesta a lo que te pregunte (teléfono, dirección, horario…). Lo que no sepas, déjalo: se puede cambiar después.
 
-[`editor-encargo.html`](editor-encargo.html) es el editor visual para el diseñador: se abre con doble clic en el navegador (no necesita internet ni servidor) y se rellena con clics: datos del negocio, contacto, estilo y gama eligiendo entre muestras, páginas y componentes desde una paleta, con un formulario para cada uno. Un contador avisa en todo momento de lo que falta y lo guarda solo en el navegador. «Rellenar lo que falta con ejemplos» pone lorem ipsum variado donde falte, para ver ya el formato y cambiarlo después; `generar_desde_encargo` con `rellenar_ejemplos` hace lo mismo al crear la web. Al terminar, «Descargar encargo.json» y dejarlo en la carpeta del proyecto. `crear_editor_encargo` (o `python -m generador_php editor-encargo /ruta/proyecto`) deja una copia en el proyecto. Ejemplo: [`ejemplos/encargo-panaderia.json`](ejemplos/encargo-panaderia.json), que se puede abrir con «Abrir encargo…».
+### Forma B: rellenando el editor visual
 
-Quien prefiera texto tiene la misma plantilla en Markdown: [`ENCARGO.md`](ENCARGO.md), marcando con `[x]` los componentes estándar de cada página y completando sus datos. `/GeneradorWeb` la revisa (`revisar_encargo`) y, si falta algo, dice exactamente qué y qué imágenes hay que entregar; si está completa, crea la web (`generar_desde_encargo`). Ejemplo rellenado: [`ejemplos/ENCARGO-panaderia.md`](ejemplos/ENCARGO-panaderia.md).
+Es útil si un diseñador o un cliente prepara la web, o si prefieres hacer clic a escribir.
 
-## Artículos e imágenes con IA desde el encargo
+1. En la carpeta de GeneradorWeb, abre **`editor-encargo.html`** con doble clic. Se abre en tu navegador y no necesita internet.
+2. Rellénalo con clics:
+   - los datos del negocio y del contacto;
+   - el estilo y los colores, viendo cómo queda cada uno;
+   - las páginas y sus secciones, que se añaden desde una paleta.
 
-En el editor, cada imagen tiene cuatro opciones: **Automática** (imagen de ejemplo), **Mi foto** (se sube dentro del encargo o se pone su ruta), **Crear con IA** (se escribe qué tiene que salir) y **Retocar mi foto con IA** (se sube la foto y se dice qué cambiar). El paso «Artículos e IA» permite marcar «Crear con IA todas las imágenes automáticas» (banner de la portada, noticias, galería, tarjetas…: la IA usa los textos de cada sección), un estilo de fotos común y la lista de artículos a escribir (título, idea, palabra clave, categoría, autor, si sale en portada y su imagen).
+   Un contador te dice en todo momento lo que falta. Lo que escribas se guarda solo en tu navegador.
+3. ¿Usas IA? En cada sección hay un botón **«Generar con IA desde una descripción»**. Escribes una sola frase, por ejemplo «portada con el obrador al amanecer», y la IA hace el resto.
+4. ¿Quieres verlo ya? El botón **«Rellenar lo que falta con ejemplos»** pone textos de relleno para ver el formato.
+5. Pulsa **«Descargar encargo.json»** y mueve ese archivo a la carpeta de tu web.
+6. Abre la carpeta en tu asistente y escribe: `/GeneradorWeb crea la web con el encargo`.
 
-**Todo desde una descripción.** Cada sección (portada, tarjetas, preguntas…), cada noticia, cada foto de la galería y cada artículo tiene el botón «Generar con IA desde una descripción»: se escribe una sola frase (p. ej. «Portada para una panadería artesana de Huesca, obrador al amanecer») y no se piden más datos. En el encargo queda como `"generar": "…"`. Al crear la web la sección sale con textos provisionales; luego el asistente escribe los textos de cada una a partir de esa frase y del contexto del encargo y los guarda con `rellenar_seccion` (que valida y prepara las imágenes de esa sección), y `generar_imagenes` crea las fotos. En los artículos basta la idea: el título lo pone el asistente.
+El asistente revisa el encargo. Si falta algo, te dice exactamente qué y qué fotos tienes que darle. Si está completo, crea la web.
 
-Al crear la web, lo que hay que generar se marca con una imagen provisional y se apunta en `contenido-pendiente.json` (raíz del proyecto, no se sube). Después, `plan_de_contenido` dice qué queda: el asistente escribe los artículos con el formato de siempre, y `generar_imagenes` crea las imágenes y cambia las rutas provisionales en `config/sitio.json` y en los artículos. `editar_imagen` retoca cualquier imagen ya puesta (el original queda en `originales/`).
+---
 
-Las imágenes necesitan una clave en el entorno del servidor MCP: `OPENAI_API_KEY` (modelo por defecto `gpt-image-2.6-flare`) `GEMINI_API_KEY` (`gemini-3.1-flash-image`) u `OPENROUTER_API_KEY` (`openai/gpt-image-2`: el mejor valorado en las comparativas de septiembre de 2026 y de los más baratos, y retoca fotos; vale cualquier modelo de imagen de OpenRouter, como `sourceful/riverflow-v2.5-pro` o `google/gemini-3.1-flash-image`). Opcionales: `GENERADORWEB_IMAGENES` (`openai`, `gemini` u `openrouter`, si hay varias) y `GENERADORWEB_MODELO_IMAGEN`. Lo más fácil es el asistente guiado: `python3 instalar_global.py --configurar-ia` (también se ofrece al instalar). Pregunta paso a paso si quieres IA, el proveedor (OpenRouter recomendado), la clave (no se ve al pegarla), el modelo con su precio y si quieres probarla creando una imagen; luego la deja en el bloque `env` del servidor en la configuración MCP de cada cliente. Reinstalar no la borra. Sin preguntas: `export OPENROUTER_API_KEY=...` y `--claves-ia`. La clave nunca se guarda en el proyecto. Cada imagen cuesta dinero: el asistente dice cuántas son y espera el visto bueno antes de crearlas. Sin clave, la web funciona con las imágenes de ejemplo.
+## 4. Las fotos con IA
 
-## Diseño: revisar_diseno, frontend-design e Impeccable
+Si activaste la IA, el asistente **siempre te dice antes cuántas fotos va a crear y qué saldrá en cada una**, porque cuestan dinero. No crea ninguna hasta que le digas que sí. Puedes cambiar el texto de una foto o quitarla de la lista.
 
-`revisar_diseno` pasa el detector de [Impeccable](https://impeccable.style) (Apache 2.0) por cada página generada. Revisa contraste, jerarquía de títulos, longitud de línea, texto diminuto, imágenes rotas, textos de relleno y los patrones típicos de webs hechas por IA. Devuelve los problemas por regla y dónde se arreglan en GeneradorWeb. Necesita php y Node.js; `npx` descarga el detector la primera vez. Con él se corrigió el CSS de los estilos y gamas en la 0.8:
-- contraste del acento y del enlace activo;
-- iconos sin recuadro;
-- sin rejilla de fondo en «tech»;
-- categoría del artículo en la línea de datos;
-- estrellas sin texto en degradado.
+También puede **retocar una foto tuya**: dile, por ejemplo, «retoca la foto del local para que tenga luz de mañana».
 
-Como complementos, el instalador ofrece (o `python3 instalar_global.py --complementos`) las skills [frontend-design](https://skills.sh/anthropics/claude-plugins-official/frontend-design) de Anthropic e Impeccable (`critique`, `audit`, `polish`…). `/GeneradorWeb` las usa si están, pero aplica sus mejoras solo por las vías del estándar: `sitio.json`, variante, estilo y gama, o componentes propios.
+---
 
-## Contenido: /GeneradorWebContenido
+## 5. Ver tu web en el ordenador
 
-Segundo comando para artículos, noticias e imágenes de la galería. Pide el texto o la imagen, dice dónde dejarla, revisa el formato y lo da de alta en `config/sitio.json`. Los artículos son ficheros HTML con cabecera en `contenido/articulos/`. Pueden llevar enlaces resaltados (`class="destacado"`) y botones, y se revisan etiqueta a etiqueta. Al pintarlos se vuelven a limpiar. Formato completo en [`generador_php/ESTANDAR.md`](generador_php/ESTANDAR.md).
+Las webs que crea GeneradorWeb usan PHP, el lenguaje que tienen casi todos los hostings. Para verla en tu ordenador antes de subirla:
 
-## Al empezar: elegir estilo y componentes
+- **Lo más fácil:** pídeselo al asistente: «arranca la web para verla». Después abre en tu navegador la dirección que te dé, normalmente http://localhost:8000.
+- Si te dice que falta PHP:
+  - **Windows:** instala [XAMPP](https://www.apachefriends.org), que trae PHP, y vuelve a pedírselo.
+  - **Mac:** pídele al asistente que te ayude a instalar PHP.
 
-`/GeneradorWeb` no genera nada hasta que eliges. Primero enseña los estilos, las gamas, las propuestas que encajan con tu web y el catálogo de componentes (`opciones_de_inicio`), y si quieres verlas, deja un muestrario en `muestrario/index.html` (`crear_muestrario`).
+Para ver ejemplos ya hechos, abre la carpeta `ejemplos`. Hay cinco webs de prueba: panadería, abogados, electricistas, juguetería y taller. El archivo [ejemplos/LEEME.md](ejemplos/LEEME.md) explica cómo abrirlas.
 
-## Componentes propios
+---
 
-Si hace falta una sección que no está en el catálogo, se crea a medida para el proyecto (`guia_componente_propio`, `crear_componente`): esquema en `config/componentes/`, PHP en `src/componentes_propios/` y CSS en `public/assets/css/propios/`. Al crearlo se rechaza todo lo que rompería el estilo elegido: colores o fuentes fijas, reglas fuera de `.ui-<nombre>` y `!important`. También lo que rompería la seguridad: salida sin escapar, estilos o scripts en línea y lectura de la petición. Así sigue al estilo y a la gama como los demás.
+## 6. Cambiar la web después
 
-## SEO, carpetas y despliegue
+Toda la web se guarda en **un solo archivo: `config/sitio.json`**, dentro de la carpeta de tu web. Ahí están los textos, el teléfono, el horario, las fotos, el estilo y los colores.
 
-- **SEO en todas las páginas**: canónica, Open Graph, un solo `h1`, schema.org del negocio (SEO local), FAQ y artículos, `robots.txt` y `sitemap.xml` desde el JSON, caché y compresión. `revisar_seo` (o `validar`) avisa de lo que falta para posicionar: URL, títulos, descripciones, palabra clave por página, datos del negocio local, texto e imágenes.
-- **GeoSEO según a quién va dirigida la web** (`sitio.alcance`, en el editor «¿A quién va dirigida la web?»): `local`, `comarcal`, `provincial`, `regional`, `nacional` o `internacional`, con la zona, otras zonas o países, el código de provincia o comunidad (`ES-HU`) y coordenadas. Cambia la ficha schema.org (`areaServed` y coordenadas), añade las metas `geo.*` en alcances locales a regionales y los consejos de `revisar_seo` (zona en la palabra clave, Google Business Profile, páginas por zona, artículos a nivel nacional, una web por idioma a nivel internacional).
-- **Carpetas de contenido** creadas al iniciar: `public/assets/img/{logo,portada,galeria,noticias,productos,equipo}` y `public/assets/docs`.
-- **Despliegue**: `preparar_despliegue` crea `desplegar.cmd`, `desplegar.sh`, `desplegar.py` y `despliegue.ini` (sftp, ftps, ftp; sin guardar la contraseña). Lo lanza la persona; solo sube lo nuevo o modificado desde la última subida (huellas en `.despliegue/estado.json`), `--simular` enseña qué subiría y `--todo` lo sube todo otra vez. Modo `fuera` (config/src/datos fuera de `public_html`) o `dentro` (`public_html/_privado`).
+- **Lo más fácil:** pídeselo al asistente, por ejemplo «cambia el horario: los sábados abrimos de 9 a 14» o «pon los colores en verde».
+- **Las fotos** van en la carpeta `public/assets/img/`, ordenadas en subcarpetas (logo, portada, galeria, noticias, productos, equipo). Copia la foto allí y dile al asistente cuál es y dónde va.
 
-## Herramientas MCP
+Para añadir **artículos, noticias o fotos a la galería**, usa el segundo comando:
+- **Claude Code y VS Code:** `/GeneradorWebContenido`
+- **Codex:** `$generadorweb-contenido`
 
-| Herramienta | Qué hace |
+Te pide el texto o la foto, te dice dónde dejarla y la añade a la web.
+
+---
+
+## 7. Subir la web a tu hosting
+
+1. Pídele al asistente: «prepara el despliegue». Te preguntará los datos de tu hosting: servidor, usuario y tipo de conexión. **No te pedirá la contraseña**, nunca se guarda.
+2. En la carpeta de tu web aparecerán unos archivos nuevos. El asistente **no sube nada**: lo haces tú cuando quieras.
+3. Para subirla:
+   - **Windows:** doble clic en **`desplegar.cmd`**.
+   - **Mac:** abre la Terminal en la carpeta de la web y escribe `./desplegar.sh`.
+
+   Te pedirá la contraseña del hosting en ese momento.
+4. La siguiente vez, solo se suben los archivos que hayan cambiado.
+
+**Antes de subirla**, cambia las imágenes de ejemplo por las tuyas. El asistente te avisa si quedan.
+
+---
+
+## 8. Actualizar, activar la IA o desinstalar
+
+- **Actualizar a una versión nueva:** descarga el ZIP otra vez (apartado 2), descomprímelo encima del anterior y repite el paso 4. Tus claves se conservan. **Antes, cierra tu asistente** (Claude Code, VS Code, Codex).
+- **Activar o cambiar las fotos con IA:** en la carpeta de GeneradorWeb, escribe
+  - **Windows:** `py instalar_global.py --configurar-ia`
+  - **Mac:** `python3 instalar_global.py --configurar-ia`
+- **Desinstalar:** `py desinstalar_global.py` (Windows) o `python3 desinstalar_global.py` (Mac). Solo borra lo que puso GeneradorWeb.
+
+---
+
+## 9. Si algo falla
+
+| Qué ves | Qué hacer |
 |---|---|
-| `proponer_pagina(contexto)` | Propone componentes, variantes y gama según el contexto (periódico, blog, portfolio, tienda, evento, restaurante, educación, turismo, inmobiliaria, moda o empresa) |
-| `opciones_de_inicio(categoria, destino)` | Lo que se enseña y se pregunta al empezar: estilos, gamas, propuestas y componentes |
-| `crear_muestrario(destino)` | Las propuestas en HTML en `<destino>/muestrario/` para verlas y elegir |
-| `listar_componentes(destino)` | Catálogo con variantes y esquema JSON de los datos de cada componente, más los propios del proyecto |
-| `guia_componente_propio` / `crear_componente(...)` | Reglas y creación de un componente a medida que cuadra con el estilo |
-| `listar_gamas` | Las 10 gamas de color |
-| `listar_estilos` | Los 8 estilos de página (más `base`) |
-| `listar_propuestas(categoria)` | 16 páginas completas listas para adaptar: 4 de noticias, 4 de tienda, 4 de presupuestos y 4 de negocio |
-| `vista_previa` | Devuelve el `config/sitio.json` que se escribiría, sin escribir nada |
-| `esquema_config` | JSON Schema del estándar de `config/sitio.json` |
-| `validar_config(config)` | Comprueba un `sitio.json` editado a mano |
-| `revisar_seo(config)` | Avisos de SEO y posicionamiento |
-| `crear_editor_encargo` / `crear_plantilla_encargo` / `revisar_encargo` / `generar_desde_encargo` | Encargo del diseñador: editor visual (encargo.json) o plantilla Markdown, qué falta y creación |
-| `formato_articulo` / `crear_articulo` / `revisar_articulo` / `registrar_articulo` | Artículos HTML con formato revisado |
-| `anadir_noticia` / `anadir_imagen_galeria` / `revisar_contenido` | Noticias, galería y revisión de todo el contenido |
-| `revisar_diseno(destino)` | Revisión de diseño con el detector de Impeccable sobre las páginas generadas |
-| `rellenar_seccion(destino, id, datos)` | Guarda los textos que escribe el asistente para una sección, noticia o foto pedida solo con una descripción |
-| `plan_de_contenido` / `generar_imagenes(destino, ids, textos)` / `editar_imagen(destino, imagen, texto)` | Artículos e imágenes pendientes del encargo; crear imágenes con IA (OpenAI, Gemini u OpenRouter) y retocar una existente |
-| `preparar_despliegue(destino, servidor, usuario, protocolo, ...)` | Crea los scripts para subir la web al hosting (no sube nada) |
-| `generar_pagina(contexto, componentes, destino, gama, estilo, datos, nombre, ...)` | Escribe la web en el proyecto; con otro `nombre` añade una página al mismo JSON |
+| «py no se reconoce» o «python no se reconoce» | Python no está instalado o falta la casilla «Add python.exe to PATH». Vuelve a instalar Python y márcala. |
+| «Permission denied» o «está siendo usado por otro proceso» al actualizar | Cierra Claude Code, VS Code y Codex y vuelve a ejecutar el instalador. |
+| El asistente no conoce `/GeneradorWeb` | Cierra el asistente del todo y vuelve a abrirlo. Si sigue igual, repite la instalación. |
+| Las fotos salen de ejemplo aunque pedí IA | Falta la clave. Activa la IA (apartado 8) y reinicia el asistente. |
+| La web no se ve en el navegador | Falta PHP (apartado 5). |
+| Algo de la web no te gusta | Díselo al asistente con tus palabras: «la portada es muy sosa», «quiero el menú centrado»… |
 
-`contexto` = `{"sitio", "descripcion", "publico", "tono", "idioma"}` (los dos primeros obligatorios).
-Cada componente = `{"tipo": ..., "variante": ..., <sus datos>}`. Ejemplo completo: `ejemplos/muestra.json`.
+---
 
-## Componentes (23)
+## 10. Palabras que pueden salir
 
-| Componente | Variantes |
-|---|---|
-| `cabecera` | simple, centrada (menú plegable en móvil, sin JS) |
-| `portada` | centrada, izquierda, dividida (texto + imagen), imagen (foto a pantalla completa), partida (panel de color y foto a sangre); `insignia` con punto, `destacado` (palabra resaltada del título), `nota`; los botones a teléfono o WhatsApp llevan icono |
-| `banner` | promocional (bloque con imagen y botón), franja (aviso arriba) |
-| `noticias` | rejilla, lista, destacada (una grande y el resto al lado), lateral (imagen grande alternando lados), fondo (imagen de fondo con el titular encima), deslizante (fila con el dedo o flechas) |
-| `articulo` | artículo completo con entradilla, autor, fecha, imagen con pie y cita |
-| `tarjetas` | imagen, icono, precio (planes con ventajas), servicio (icono sobre la foto y «Ver más →»), sobre-foto (título encima de la foto), mosaico (bento: uno grande y el resto alrededor, sin huecos) |
-| `ventajas` | franja de ventajas con icono bajo la portada |
-| `zonas` | lista con chincheta o etiquetas; si no lleva zonas, salen de `sitio.alcance` (SEO local) |
-| `galeria` | rejilla, mosaico, carrusel (scroll-snap) + visor a pantalla completa (`galeria.js`, funciona sin JS) |
-| `faq` | lista, dos-columnas (título a un lado, preguntas en tarjetas) |
-| `llamada` | suave, oscura (franja de lado a lado con teléfono y WhatsApp) |
-| `cabecera` (además) | `selector_modo` o `apariencia.selector_modo`: botón de modo claro/oscuro que recuerda la elección |
-| `pie` | simple, columnas; `flotante`: botón fijo de WhatsApp (`contacto.whatsapp`) o llamar |
-| `testimonios`, `cifras`, `texto`, `tabla` | |
-| `formulario` | POST con CSRF, validación en servidor (texto, correo, teléfono, número, fecha, lista) |
-| `productos` | rejilla, compacta, escaparate (precio, oferta, valoración, etiqueta) |
-| `categorias` | imagen, chips |
-| `presupuesto` | opciones con precio (casillas o cantidades), total en vivo con `presupuesto.js` y **recalculado en el servidor** con IVA |
-| `pasos`, `contacto` (teléfono, correo, dirección, horario, mapa y «Cómo llegar»: OpenStreetMap si hay coordenadas, si no Google Maps), `logos` | |
-
-Todas las secciones con título admiten `antetitulo`, un rótulo corto encima del título.
-
-Cada componente es un archivo PHP en `src/componentes/` que recibe un array `$d` (lo que pone su sección en el JSON), así que **también se pueden usar en cualquier página PHP**:
-
-```php
-require __DIR__ . '/../src/ayudas.php';
-componente('noticias', ['variante' => 'lista', 'titulo' => 'Breves', 'elementos' => [...]]);
-```
-
-Las imágenes que falten se sustituyen por imágenes de ejemplo con la gama de la página y un motivo (paisaje, producto, ciudad, comida, interior, personas, casa): `assets/img/ejemplo-<gama>-<motivo>-N.svg`.
-
-## Estilos (12) y propuestas (16)
-
-Un estilo cambia la forma (tipografía, bordes, espaciado, cabecera, tarjetas); la gama cambia el color. Se combinan: `base.css` + `estilos/<estilo>.css` + `gamas/<gama>.css`.
-
-editorial, revista, minimal, brutal, elegante, amable, tech, comercial, y los de tendencia 2026-2027: calido (minimalismo cálido), collage (orgánico con grano y fotos giradas), cristal (paneles translúcidos, mejor en oscuro) y retro (80 y ciencia ficción).
-
-Para que las páginas no sean planas, `apariencia.relieve` (`suave` por defecto, `intenso` o `plano`) alterna el fondo de las secciones seguidas y da profundidad a la portada, y `apariencia.separador` (`curva`, `diagonal`, `onda`, `zigzag` o `ninguno`) da forma al borde de las secciones con fondo. Por defecto, comercial y retro usan diagonal, elegante y calido curva, collage onda y brutal zigzag.
-
-| Tipo | Propuestas (estilo · gama) |
-|---|---|
-| Noticias | diario (editorial · marino), revista (revista · coral), tech (tech · pizarra), boletín (minimal · oliva) |
-| Tienda | juguetes (amable · menta), joyería (elegante · oro), urbana (brutal · lavanda), ferretería (comercial · terracota) |
-| Presupuestos | web (tech · marino), reformas (amable · esmeralda), asesoría (minimal · marino), catering (revista · terracota) |
-| Negocio | salón (elegante · ciruela), panadería (amable · terracota), consultora (tech · esmeralda), librería (editorial · oliva) |
-
-`python herramientas/crear_galeria.py /tmp/galeria` las genera todas con capturas en una galería estática.
-
-## Gamas (12, con modo claro y oscuro)
-
-marino, esmeralda, terracota, lavanda, coral, oliva, pizarra, oro, ciruela, menta, vibrante (fucsia y cian), citrico (naranja y lima). El modo sigue al sistema o se fija con `<html data-modo="claro|oscuro">`. Se regeneran con `python herramientas/crear_gamas.py`, que comprueba el contraste WCAG AA de cada par.
-
-## Qué genera
-
-```
-config/sitio.json          LO ÚNICO QUE SE EDITA: datos, contacto, menú, noticias, galería, apariencia y páginas
-config/sitio.schema.json   esquema para el editor;  config/LEEME.md  el estándar
-public/index.php           tres líneas: pinta paginas.index del JSON (una por página)
-public/assets/css/         base.css, los 8 estilos y las 10 gamas (cambiar de gama es cambiar el JSON)
-public/assets/js/          galeria.js y presupuesto.js
-public/assets/img/         tus imágenes y las de ejemplo
-src/web.php                lee el JSON y pinta las secciones
-src/ayudas.php             escape, sesión segura, CSRF, cabeceras, validación
-src/componentes/*.php      los 21 componentes
-datos/                     envíos de formularios
-```
-
-`config/`, `src/` y `datos/` llevan un `.htaccess` que impide servirlos; el `DocumentRoot` es `public/`. Otra ubicación del JSON: variable `GENERADORWEB_CONFIG`.
-
-## Ver la muestra sin servidor
-
-`python herramientas/crear_muestra_html.py muestra.html` crea una página autocontenida con todos los componentes y un selector de gama y modo.
-
-## Pruebas
-
-```
-python -m unittest discover pruebas             # PHP válido, valores hostiles, esquemas, propuestas, instalador
-python pruebas/prueba_mcp.py                    # servidor MCP de punta a punta por stdio
-python pruebas/prueba_mcp.py --config ~/.claude.json   # el GeneradorWeb ya instalado
-```
-
-## Si prefieres librerías conocidas
-
-Los componentes no dependen de ninguna librería. Si se quiere un visor o carrusel más completo, las alternativas habituales son PhotoSwipe o GLightbox (visor) y Swiper (carrusel); según tus reglas, se descargan y se sirven en local con su versión anotada.
-
-## Suposiciones (por confirmar)
-
-1. Servidor en **Python**; los componentes los elige el agente, con `proponer_pagina` como punto de partida. El JSON se lee en cada petición (sin caché), suficiente para webs pequeñas.
-2. Formularios guardan en **JSONL**, no en MySQL; tabla y noticias con **datos fijos** en la página.
-3. PHP **sin framework ni Composer**, un archivo por página.
-4. Probado con un cliente MCP por stdio (SDK 2.3), con el instalador en una carpeta personal de prueba y en Chrome (escritorio, móvil, claro y oscuro). **No probado** en sesión real de Claude Code, Copilot ni Codex, ni en Windows o macOS, ni con el SDK 1.x.
-5. Los totales de presupuesto son orientativos; el IVA se configura por formulario.
+- **Asistente:** el programa de IA con el que hablas (Claude Code, Copilot o Codex).
+- **Encargo:** la ficha con todo lo que tendrá la web (el archivo `encargo.json`).
+- **Estilo:** la forma de la web: letras, bordes, espaciado. Hay 12.
+- **Gama:** los colores de la web. Hay 12, cada una con modo claro y oscuro.
+- **Componente o sección:** cada bloque de la página: portada, noticias, galería, preguntas frecuentes, contacto con mapa…
+- **Hosting:** la empresa donde se aloja tu web para que se vea en internet.
+- **Clave (API key):** la contraseña que te da OpenRouter para crear fotos con IA. Es personal: no la compartas ni la pegues en el chat.

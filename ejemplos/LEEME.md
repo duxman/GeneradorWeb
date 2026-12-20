@@ -20,19 +20,14 @@ Las imágenes son las de ejemplo que se generan solas, con los colores de cada g
 
 ## Probar una web
 
-Hace falta PHP 8.1 o superior:
+**Lo más fácil:** abre la carpeta de GeneradorWeb en tu asistente y pídele, por ejemplo, «arranca la web de ejemplo de los abogados». Después abre en el navegador la dirección que te dé, normalmente http://localhost:8000.
+
+Si prefieres hacerlo tú, hace falta PHP 8.1 o superior. En una ventana de comandos, dentro de la carpeta de GeneradorWeb, escribe:
 
 ```
 php -S localhost:8000 -t ejemplos/abogados/public
 ```
 
-Después se abre http://localhost:8000. Los formularios funcionan y guardan los envíos en `datos/`.
+Cambia `abogados` por la web que quieras ver. Los formularios funcionan y guardan los envíos en `datos/`.
 
-## Volver a generarlas
-
-Si se cambia un `encargo.json` o el generador:
-
-```
-python herramientas/crear_ejemplos.py            (todas)
-python herramientas/crear_ejemplos.py taller     (solo una)
-```
+**Para usar un ejemplo como punto de partida:** abre `editor-encargo.html`, pulsa «Abrir encargo…» y elige el `encargo.json` de esa carpeta. Cambia lo que quieras y descárgalo para tu web.
