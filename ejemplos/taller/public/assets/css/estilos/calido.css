@@ -1,0 +1,24 @@
+/* Estilo «cálido»: minimalismo acogedor. Mucho aire, fondo con un toque cálido de la gama, títulos con serifa
+   de carácter, esquinas suaves, sin sombras fuertes y fotos naturales. */
+:root { --f-titulos: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --f-texto: "Seravek", "Gill Sans Nova", Ubuntu, Calibri, "DejaVu Sans", system-ui, sans-serif;
+  --r-sm: 8px; --r-md: 14px; --r-lg: 22px;
+  --sombra-1: 0 1px 2px var(--c-sombra); --sombra-2: 0 10px 30px var(--c-sombra); }
+body { background: color-mix(in srgb, var(--c-acento) 5%, var(--c-fondo)); }
+h1, h2 { font-weight: 500; letter-spacing: -0.015em; }
+h1 { font-size: clamp(2.4rem, 1.5rem + 3.6vw, 4.4rem); line-height: 1.05; }
+h3 { font-weight: 600; }
+.ui-seccion { padding-block: clamp(56px, 8vw, 112px); }
+.ui-cabecera { background: color-mix(in srgb, var(--c-fondo) 88%, transparent); border-bottom-color: transparent; }
+.ui-portada:not(.ui-portada--imagen):not(.ui-portada--partida) { background: color-mix(in srgb, var(--c-acento) 9%, var(--c-fondo)); color: var(--c-texto); }
+.ui-portada:not(.ui-portada--imagen):not(.ui-portada--partida) :is(h1, p) { color: var(--c-texto); }
+.ui-portada:not(.ui-portada--imagen):not(.ui-portada--partida) p { color: var(--c-texto-suave); }
+.ui-portada:not(.ui-portada--imagen):not(.ui-portada--partida) .ui-boton--claro { background: var(--c-primario); border-color: var(--c-primario); color: var(--c-sobre-primario); }
+.ui-portada:not(.ui-portada--imagen):not(.ui-portada--partida) .ui-boton--borde.ui-boton--claro { background: transparent; color: var(--c-texto); border-color: var(--c-texto); }
+.ui-seccion--alt { background: color-mix(in srgb, var(--c-primario) 7%, var(--c-fondo)); }
+.ui-tarjeta, .ui-producto, .ui-testimonio { border-color: color-mix(in srgb, var(--c-borde) 60%, transparent); box-shadow: none; }
+.ui-tarjeta:has(a.ui-tarjeta__enlace):hover { box-shadow: var(--sombra-2); }
+.ui-boton { font-weight: 600; letter-spacing: .01em; }
+.ui-destacado { font-style: normal; text-decoration-thickness: .06em; }
+.ui-galeria figure, .ui-tarjeta__imagen, .ui-portada--dividida img { filter: saturate(.92) sepia(.06); }
+.ui-pie { background: color-mix(in srgb, var(--c-acento) 8%, var(--c-fondo)); border-top: 0; }

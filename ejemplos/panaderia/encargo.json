@@ -46,10 +46,9 @@
     }
   ],
   "apariencia": {
-    "estilo": "amable",
+    "estilo": "calido",
     "gama": "terracota",
-    "modo": "auto",
-    "separador": "onda"
+    "modo": "auto"
   },
   "noticias": [
     {

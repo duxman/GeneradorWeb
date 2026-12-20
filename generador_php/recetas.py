@@ -20,6 +20,8 @@ GAMAS: dict[str, str] = {
     "oro": "Dorado con acento azul noche. Lujo, inmobiliaria.",
     "ciruela": "Ciruela con acento turquesa. Moda, belleza.",
     "menta": "Verde menta con acento mandarina. Educación, infancia.",
+    "vibrante": "Fucsia intenso con acento cian. Moda, ocio, público joven.",
+    "citrico": "Naranja vivo con acento verde lima. Comida, deporte, eventos.",
 }
 
 ESTILOS: dict[str, str] = {
@@ -32,6 +34,10 @@ ESTILOS: dict[str, str] = {
     "amable": "Cercano: letra redondeada, esquinas muy redondas, fondos suaves.",
     "tech": "Producto digital: portada oscura con rejilla, monoespaciada en detalles.",
     "comercial": "Tienda o negocio con oferta: barra de color, compacto, precios marcados.",
+    "calido": "Minimalismo cálido: mucho aire, fondo con un toque cálido, serifa con carácter, sin sombras fuertes.",
+    "collage": "Orgánico y artesanal: grano de papel, fotos giradas con cinta, formas irregulares.",
+    "cristal": "Paneles translúcidos con desenfoque sobre luces de la gama; luce en modo oscuro.",
+    "retro": "Años 80 y ciencia ficción: rejilla en perspectiva, cursiva gruesa, brillo y sombras duras.",
 }
 
 # (nombre, palabras clave, gama, [(tipo, variante, motivo)])

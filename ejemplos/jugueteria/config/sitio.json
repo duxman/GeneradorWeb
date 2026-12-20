@@ -33,7 +33,7 @@
         "schema": "Mo-Sa 10:00-14:00,17:00-20:30"
       }
     ],
-    "imagen": "assets/img/ejemplo-coral-interior-1.svg"
+    "imagen": "assets/img/ejemplo-citrico-interior-1.svg"
   },
   "redes": [
     {
@@ -56,8 +56,8 @@
     }
   ],
   "apariencia": {
-    "estilo": "amable",
-    "gama": "coral",
+    "estilo": "collage",
+    "gama": "citrico",
     "modo": "auto"
   },
   "noticias": [
@@ -67,35 +67,35 @@
       "fecha": "2026-12-12",
       "categoria": "Recomendaciones",
       "url": "articulo.php?a=juegos-navidad",
-      "imagen": "assets/img/ejemplo-coral-paisaje-6.svg"
+      "imagen": "assets/img/ejemplo-citrico-paisaje-6.svg"
     },
     {
       "titulo": "Taller de cuentacuentos los sábados",
       "resumen": "Gratis, a las 12:00, para peques de 3 a 7 años.",
       "fecha": "2026-11-28",
       "categoria": "Actividades",
-      "imagen": "assets/img/ejemplo-coral-paisaje-1.svg"
+      "imagen": "assets/img/ejemplo-citrico-paisaje-1.svg"
     },
     {
       "titulo": "Llegan los juguetes de madera de Haba",
       "resumen": "Nueva colección de primera infancia.",
       "fecha": "2026-11-10",
       "categoria": "Novedades",
-      "imagen": "assets/img/ejemplo-coral-paisaje-2.svg"
+      "imagen": "assets/img/ejemplo-citrico-paisaje-2.svg"
     }
   ],
   "galeria": [
     {
       "alt": "Escaparate navideño de la tienda",
-      "src": "assets/img/ejemplo-coral-paisaje-3.svg"
+      "src": "assets/img/ejemplo-citrico-paisaje-3.svg"
     },
     {
       "alt": "Mesa de juego libre para los peques",
-      "src": "assets/img/ejemplo-coral-paisaje-4.svg"
+      "src": "assets/img/ejemplo-citrico-paisaje-4.svg"
     },
     {
       "alt": "Estantería de juegos de mesa",
-      "src": "assets/img/ejemplo-coral-paisaje-5.svg"
+      "src": "assets/img/ejemplo-citrico-paisaje-5.svg"
     }
   ],
   "paginas": {
@@ -127,7 +127,7 @@
             }
           ],
           "alt": "Interior de la juguetería",
-          "imagen": "assets/img/ejemplo-coral-paisaje-1.svg"
+          "imagen": "assets/img/ejemplo-citrico-paisaje-1.svg"
         },
         {
           "tipo": "categorias",
@@ -173,7 +173,7 @@
               "etiqueta": "Top ventas",
               "valoracion": 4.8,
               "opiniones": 124,
-              "imagen": "assets/img/ejemplo-coral-producto-1.svg"
+              "imagen": "assets/img/ejemplo-citrico-producto-1.svg"
             },
             {
               "nombre": "Tren de madera",
@@ -181,7 +181,7 @@
               "precio": 54.9,
               "precio_anterior": 64.9,
               "etiqueta": "Oferta",
-              "imagen": "assets/img/ejemplo-coral-producto-2.svg"
+              "imagen": "assets/img/ejemplo-citrico-producto-2.svg"
             },
             {
               "nombre": "Bloques magnéticos",
@@ -189,13 +189,13 @@
               "precio": 39.5,
               "valoracion": 4.6,
               "opiniones": 58,
-              "imagen": "assets/img/ejemplo-coral-producto-3.svg"
+              "imagen": "assets/img/ejemplo-citrico-producto-3.svg"
             },
             {
               "nombre": "Mi primer puzle",
               "descripcion": "Animales de la granja, 3 piezas",
               "precio": 12.5,
-              "imagen": "assets/img/ejemplo-coral-producto-4.svg"
+              "imagen": "assets/img/ejemplo-citrico-producto-4.svg"
             }
           ]
         },
@@ -209,7 +209,7 @@
             "url": "contacto.php"
           },
           "alt": "Paquetes de regalo",
-          "imagen": "assets/img/ejemplo-coral-paisaje-2.svg"
+          "imagen": "assets/img/ejemplo-citrico-paisaje-2.svg"
         },
         {
           "tipo": "noticias",
@@ -248,19 +248,19 @@
               "nombre": "Juegos de mesa",
               "detalle": "Para todas las edades",
               "alt": "Juegos de mesa",
-              "imagen": "assets/img/ejemplo-coral-paisaje-1.svg"
+              "imagen": "assets/img/ejemplo-citrico-paisaje-1.svg"
             },
             {
               "nombre": "Madera",
               "detalle": "Juguete sostenible",
               "alt": "Juguetes de madera",
-              "imagen": "assets/img/ejemplo-coral-paisaje-2.svg"
+              "imagen": "assets/img/ejemplo-citrico-paisaje-2.svg"
             },
             {
               "nombre": "Libros",
               "detalle": "Álbumes ilustrados",
               "alt": "Libros infantiles",
-              "imagen": "assets/img/ejemplo-coral-paisaje-3.svg"
+              "imagen": "assets/img/ejemplo-citrico-paisaje-3.svg"
             }
           ]
         },
@@ -275,35 +275,35 @@
               "precio": 44.95,
               "valoracion": 4.7,
               "opiniones": 210,
-              "imagen": "assets/img/ejemplo-coral-producto-1.svg"
+              "imagen": "assets/img/ejemplo-citrico-producto-1.svg"
             },
             {
               "nombre": "Ticket to Ride",
               "precio": 42.5,
-              "imagen": "assets/img/ejemplo-coral-producto-2.svg"
+              "imagen": "assets/img/ejemplo-citrico-producto-2.svg"
             },
             {
               "nombre": "Arca de Noé de madera",
               "precio": 49.9,
-              "imagen": "assets/img/ejemplo-coral-producto-3.svg"
+              "imagen": "assets/img/ejemplo-citrico-producto-3.svg"
             },
             {
               "nombre": "Lego Classic 500 piezas",
               "precio": 34.99,
               "precio_anterior": 39.99,
               "etiqueta": "Oferta",
-              "imagen": "assets/img/ejemplo-coral-producto-4.svg"
+              "imagen": "assets/img/ejemplo-citrico-producto-4.svg"
             },
             {
               "nombre": "El monstruo de colores",
               "descripcion": "Libro pop-up",
               "precio": 21.9,
-              "imagen": "assets/img/ejemplo-coral-producto-5.svg"
+              "imagen": "assets/img/ejemplo-citrico-producto-5.svg"
             },
             {
               "nombre": "Cocinita de madera",
               "precio": 119,
-              "imagen": "assets/img/ejemplo-coral-producto-6.svg"
+              "imagen": "assets/img/ejemplo-citrico-producto-6.svg"
             }
           ]
         },

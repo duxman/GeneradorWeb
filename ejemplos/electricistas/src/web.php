@@ -293,7 +293,8 @@ const CON_FONDO_ALTERNO = ['categorias', 'cifras', 'contacto', 'faq', 'formulari
     'presupuesto', 'productos', 'tabla', 'tarjetas', 'testimonios', 'texto', 'zonas'];
 
 /** Separador entre secciones que va mejor con cada estilo si sitio.json no dice otro. */
-const SEPARADOR_DEL_ESTILO = ['comercial' => 'diagonal', 'elegante' => 'curva', 'brutal' => 'zigzag'];
+const SEPARADOR_DEL_ESTILO = ['comercial' => 'diagonal', 'elegante' => 'curva', 'brutal' => 'zigzag', 'calido' => 'curva',
+    'collage' => 'onda', 'retro' => 'diagonal'];
 
 /**
  * Relieve (plano|suave|intenso) y separador (ninguno|curva|diagonal|onda|zigzag) de apariencia, con sus valores

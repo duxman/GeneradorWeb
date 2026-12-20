@@ -1,0 +1,24 @@
+/* Estilo «retro»: guiño a los 80 y a la ciencia ficción. Portada con rejilla en perspectiva, títulos en
+   cursiva gruesa y mayúsculas, brillo del acento, botones con sombra dura y letras que entran al cargar. */
+:root { --f-titulos: "Futura", "Century Gothic", "Trebuchet MS", system-ui, sans-serif; --f-texto: "Trebuchet MS", system-ui, sans-serif;
+  --r-sm: 2px; --r-md: 4px; --r-lg: 6px; --r-full: 4px;
+  --sombra-1: 4px 4px 0 var(--c-acento); --sombra-2: 6px 6px 0 var(--c-acento); }
+h1, h2, h3 { text-transform: uppercase; font-style: italic; font-weight: 900; letter-spacing: .01em; }
+h1 { font-size: clamp(2.6rem, 1.3rem + 5vw, 5.6rem); line-height: .98; }
+.ui-portada:not(.ui-portada--imagen) { position: relative; isolation: isolate; overflow: hidden; background: linear-gradient(180deg, var(--c-portada-1) 0%, var(--c-portada-2) 100%); }
+.ui-portada:not(.ui-portada--imagen)::after { content: ""; position: absolute; left: -50%; right: -50%; bottom: -10%; height: 55%; z-index: -1; pointer-events: none;
+  background: linear-gradient(color-mix(in srgb, var(--c-sobre-portada) 28%, transparent) 2px, transparent 2px) 0 0 / 60px 40px,
+              linear-gradient(90deg, color-mix(in srgb, var(--c-sobre-portada) 28%, transparent) 2px, transparent 2px) 0 0 / 60px 40px;
+  transform: perspective(320px) rotateX(58deg); transform-origin: bottom;
+  -webkit-mask: linear-gradient(transparent, black 70%); mask: linear-gradient(transparent, black 70%); }
+.ui-portada h1 { text-shadow: 0 0 22px color-mix(in srgb, var(--c-acento) 55%, transparent); }
+.ui-destacado { font-style: italic; text-decoration: none; color: var(--c-acento); }
+.ui-portada .ui-destacado { color: inherit; -webkit-text-stroke: 1.5px currentColor; -webkit-text-fill-color: transparent; }
+.ui-boton { border-width: 2px; box-shadow: var(--sombra-1); text-transform: uppercase; font-style: italic; font-weight: 800; letter-spacing: .04em; }
+.ui-boton:hover { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--c-acento); }
+.ui-tarjeta, .ui-producto, .ui-testimonio { border: 2px solid var(--c-texto); box-shadow: var(--sombra-1); }
+.ui-seccion--alt { background: repeating-linear-gradient(135deg, var(--c-superficie-alt) 0 14px, color-mix(in srgb, var(--c-primario) 6%, var(--c-superficie-alt)) 14px 28px); }
+.ui-cifra__valor { font-style: italic; color: var(--c-acento); }
+@keyframes ui-retro-entra { from { letter-spacing: .4em; opacity: 0; filter: blur(6px); } to { letter-spacing: .01em; opacity: 1; filter: none; } }
+@media screen and (prefers-reduced-motion: no-preference) { .ui-mov--suave .ui-portada h1 { animation: ui-retro-entra 900ms cubic-bezier(.2, .7, .2, 1) both; } }
+.ui-portada--partida h1, .ui-portada--dividida h1 { font-size: clamp(2.2rem, 1rem + 3.4vw, 4.2rem); }

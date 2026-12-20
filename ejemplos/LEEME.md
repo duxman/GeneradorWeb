@@ -4,10 +4,10 @@ Cinco negocios inventados, cada uno con su encargo y la web ya generada para pro
 
 | Carpeta | Negocio | Estilo y gama | Páginas |
 |---|---|---|---|
-| `panaderia/` | Panadería Lola (Huesca) | amable + terracota | index, contacto, artículo |
+| `panaderia/` | Panadería Lola (Huesca) | calido + terracota | index, contacto, artículo |
 | `abogados/` | Ortega & Vidal Abogados (Zaragoza) | elegante + pizarra | index, areas, contacto, artículo |
 | `electricistas/` | Voltia Electricistas (Valencia) | comercial + oro | index, presupuesto (calculadora), contacto, artículo |
-| `jugueteria/` | La Peonza (Logroño) | amable + coral | index, juguetes (tienda), contacto, artículo |
+| `jugueteria/` | La Peonza (Logroño) | collage + citrico | index, juguetes (tienda), contacto, artículo |
 | `taller/` | Taller Mecánico Ruedas (Valladolid) | brutal + marino | index, precios (tabla), cita, artículo |
 
 Cada carpeta tiene:

@@ -149,13 +149,13 @@ componente('noticias', ['variante' => 'lista', 'titulo' => 'Breves', 'elementos'
 
 Las imágenes que falten se sustituyen por imágenes de ejemplo con la gama de la página y un motivo (paisaje, producto, ciudad, comida, interior, personas, casa): `assets/img/ejemplo-<gama>-<motivo>-N.svg`.
 
-## Estilos (8) y propuestas (16)
+## Estilos (12) y propuestas (16)
 
 Un estilo cambia la forma (tipografía, bordes, espaciado, cabecera, tarjetas); la gama cambia el color. Se combinan: `base.css` + `estilos/<estilo>.css` + `gamas/<gama>.css`.
 
-editorial, revista, minimal, brutal, elegante, amable, tech, comercial.
+editorial, revista, minimal, brutal, elegante, amable, tech, comercial, y los de tendencia 2026-2027: calido (minimalismo cálido), collage (orgánico con grano y fotos giradas), cristal (paneles translúcidos, mejor en oscuro) y retro (80 y ciencia ficción).
 
-Para que las páginas no sean planas, `apariencia.relieve` (`suave` por defecto, `intenso` o `plano`) alterna el fondo de las secciones seguidas y da profundidad a la portada, y `apariencia.separador` (`curva`, `diagonal`, `onda`, `zigzag` o `ninguno`) da forma al borde de las secciones con fondo. Por defecto, comercial usa diagonal, elegante curva y brutal zigzag.
+Para que las páginas no sean planas, `apariencia.relieve` (`suave` por defecto, `intenso` o `plano`) alterna el fondo de las secciones seguidas y da profundidad a la portada, y `apariencia.separador` (`curva`, `diagonal`, `onda`, `zigzag` o `ninguno`) da forma al borde de las secciones con fondo. Por defecto, comercial y retro usan diagonal, elegante y calido curva, collage onda y brutal zigzag.
 
 | Tipo | Propuestas (estilo · gama) |
 |---|---|
@@ -166,9 +166,9 @@ Para que las páginas no sean planas, `apariencia.relieve` (`suave` por defecto,
 
 `python herramientas/crear_galeria.py /tmp/galeria` las genera todas con capturas en una galería estática.
 
-## Gamas (10, con modo claro y oscuro)
+## Gamas (12, con modo claro y oscuro)
 
-marino, esmeralda, terracota, lavanda, coral, oliva, pizarra, oro, ciruela, menta. El modo sigue al sistema o se fija con `<html data-modo="claro|oscuro">`. Se regeneran con `python herramientas/crear_gamas.py`, que comprueba el contraste WCAG AA de cada par.
+marino, esmeralda, terracota, lavanda, coral, oliva, pizarra, oro, ciruela, menta, vibrante (fucsia y cian), citrico (naranja y lima). El modo sigue al sistema o se fija con `<html data-modo="claro|oscuro">`. Se regeneran con `python herramientas/crear_gamas.py`, que comprueba el contraste WCAG AA de cada par.
 
 ## Qué genera
 

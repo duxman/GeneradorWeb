@@ -1,0 +1,23 @@
+/* Estilo «collage»: orgánico y artesanal. Grano de papel, fotos ligeramente giradas con cinta, formas
+   irregulares y títulos con mezcla de pesos. Rompe la perfección de plantilla sin perder legibilidad. */
+:root { --f-titulos: "Rockwell", "Cooper Black", "Roboto Slab", "DejaVu Serif", Georgia, serif; --f-texto: Verdana, "DejaVu Sans", system-ui, sans-serif;
+  --r-sm: 4px; --r-md: 6px; --r-lg: 10px;
+  --sombra-1: 0 2px 0 var(--c-sombra), 0 8px 18px var(--c-sombra); --sombra-2: 0 4px 0 var(--c-sombra), 0 16px 30px var(--c-sombra);
+  --grano: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E"); }
+body { background-image: var(--grano); background-size: 160px; }
+h1, h2 { font-weight: 800; letter-spacing: -0.02em; }
+h1 { font-size: clamp(2.5rem, 1.4rem + 4.4vw, 5rem); line-height: 1; }
+.ui-destacado { font-style: normal; text-decoration: none; display: inline-block; padding: 0 .18em; rotate: -2deg; background: var(--c-acento); color: var(--c-sobre-acento); border-radius: var(--r-sm); }
+.ui-portada:not(.ui-portada--imagen) { background-image: var(--grano), linear-gradient(135deg, var(--c-portada-1), var(--c-portada-2)); background-size: 160px, auto; }
+.ui-portada--dividida img, .ui-zonas__foto, .ui-contacto__imagen { border-radius: 46% 54% 40% 60% / 52% 44% 56% 48%; box-shadow: none; }
+.ui-tarjeta { box-shadow: var(--sombra-1); }
+.ui-rejilla > .ui-tarjeta:nth-child(odd) { rotate: -0.8deg; }
+.ui-rejilla > .ui-tarjeta:nth-child(even) { rotate: 0.7deg; }
+.ui-rejilla > .ui-tarjeta:has(.ui-tarjeta__imagen)::after { content: ""; position: absolute; top: -10px; left: 50%; width: 84px; height: 22px; translate: -50% 0; rotate: -3deg; background: color-mix(in srgb, var(--c-acento-suave) 80%, transparent); z-index: 3; }
+.ui-rejilla--mosaico > .ui-tarjeta { rotate: none; }
+.ui-rejilla--mosaico > .ui-tarjeta::after { display: none; }
+.ui-galeria figure:nth-child(3n + 1) { rotate: -1.2deg; }
+.ui-galeria figure:nth-child(3n + 2) { rotate: 1deg; }
+.ui-seccion--alt { background-image: var(--grano); background-size: 160px; }
+.ui-boton { border-radius: var(--r-md); font-weight: 800; }
+.ui-faq--tarjetas details:nth-child(even) { rotate: .4deg; }

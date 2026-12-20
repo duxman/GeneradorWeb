@@ -105,7 +105,7 @@ class PruebasGenerador(unittest.TestCase):
     def test_catalogo_y_gamas(self) -> None:
         self.assertEqual(len(listar_componentes()), 23)
         gamas = [g["gama"] for g in listar_gamas()]
-        self.assertEqual(len(gamas), 10)
+        self.assertEqual(len(gamas), 12)
         for g in gamas:
             css = (RAIZ / f"generador_php/plantillas/css/gamas/{g}.css").read_text(encoding="utf-8")
             self.assertIn('data-modo="oscuro"', css)

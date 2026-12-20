@@ -24,6 +24,8 @@ GAMAS = {
     "oro": ("Dorado con acento azul noche. Lujo, inmobiliaria.", ("#8a5a00", "#1e3a8a"), ("#fcd34d", "#a5b4fc")),
     "ciruela": ("Ciruela con acento turquesa. Moda, belleza.", ("#86198f", "#0e7490"), ("#f0abfc", "#67e8f9")),
     "menta": ("Verde menta con acento mandarina. Educación, infancia.", ("#0f766e", "#c2410c"), ("#5eead4", "#fdba74")),
+    "vibrante": ("Fucsia intenso con acento cian. Moda, ocio, público joven.", ("#c026d3", "#0891b2"), ("#f0abfc", "#67e8f9")),
+    "citrico": ("Naranja vivo con acento verde lima. Comida, deporte, eventos.", ("#ea580c", "#4d7c0f"), ("#fdba74", "#bef264")),
 }
 
 

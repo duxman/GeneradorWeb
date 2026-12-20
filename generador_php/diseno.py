@@ -22,6 +22,8 @@ import urllib.request
 from pathlib import Path
 from typing import Any
 
+from .recetas import ESTILOS
+
 COMANDO = ["npx", "--yes", "impeccable@4", "detect"]
 
 # Dónde se arregla cada cosa en una web de GeneradorWeb.
@@ -47,7 +49,9 @@ CONSEJOS = {
 }
 OTRO = "Si sale en un componente estándar, cámbialo con otra variante, estilo o gama; si es un componente propio, ajusta su CSS con tokens."
 # Cosas que el detector marca pero que en GeneradorWeb son a propósito o no aplican.
-INTENCIONADO = {"hard-offset-shadow": {"brutal"}}  # sombra dura sin desenfoque: es el sello del estilo brutal
+# Rasgos que el detector marca pero son el sello de un estilo: sombra dura (brutal, retro), brillo, rejilla y rayas (retro).
+INTENCIONADO = {"hard-offset-shadow": {"brutal", "retro"}, "dark-glow": {"retro"}, "codex-grid-background": {"retro"},
+                "repeating-stripes-gradient": {"retro"}}
 
 
 class ErrorDiseno(RuntimeError):
@@ -126,7 +130,8 @@ def revisar_diseno(destino: str) -> dict[str, Any]:
         linea = ""
         if archivo in lineas and isinstance(h.get("line"), int) and 0 < h["line"] <= len(lineas[archivo]):
             linea = " ".join(lineas[archivo][max(0, h["line"] - 3):h["line"]])  # la línea y las dos de antes
-        if estilo in INTENCIONADO.get(regla, ()) or (regla == "low-contrast" and "ui-categoria" in linea) \
+        if (archivo.endswith(".css") and archivo[:-4] in ESTILOS and archivo[:-4] != estilo) \
+                or estilo in INTENCIONADO.get(regla, ()) or (regla == "low-contrast" and "ui-categoria" in linea) \
                 or (regla == "cramped-padding" and re.search(r'"ui-(portada|seccion|ventajas|llamada-franja)', h.get("snippet", ""))) \
                 or (regla == "icon-tile-stack" and "ui-tarjeta__insignia" in linea):  # insignia montada sobre la foto
             omitidos += 1
