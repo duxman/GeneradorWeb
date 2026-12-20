@@ -15,7 +15,7 @@ def _generar(argv: list[str]) -> None:
     spec = json.loads(open(argv[0], encoding="utf-8").read())
     res = generar_pagina(
         spec["contexto"], spec["componentes"], argv[1], spec.get("gama", "marino"),
-        spec.get("nombre"), spec.get("titulo"), "--sobrescribir" in argv,
+        spec.get("nombre"), spec.get("titulo"), "--sobrescribir" in argv, spec.get("estilo", "base"),
     )
     print(json.dumps(res, ensure_ascii=False, indent=2))
 

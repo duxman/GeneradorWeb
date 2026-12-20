@@ -1,0 +1,22 @@
+/* Estilo «comercial»: tienda o negocio de barrio con mucha oferta. Barra superior de color, compacto, insignias marcadas. */
+:root { --f-titulos: "Trebuchet MS", "Segoe UI", system-ui, sans-serif; --f-texto: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --r-sm: 6px; --r-md: 10px; --r-lg: 14px; --ancho: 1280px; }
+h1, h2, h3 { font-weight: 800; }
+.ui-cabecera { background: var(--c-primario); border-bottom: 0; backdrop-filter: none; }
+.ui-logo, .ui-logo:hover { color: var(--c-sobre-primario); }
+.ui-menu a:not(.ui-boton) { color: var(--c-sobre-primario); }
+.ui-menu a:not(.ui-boton):hover, .ui-menu a[aria-current="page"] { background: rgb(255 255 255 / .16); color: var(--c-sobre-primario); }
+.ui-cabecera .ui-boton { background: var(--c-acento); border-color: var(--c-acento); color: var(--c-sobre-acento); }
+.ui-menu-movil > summary { color: var(--c-sobre-primario); border-color: rgb(255 255 255 / .4); }
+.ui-menu-movil[open] .ui-menu { background: var(--c-primario); }
+.ui-seccion { padding-block: var(--e6); }
+.ui-seccion__cabeza { border-bottom: 2px solid var(--c-borde); padding-bottom: var(--e2); }
+.ui-seccion__cabeza h2 { font-size: var(--t-lg); }
+.ui-productos { gap: var(--e3); }
+.ui-productos--rejilla { grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); }
+.ui-producto__info { padding: var(--e3); }
+.ui-producto__precio strong { color: var(--c-acento); font-size: var(--t-xl); }
+.ui-producto__etiqueta { border-radius: var(--r-sm); font-size: var(--t-sm); padding: var(--e1) var(--e2); }
+.ui-portada { padding-block: var(--e7); }
+.ui-tarjeta__icono { background: var(--c-acento-suave); color: var(--c-acento); }
+.ui-boton { border-radius: var(--r-sm); }

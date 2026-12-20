@@ -22,6 +22,18 @@ GAMAS: dict[str, str] = {
     "menta": "Verde menta con acento mandarina. Educación, infancia.",
 }
 
+ESTILOS: dict[str, str] = {
+    "base": "Neutro y limpio: el de por defecto.",
+    "editorial": "Periódico clásico: serifa, filetes en vez de cajas, cabecera de diario.",
+    "revista": "Magacín moderno: titulares enormes y gruesos, fotos grandes redondeadas.",
+    "minimal": "Mucho aire, líneas finas, sin sombras, detalles en monoespaciada.",
+    "brutal": "Bordes gruesos, sombras duras, esquinas rectas, titulares en mayúsculas.",
+    "elegante": "Lujo discreto: serifa de alto contraste, centrado, botones finos.",
+    "amable": "Cercano: letra redondeada, esquinas muy redondas, fondos suaves.",
+    "tech": "Producto digital: portada oscura con rejilla, monoespaciada en detalles.",
+    "comercial": "Tienda o negocio con oferta: barra de color, compacto, precios marcados.",
+}
+
 # (nombre, palabras clave, gama, [(tipo, variante, motivo)])
 RECETAS: list[tuple[str, list[str], str, list[tuple[str, str | None, str]]]] = [
     ("periodico", ["noticia", "periodico", "diario", "revista", "actualidad", "prensa", "informativo"], "marino", [

@@ -21,7 +21,7 @@ $v = txt($d, 'variante', 'imagen');
             <img class="ui-tarjeta__imagen" src="<?= e(url_segura($t['imagen'])) ?>" alt="<?= e(txt($t, 'alt')) ?>" loading="lazy" width="640" height="400">
           <?php endif; ?>
           <div class="ui-tarjeta__cuerpo">
-            <?php if ($v === 'icono'): ?><span class="ui-tarjeta__icono" aria-hidden="true"><?= e(mb_substr(txt($t, 'icono', mb_substr(txt($t, 'titulo'), 0, 1)), 0, 2)) ?></span><?php endif; ?>
+            <?php if ($v === 'icono'): ?><span class="ui-tarjeta__icono" aria-hidden="true"><?= icono(txt($t, 'icono')) ?: e(mb_substr(txt($t, 'icono', mb_substr(txt($t, 'titulo'), 0, 1)), 0, 2)) ?></span><?php endif; ?>
             <?php if (txt($t, 'etiqueta') !== ''): ?><span><span class="ui-etiqueta<?= $v === 'precio' ? ' ui-etiqueta--acento' : '' ?>"><?= e($t['etiqueta']) ?></span></span><?php endif; ?>
             <h3>
               <?php if (txt($t, 'url') !== '' && !$boton): ?>

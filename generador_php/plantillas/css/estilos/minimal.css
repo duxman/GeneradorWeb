@@ -1,0 +1,29 @@
+/* Estilo «minimal»: mucho aire, líneas finas, nada de sombras, tipografía ligera y detalles en monoespaciada. */
+:root { --f-titulos: "Helvetica Neue", Helvetica, Arial, sans-serif; --f-texto: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --f-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace; --r-sm: 2px; --r-md: 2px; --r-lg: 2px; --r-full: 2px;
+  --sombra-1: none; --sombra-2: none; --ancho: 1080px; }
+h1, h2, h3 { font-weight: 400; letter-spacing: -0.02em; }
+h1 { font-size: clamp(2.2rem, 1.4rem + 3.4vw, 4rem); }
+.ui-seccion { padding-block: var(--e8); }
+.ui-cabecera { background: var(--c-fondo); backdrop-filter: none; }
+.ui-logo { font-weight: 500; font-size: var(--t-md); letter-spacing: 0; }
+.ui-menu a:not(.ui-boton):hover, .ui-menu a[aria-current="page"] { background: none; color: var(--c-texto); text-decoration: underline; }
+.ui-portada:not(.ui-portada--imagen) { background: var(--c-fondo); color: var(--c-texto); padding-block: clamp(80px, 12vw, 180px) var(--e7); }
+.ui-portada:not(.ui-portada--imagen) :is(h1, p) { color: var(--c-texto); }
+.ui-portada:not(.ui-portada--imagen) p { color: var(--c-texto-suave); }
+.ui-portada:not(.ui-portada--imagen) .ui-boton--claro { background: var(--c-texto); border-color: var(--c-texto); color: var(--c-fondo); }
+.ui-portada:not(.ui-portada--imagen) .ui-boton--borde.ui-boton--claro { background: transparent; color: var(--c-texto); }
+.ui-portada--centrada .ui-portada__texto { text-align: left; margin-inline: 0; }
+.ui-portada--centrada .ui-portada__acciones { justify-content: flex-start; }
+.ui-seccion--alt { background: var(--c-fondo); border-top: 1px solid var(--c-borde); }
+.ui-tarjeta, .ui-producto { border-color: var(--c-borde); background: transparent; }
+.ui-tarjeta:has(a.ui-tarjeta__enlace):hover { transform: none; border-color: var(--c-texto); }
+.ui-etiqueta, .ui-noticia__meta, .ui-producto__etiqueta, .ui-suave, .ui-precio + *, .ui-opcion__precio { font-family: var(--f-mono); text-transform: none; letter-spacing: 0; }
+.ui-etiqueta { background: none; padding: 0; color: var(--c-texto-suave); font-weight: 400; }
+.ui-boton { font-weight: 500; }
+.ui-tarjeta__icono, .ui-paso__marca { background: transparent; border: 1px solid var(--c-borde); color: var(--c-texto); }
+.ui-llamada { background: transparent; border: 1px solid var(--c-borde); }
+.ui-cifra__valor { font-weight: 300; color: var(--c-texto); }
+.ui-banner { background: var(--c-superficie-alt); color: var(--c-texto); }
+.ui-banner :is(h2, p) { color: var(--c-texto); }
+.ui-banner .ui-boton { background: var(--c-texto); border-color: var(--c-texto); color: var(--c-fondo); }

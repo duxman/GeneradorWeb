@@ -1,0 +1,77 @@
+"""Pruebas del instalador global en una carpeta personal falsa (--home)."""
+
+import json
+import sys
+import tempfile
+import tomllib
+import unittest
+from pathlib import Path
+
+RAIZ = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(RAIZ))
+
+import desinstalar_global  # noqa: E402
+import instalar_global  # noqa: E402
+
+
+class PruebasInstalador(unittest.TestCase):
+    def setUp(self) -> None:
+        self.home = Path(tempfile.mkdtemp())
+        (self.home / ".codex").mkdir()
+        (self.home / ".codex/config.toml").write_text('model = "x"\n\n[mcp_servers.otro]\ncommand = "z"\n')
+        (self.home / ".claude.json").write_text('{"mcpServers": {"otro": {"command": "z"}}, "tema": 1}')
+        (self.home / ".config/Code/User").mkdir(parents=True)
+
+    def instalar(self, *extra: str) -> None:
+        instalar_global.main(["--home", str(self.home), "--sin-venv", *extra])
+
+    def test_instala_en_los_tres_clientes(self) -> None:
+        self.instalar()
+        self.instalar()  # repetir no duplica nada
+        h = self.home
+        claude = json.loads((h / ".claude.json").read_text())
+        self.assertEqual(set(claude["mcpServers"]), {"otro", "GeneradorWeb"})
+        self.assertEqual(claude["tema"], 1)
+        self.assertIn("GeneradorWeb", json.loads((h / ".copilot/mcp-config.json").read_text())["mcpServers"])
+        self.assertIn("GeneradorWeb", json.loads((h / ".config/Code/User/mcp.json").read_text())["servers"])
+        toml = (h / ".codex/config.toml").read_text()
+        self.assertEqual(toml.count("[mcp_servers.GeneradorWeb]"), 1)
+        self.assertEqual(set(tomllib.loads(toml)["mcp_servers"]), {"otro", "GeneradorWeb"})
+        for f in (".claude/commands/GeneradorWeb.md", ".claude/skills/generadorweb/SKILL.md",
+                  ".copilot/skills/generadorweb/SKILL.md", ".agents/skills/generadorweb/SKILL.md",
+                  ".config/Code/User/prompts/GeneradorWeb.prompt.md", ".codex/prompts/GeneradorWeb.md"):
+            texto = (h / f).read_text()
+            self.assertTrue(texto.startswith("---\n"), f)
+            self.assertIn("generar_pagina", texto)
+        self.assertIn("$ARGUMENTS", (h / ".claude/commands/GeneradorWeb.md").read_text())
+        self.assertIn("name: generadorweb", (h / ".claude/skills/generadorweb/SKILL.md").read_text())
+        self.assertTrue((h / ".generadorweb/codigo/generador_php/plantillas/css/estilos/tech.css").exists())
+
+    def test_desinstala_y_deja_lo_ajeno(self) -> None:
+        self.instalar()
+        desinstalar_global.main(["--home", str(self.home)])
+        h = self.home
+        self.assertEqual(set(json.loads((h / ".claude.json").read_text())["mcpServers"]), {"otro"})
+        self.assertEqual(set(tomllib.loads((h / ".codex/config.toml").read_text())["mcp_servers"]), {"otro"})
+        self.assertFalse((h / ".claude/commands/GeneradorWeb.md").exists())
+        self.assertFalse((h / ".agents/skills/generadorweb").exists())
+        self.assertFalse((h / ".generadorweb").exists())
+
+    def test_no_pisa_un_comando_ajeno(self) -> None:
+        ajeno = self.home / ".claude/commands/GeneradorWeb.md"
+        ajeno.parent.mkdir(parents=True)
+        ajeno.write_text("mío")
+        self.instalar("--clientes", "claude")
+        self.assertEqual(ajeno.read_text(), "mío")
+        self.instalar("--clientes", "claude", "--forzar")
+        self.assertIn("generar_pagina", ajeno.read_text())
+        self.assertEqual((ajeno.parent / "GeneradorWeb.md.antes-generadorweb").read_text(), "mío")
+
+    def test_simular_no_escribe(self) -> None:
+        antes = sorted(p for p in self.home.rglob("*"))
+        self.instalar("--simular")
+        self.assertEqual(sorted(p for p in self.home.rglob("*")), antes)
+
+
+if __name__ == "__main__":
+    unittest.main()

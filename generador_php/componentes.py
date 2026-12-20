@@ -41,7 +41,7 @@ def VARIANTE(*valores: str) -> dict[str, Any]:
 
 
 # ---------------------------------------------------------------- catálogo
-# imagenes: rutas (clave de lista, clave de imagen) que se rellenan con imágenes de ejemplo si faltan.
+# imagenes: (clave de lista, clave de imagen, variantes que la usan, motivo fijo) que se rellenan con imágenes de ejemplo si faltan.
 
 CATALOGO: dict[str, dict[str, Any]] = {
     "cabecera": {
@@ -56,14 +56,14 @@ CATALOGO: dict[str, dict[str, Any]] = {
                       "dividida": "texto a un lado e imagen al otro", "imagen": "foto a pantalla completa con el texto encima"},
         "esquema": OBJ({"variante": VARIANTE("centrada", "izquierda", "dividida", "imagen"), "antetitulo": T(),
                         "titulo": T(), "texto": T(), "imagen": IMAGEN, "alt": T(), "botones": LISTA(ENLACE)}, ["titulo"]),
-        "imagenes": [(None, "imagen", ("dividida", "imagen"))],
+        "imagenes": [(None, "imagen", ("dividida", "imagen"), None)],
     },
     "banner": {
         "descripcion": "Banner publicitario o de aviso.",
         "variantes": {"promocional": "bloque de color con imagen y botón", "franja": "franja fina de aviso (ponla antes de la cabecera)"},
         "esquema": OBJ({"variante": VARIANTE("promocional", "franja"), "titulo": T(), "texto": T(),
                         "imagen": IMAGEN, "alt": T(), "boton": ENLACE}, ["titulo"]),
-        "imagenes": [(None, "imagen", ("promocional",))],
+        "imagenes": [(None, "imagen", ("promocional",), None)],
     },
     "noticias": {
         "descripcion": "Listado de noticias con imagen, categoría, fecha y resumen.",
@@ -72,7 +72,7 @@ CATALOGO: dict[str, dict[str, Any]] = {
         "esquema": OBJ({"variante": VARIANTE("rejilla", "lista", "destacada"), **CABEZA,
                         "elementos": LISTA(OBJ({"titulo": T(), "resumen": T(), "fecha": FECHA, "categoria": T(),
                                                 "imagen": IMAGEN, "alt": T(), "url": T()}, ["titulo"]), 1)}, ["elementos"]),
-        "imagenes": [("elementos", "imagen", None)],
+        "imagenes": [("elementos", "imagen", None, None)],
     },
     "articulo": {
         "descripcion": "Artículo completo para leer: categoría, titular, entradilla, autor, fecha, imagen con pie, párrafos y cita destacada.",
@@ -82,7 +82,7 @@ CATALOGO: dict[str, dict[str, Any]] = {
                         "cita": OBJ({"texto": T(), "autor": T()}, ["texto"]),
                         "cita_tras": {"type": "integer", "description": "párrafo tras el que va la cita (por defecto 1)"}},
                        ["titulo", "parrafos"]),
-        "imagenes": [(None, "imagen", None)],
+        "imagenes": [(None, "imagen", None, None)],
     },
     "tarjetas": {
         "descripcion": "Rejilla de tarjetas para servicios, productos, artículos relacionados o planes de precios.",
@@ -90,11 +90,11 @@ CATALOGO: dict[str, dict[str, Any]] = {
                       "precio": "planes de precios con lista de ventajas y botón"},
         "esquema": OBJ({"variante": VARIANTE("imagen", "icono", "precio"), **CABEZA,
                         "elementos": LISTA(OBJ({"titulo": T(), "texto": T(), "imagen": IMAGEN, "alt": T(),
-                                                "icono": T("1 o 2 caracteres o un emoji"), "etiqueta": T(), "url": T(),
+                                                "icono": T("nombre de icono (carrito, sobre, telefono, reloj, ubicacion, calendario, camion, escudo, estrella, herramienta, chat, rayo, hoja, euro, check, camara, documento, personas, casa, corazon, grafico, codigo) o 1-2 caracteres"), "etiqueta": T(), "url": T(),
                                                 "precio": T("p. ej. 29 €"), "periodo": T("p. ej. /mes"),
                                                 "ventajas": LISTA(T()), "boton": ENLACE, "destacada": B}, ["titulo"]), 1)},
                        ["elementos"]),
-        "imagenes": [("elementos", "imagen", ("imagen",))],
+        "imagenes": [("elementos", "imagen", ("imagen",), None)],
     },
     "galeria": {
         "descripcion": "Galería de imágenes con visor a pantalla completa (flechas, Esc).",
@@ -103,7 +103,7 @@ CATALOGO: dict[str, dict[str, Any]] = {
         "esquema": OBJ({"variante": VARIANTE("rejilla", "mosaico", "carrusel"), **CABEZA,
                         "imagenes": LISTA(OBJ({"src": IMAGEN, "grande": T("versión grande opcional"),
                                                "alt": T(), "pie": T()}, ["alt"]), 1)}, ["imagenes"]),
-        "imagenes": [("imagenes", "src", None)],
+        "imagenes": [("imagenes", "src", None, None)],
     },
     "testimonios": {
         "descripcion": "Opiniones de clientes o usuarios con nombre, cargo y foto opcional.",
@@ -147,6 +147,61 @@ CATALOGO: dict[str, dict[str, Any]] = {
         "variantes": {},
         "esquema": OBJ({**CABEZA, "columnas": LISTA(T(), 1), "filas": LISTA({"type": "array", "items": {"type": ["string", "number"]}}),
                         "texto_vacia": T()}, ["columnas"]),
+    },
+    "productos": {
+        "descripcion": "Productos de tienda online: foto, nombre, precio (y precio anterior), etiqueta, valoración y botón de añadir.",
+        "variantes": {"rejilla": "tarjetas en columnas", "compacta": "foto al lado, para listados largos",
+                      "escaparate": "fotos grandes verticales sin caja, estilo boutique"},
+        "esquema": OBJ({"variante": VARIANTE("rejilla", "compacta", "escaparate"), **CABEZA, "moneda": T("por defecto €"),
+                        "elementos": LISTA(OBJ({"nombre": T(), "descripcion": T(), "precio": {"type": "number"},
+                                                "precio_anterior": {"type": "number"}, "etiqueta": T("p. ej. Oferta, Nuevo"),
+                                                "valoracion": {"type": "number", "description": "0 a 5"},
+                                                "opiniones": {"type": "integer"}, "imagen": IMAGEN, "alt": T(), "url": T(),
+                                                "boton": T("texto del botón, por defecto Añadir")}, ["nombre", "precio"]), 1)},
+                       ["elementos"]),
+        "imagenes": [("elementos", "imagen", None, "producto")],
+    },
+    "categorias": {
+        "descripcion": "Categorías o secciones del sitio, como mosaico de fotos o como fila de botones.",
+        "variantes": {"imagen": "fotos con el nombre encima", "chips": "botones redondeados en una fila"},
+        "esquema": OBJ({"variante": VARIANTE("imagen", "chips"), **CABEZA,
+                        "elementos": LISTA(OBJ({"nombre": T(), "detalle": T(), "url": T(), "imagen": IMAGEN, "alt": T()}, ["nombre"]), 1)},
+                       ["elementos"]),
+        "imagenes": [("elementos", "imagen", ("imagen",), None)],
+    },
+    "presupuesto": {
+        "descripcion": "Configurador de presupuesto: el cliente marca servicios o indica cantidades, ve el total con IVA al momento y lo envía con sus datos. El servidor recalcula el total con sus propios precios.",
+        "variantes": {},
+        "esquema": OBJ({**CABEZA, "moneda": T(), "iva": {"type": "number", "description": "porcentaje, por defecto 21"},
+                        "nota": T("aclaración bajo el total"), "boton": T(), "mensaje_ok": T(),
+                        "opciones": LISTA(OBJ({"campo": T("minúsculas, números y _", pattern=r"^[a-z][a-z0-9_]{0,40}$"),
+                                               "nombre": T(), "descripcion": T(), "precio": {"type": "number", "minimum": 0},
+                                               "unidad": T("p. ej. m², hora, persona"),
+                                               "tipo": {"type": "string", "enum": ["casilla", "cantidad"]},
+                                               "max": {"type": "integer", "minimum": 1}}, ["campo", "nombre", "precio"]), 1),
+                        "campos": LISTA(OBJ({"nombre": T(pattern=r"^[a-z][a-z0-9_]{0,40}$"), "etiqueta": T(),
+                                             "tipo": {"type": "string", "enum": ["text", "email", "tel", "date", "textarea"]},
+                                             "obligatorio": B, "max": {"type": "integer", "minimum": 1}}, ["nombre", "etiqueta"]))},
+                       ["opciones"]),
+    },
+    "pasos": {
+        "descripcion": "Cómo funciona: pasos numerados con icono opcional.",
+        "variantes": {},
+        "esquema": OBJ({**CABEZA, "elementos": LISTA(OBJ({"titulo": T(), "texto": T(), "icono": T("nombre de icono, ver iconos")},
+                                                         ["titulo"]), 2)}, ["elementos"]),
+    },
+    "contacto": {
+        "descripcion": "Datos del negocio: dirección, teléfono, correo, horario e imagen del local.",
+        "variantes": {},
+        "esquema": OBJ({**CABEZA, "direccion": T(), "telefono": T(), "correo": T(),
+                        "horario": LISTA(OBJ({"dias": T(), "horas": T()}, ["dias", "horas"])),
+                        "imagen": IMAGEN, "alt": T(), "boton": ENLACE}),
+        "imagenes": [(None, "imagen", None, "interior")],
+    },
+    "logos": {
+        "descripcion": "Franja de clientes, marcas o medios (con logotipo o solo el nombre).",
+        "variantes": {},
+        "esquema": OBJ({"titulo": T(), "elementos": LISTA(OBJ({"nombre": T(), "imagen": T()}, ["nombre"]), 1)}, ["elementos"]),
     },
     "pie": {
         "descripcion": "Pie de página.",

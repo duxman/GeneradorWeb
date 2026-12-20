@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "generador-php"
-version = "0.2.0"
+version = "0.3.0"
 description = "Servidor MCP que genera páginas PHP (LAMP) a partir de una descripción y una lista de componentes"
 requires-python = ">=3.10"
 dependencies = ["mcp>=1.2"]
@@ -16,4 +16,4 @@ generador-php-mcp = "generador_php.servidor:main"
 packages = ["generador_php"]
 
 [tool.setuptools.package-data]
-generador_php = ["plantillas/*.php", "plantillas/componentes/*.php", "plantillas/css/*.css", "plantillas/css/gamas/*.css", "plantillas/js/*.js"]
+generador_php = ["plantillas/*.php", "plantillas/componentes/*.php", "plantillas/css/*.css", "plantillas/css/gamas/*.css", "plantillas/css/estilos/*.css", "plantillas/js/*.js"]

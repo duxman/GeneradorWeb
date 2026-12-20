@@ -19,11 +19,12 @@ except ImportError:  # SDK de MCP 1.x
     from mcp.server.fastmcp import FastMCP as _Servidor
     from mcp.server.fastmcp.exceptions import ToolError
 
-from .generador import ErrorPagina, construir_php, generar_pagina, listar_componentes, listar_gamas, nombre_de
+from .generador import ErrorPagina, construir_php, generar_pagina, listar_componentes, listar_estilos, listar_gamas, nombre_de
+from .propuestas import listar_propuestas
 from .recetas import proponer
 
 INSTRUCCIONES = """Genera páginas PHP para un servidor LAMP a partir de un contexto y una lista de componentes.
-1. Con el contexto del usuario (sitio, descripción, público, tono) llama a proponer_pagina: devuelve una propuesta de componentes, variantes y gama.
+1. Con el contexto del usuario (sitio, descripción, público, tono) llama a proponer_pagina, o mira listar_propuestas (diseños completos de noticias, tienda, presupuestos y negocio) y parte del que más se parezca.
 2. Ajusta la propuesta a lo que haya pedido el usuario (sus componentes mandan) y consulta listar_componentes para los datos de cada uno.
 3. Rellena los datos de cada componente con textos acordes al contexto y en su idioma. Si no hay imágenes reales, omítelas: se ponen de ejemplo.
 4. Llama a generar_pagina con destino = la carpeta del proyecto (ruta absoluta). No uses sobrescribir sin preguntar.
@@ -54,6 +55,21 @@ def _listar_gamas() -> list[dict[str, str]]:
     return listar_gamas()
 
 
+@mcp.tool(name="listar_estilos")
+def _listar_estilos() -> list[dict[str, str]]:
+    """Estilos visuales (tipografía, formas, maquetación) que se combinan con cualquier gama: editorial, revista, minimal, brutal, elegante, amable, tech, comercial."""
+    return listar_estilos()
+
+
+@mcp.tool(name="listar_propuestas")
+def _listar_propuestas(categoria: str | None = None) -> list[dict[str, Any]]:
+    """Propuestas de página completas ya diseñadas (noticias, tienda, presupuestos, negocio): estilo, gama y componentes.
+
+    Úsalas como punto de partida: copia sus componentes y cambia los textos por los del usuario.
+    """
+    return listar_propuestas(categoria)
+
+
 @mcp.tool(name="proponer_pagina")
 def _proponer_pagina(contexto: dict[str, Any]) -> dict[str, Any]:
     """Propone componentes, variantes y gama para el contexto dado.
@@ -64,13 +80,13 @@ def _proponer_pagina(contexto: dict[str, Any]) -> dict[str, Any]:
 
 
 @mcp.tool(name="vista_previa")
-def _vista_previa(contexto: dict[str, Any], componentes: list[dict[str, Any]], gama: str = "marino") -> str:
+def _vista_previa(contexto: dict[str, Any], componentes: list[dict[str, Any]], gama: str = "marino", estilo: str = "base") -> str:
     """Devuelve el código PHP de la página sin escribir nada.
 
     componentes: lista en orden; cada elemento lleva 'tipo', 'variante' si la tiene, y sus datos al mismo nivel.
     """
     try:
-        return construir_php(contexto, componentes, nombre_de(str(contexto.get("sitio", "pagina"))), gama)[0]
+        return construir_php(contexto, componentes, nombre_de(str(contexto.get("sitio", "pagina"))), gama, None, estilo)[0]
     except ErrorPagina as err:
         raise ToolError(str(err)) from err
 
@@ -84,6 +100,7 @@ def _generar_pagina(
     nombre: str | None = None,
     titulo: str | None = None,
     sobrescribir: bool = False,
+    estilo: str = "base",
 ) -> dict[str, Any]:
     """Genera la página PHP y la escribe en la carpeta del proyecto LAMP.
 
@@ -91,12 +108,12 @@ def _generar_pagina(
     componentes: lista en orden; cada elemento lleva 'tipo', 'variante' si la tiene, y sus datos al mismo nivel,
       p. ej. {"tipo": "noticias", "variante": "destacada", "titulo": "Actualidad", "elementos": [...]}.
     destino: ruta absoluta de la carpeta del proyecto; se crean public/, src/ y datos/.
-    gama: una de listar_gamas. nombre: archivo sin .php (por defecto, del título o del sitio).
+    gama: una de listar_gamas. estilo: uno de listar_estilos. nombre: archivo sin .php (por defecto, del título o del sitio).
     titulo: título de la página (por defecto, el sitio). sobrescribir: reemplaza la página si ya existe.
     """
     try:
         _comprobar_raiz(destino)
-        return generar_pagina(contexto, componentes, destino, gama, nombre, titulo, sobrescribir)
+        return generar_pagina(contexto, componentes, destino, gama, nombre, titulo, sobrescribir, estilo)
     except ErrorPagina as err:
         raise ToolError(str(err)) from err
 

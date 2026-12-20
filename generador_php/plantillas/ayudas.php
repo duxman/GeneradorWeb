@@ -27,7 +27,62 @@ function e(string|int|float|null $texto): string
 const COMPONENTES = [
     'cabecera', 'portada', 'banner', 'noticias', 'articulo', 'tarjetas', 'galeria',
     'testimonios', 'cifras', 'faq', 'llamada', 'texto', 'formulario', 'tabla', 'pie',
+    'productos', 'categorias', 'presupuesto', 'pasos', 'contacto', 'logos',
 ];
+
+/**
+ * Iconos de trazo (24x24, currentColor). Lista cerrada: un nombre desconocido no pinta nada.
+ */
+const ICONOS = [
+    'carrito' => '<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.6 12.2a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 2-1.5L22 8H6"/>',
+    'sobre' => '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+    'telefono' => '<path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2z"/>',
+    'reloj' => '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    'ubicacion' => '<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+    'calendario' => '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+    'camion' => '<path d="M3 6h11v10H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>',
+    'escudo' => '<path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/>',
+    'estrella' => '<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/>',
+    'herramienta' => '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18v3h3l6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>',
+    'chat' => '<path d="M4 5h16v11H9l-5 4z"/>',
+    'rayo' => '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+    'hoja' => '<path d="M5 19c0-9 6-14 15-14 0 9-5 15-14 15"/><path d="M5 19 13 11"/>',
+    'euro' => '<path d="M17 6a7 7 0 1 0 0 12M4 10h9M4 14h9"/>',
+    'check' => '<path d="m5 12 5 5 9-10"/>',
+    'camara' => '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+    'documento' => '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>',
+    'personas' => '<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 14.2A5 5 0 0 1 21 19"/>',
+    'casa' => '<path d="m3 11 9-7 9 7v9H3z"/><path d="M10 20v-5h4v5"/>',
+    'corazon' => '<path d="M12 20s-8-4.8-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 9c0 6.2-8 11-8 11z"/>',
+    'grafico' => '<path d="M4 20V4M4 20h16M8 16v-5M12 16V8M16 16v-3"/>',
+    'codigo' => '<path d="m8 7-5 5 5 5M16 7l5 5-5 5"/>',
+];
+
+/**
+ * Imprime un icono de ICONOS como SVG en línea (decorativo, aria-hidden).
+ *
+ * @param string $nombre Nombre del icono.
+ * @return string SVG o cadena vacía.
+ */
+function icono(string $nombre): string
+{
+    if (!isset(ICONOS[$nombre])) {
+        return '';
+    }
+    return '<svg class="ui-icono" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . ICONOS[$nombre] . '</svg>';
+}
+
+/**
+ * Formatea un importe: 1234.5 -> "1.234,50 €".
+ *
+ * @param float $valor Importe.
+ * @param string $moneda Símbolo.
+ * @return string
+ */
+function dinero(float $valor, string $moneda = '€'): string
+{
+    return number_format($valor, 2, ',', '.') . ' ' . $moneda;
+}
 
 /**
  * Pinta un componente de src/componentes/ con sus datos.
@@ -243,6 +298,16 @@ function procesar_formularios(string $pagina, array $formularios): array
                     $errores[$nombre] = 'Escribe una fecha válida.';
                 }
                 break;
+            case 'cantidad':
+                if (filter_var($valor, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0, 'max_range' => (int) ($campo['max_cantidad'] ?? 999)]]) === false) {
+                    $errores[$nombre] = 'Escribe una cantidad entre 0 y ' . (int) ($campo['max_cantidad'] ?? 999) . '.';
+                }
+                break;
+            case 'casilla':
+                if ($valor !== '1') {
+                    $errores[$nombre] = 'Valor no válido.';
+                }
+                break;
             case 'select':
                 if (!in_array($valor, $campo['opciones'] ?? [], true)) {
                     $errores[$nombre] = 'Elige una de las opciones.';
@@ -251,6 +316,17 @@ function procesar_formularios(string $pagina, array $formularios): array
         }
     }
 
+    if ($errores === [] && !empty($formularios[$id]['precios'])) {
+        // Presupuesto: el total se calcula siempre aquí, con los precios del servidor, nunca con lo que mande el navegador.
+        $total = calcular_presupuesto($formularios[$id], $valores);
+        if ($total <= 0) {
+            $errores['_general'] = 'Elige al menos una opción.';
+            $estado[$id]['general'] = 'Elige al menos una opción.';
+        } else {
+            $valores['_total_sin_iva'] = number_format($total, 2, '.', '');
+            $estado[$id]['total'] = $total;
+        }
+    }
     if ($errores === []) {
         guardar_envio($pagina, $id, $valores);
         $estado[$id]['enviado'] = true;
@@ -259,6 +335,27 @@ function procesar_formularios(string $pagina, array $formularios): array
     $estado[$id]['errores'] = $errores;
     $estado[$id]['valores'] = $valores;
     return $estado;
+}
+
+/**
+ * Total sin IVA de un presupuesto: suma precio × cantidad (o precio si es una casilla marcada).
+ *
+ * @param array<string, mixed> $def Definición del formulario, con 'precios' => [campo => precio].
+ * @param array<string, string> $valores Valores ya validados.
+ * @return float
+ */
+function calcular_presupuesto(array $def, array $valores): float
+{
+    $total = 0.0;
+    foreach ($def['precios'] as $campo => $precio) {
+        $v = $valores[$campo] ?? '';
+        if ($v === '') {
+            continue;
+        }
+        $cantidad = ($def['campos'][$campo]['tipo'] ?? '') === 'casilla' ? 1 : (int) $v;
+        $total += $cantidad * (float) $precio;
+    }
+    return round($total, 2);
 }
 
 /**

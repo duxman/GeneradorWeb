@@ -11,11 +11,11 @@ from typing import Any
 
 from .componentes import CATALOGO, ErrorComponente, catalogo_publico, validar
 from .php import texto_php
-from .recetas import GAMAS
+from .imagenes import MOTIVOS, N_POR_MOTIVO, escribir as escribir_imagenes
+from .recetas import ESTILOS, GAMAS
 
 PLANTILLAS = Path(__file__).parent / "plantillas"
 _NOMBRE = re.compile(r"^[a-z0-9][a-z0-9-]{0,60}$")
-N_EJEMPLOS = 8
 
 HTACCESS_PUBLICO = """# Generado por generador-php
 Options -Indexes
@@ -33,6 +33,8 @@ CONTEXTO_ESQUEMA = {
         "publico": {"type": "string", "description": "a quién va dirigida (opcional)"},
         "tono": {"type": "string", "description": "cercano, formal, juvenil... (opcional)"},
         "idioma": {"type": "string", "description": "código de idioma, por defecto es"},
+        "motivo": {"type": "string", "enum": list(MOTIVOS),
+                   "description": "dibujo de las imágenes de ejemplo; cada componente puede llevar el suyo con 'motivo'"},
     },
     "required": ["sitio", "descripcion"],
 }
@@ -48,6 +50,10 @@ def listar_componentes() -> list[dict[str, Any]]:
 
 def listar_gamas() -> list[dict[str, str]]:
     return [{"gama": g, "descripcion": d} for g, d in GAMAS.items()]
+
+
+def listar_estilos() -> list[dict[str, str]]:
+    return [{"estilo": e, "descripcion": d} for e, d in ESTILOS.items()]
 
 
 def nombre_de(titulo: str) -> str:
@@ -84,33 +90,50 @@ def php_bonito(valor: Any, nivel: int = 0) -> str:
 # ---------------------------------------------------------------- preparación de datos
 
 class _Ejemplos:
-    """Reparte imágenes de ejemplo (assets/img/ejemplo-N.svg) donde faltan."""
+    """Reparte imágenes de ejemplo (assets/img/ejemplo-<gama>-<motivo>-N.svg) donde faltan."""
 
-    def __init__(self) -> None:
-        self.n = 0
-        self.usadas = False
+    def __init__(self, gama: str) -> None:
+        self.gama = gama
+        self.cuenta: dict[str, int] = {}
 
-    def siguiente(self) -> str:
-        self.usadas = True
-        self.n = self.n % N_EJEMPLOS + 1
-        return f"assets/img/ejemplo-{self.n}.svg"
+    @property
+    def usadas(self) -> bool:
+        return bool(self.cuenta)
+
+    def siguiente(self, motivo: str) -> str:
+        n = self.cuenta.get(motivo, 0) % N_POR_MOTIVO + 1
+        self.cuenta[motivo] = n
+        return f"assets/img/ejemplo-{self.gama}-{motivo}-{n}.svg"
 
 
-def _rellenar_imagenes(tipo: str, d: dict[str, Any], ej: _Ejemplos) -> None:
-    for lista, clave, variantes in CATALOGO[tipo].get("imagenes", []):
+def _rellenar_imagenes(tipo: str, d: dict[str, Any], ej: _Ejemplos, motivo: str) -> None:
+    for lista, clave, variantes, fijo in CATALOGO[tipo].get("imagenes", []):
         variante = d.get("variante") or next(iter(CATALOGO[tipo]["variantes"] or {"": 0}))
         if variantes and variante not in variantes:
             continue
         destinos = d.get(lista, []) if lista else [d]
         for item in destinos:
             if isinstance(item, dict) and not item.get(clave):
-                item[clave] = ej.siguiente()
+                item[clave] = ej.siguiente(fijo or motivo)
 
 
-def _preparar(componentes: list[Any], contexto: dict[str, Any]) -> tuple[list[tuple[str, dict[str, Any]]], dict[str, Any], _Ejemplos]:
+def _campos_formulario(i: int, lista: list[dict[str, Any]], campos: dict[str, Any]) -> None:
+    for c in lista:
+        if c["nombre"] in campos:
+            raise ErrorPagina(f"componente {i}: campo repetido {c['nombre']}")
+        tipo_c = c.get("tipo", "text")
+        if tipo_c == "select" and not c.get("opciones"):
+            raise ErrorPagina(f"componente {i}: el campo {c['nombre']} es select y no tiene opciones")
+        campos[c["nombre"]] = {
+            "etiqueta": c["etiqueta"], "tipo": tipo_c, "obligatorio": bool(c.get("obligatorio")),
+            "max": c.get("max", 2000 if tipo_c == "textarea" else 200), "opciones": c.get("opciones", []),
+        }
+
+
+def _preparar(componentes: list[Any], contexto: dict[str, Any], gama: str) -> tuple[list[tuple[str, dict[str, Any]]], dict[str, Any], _Ejemplos]:
     if not isinstance(componentes, list) or not componentes:
         raise ErrorPagina("la página necesita al menos un componente")
-    ej = _Ejemplos()
+    ej = _Ejemplos(gama)
     salida: list[tuple[str, dict[str, Any]]] = []
     formularios: dict[str, Any] = {}
     for i, comp in enumerate(componentes, start=1):
@@ -119,7 +142,10 @@ def _preparar(componentes: list[Any], contexto: dict[str, Any]) -> tuple[list[tu
         tipo = comp["tipo"]
         if tipo not in CATALOGO:
             raise ErrorPagina(f"componente {i}: tipo desconocido {tipo!r}; los que hay: {', '.join(CATALOGO)}")
-        d = copy.deepcopy({k: v for k, v in comp.items() if k != "tipo"})
+        d = copy.deepcopy({k: v for k, v in comp.items() if k not in ("tipo", "motivo")})
+        motivo = comp.get("motivo") or contexto.get("motivo") or "paisaje"
+        if motivo not in MOTIVOS:
+            raise ErrorPagina(f"componente {i}: motivo {motivo!r} no existe; usa {', '.join(MOTIVOS)}")
         if tipo in ("cabecera", "pie") and not d.get("sitio"):
             d["sitio"] = contexto["sitio"]
         if tipo == "pie" and not d.get("texto"):
@@ -131,20 +157,25 @@ def _preparar(componentes: list[Any], contexto: dict[str, Any]) -> tuple[list[tu
         if tipo == "formulario":
             fid = f"formulario-{len(formularios) + 1}"
             campos: dict[str, Any] = {}
-            for c in d["campos"]:
-                if c["nombre"] in campos:
-                    raise ErrorPagina(f"componente {i} (formulario): campo repetido {c['nombre']}")
-                tipo_c = c.get("tipo", "text")
-                if tipo_c == "select" and not c.get("opciones"):
-                    raise ErrorPagina(f"componente {i} (formulario): el campo {c['nombre']} es select y no tiene opciones")
-                campos[c["nombre"]] = {
-                    "etiqueta": c["etiqueta"], "tipo": tipo_c, "obligatorio": bool(c.get("obligatorio")),
-                    "max": c.get("max", 2000 if tipo_c == "textarea" else 200), "opciones": c.get("opciones", []),
-                }
-            d["id"] = fid
-            d["campos"] = campos
+            _campos_formulario(i, d["campos"], campos)
+            d["id"], d["campos"] = fid, campos
             formularios[fid] = {"campos": campos}
-        _rellenar_imagenes(tipo, d, ej)
+        elif tipo == "presupuesto":
+            fid = f"formulario-{len(formularios) + 1}"
+            campos = {}
+            precios: dict[str, float] = {}
+            for o in d["opciones"]:
+                if o["campo"] in campos:
+                    raise ErrorPagina(f"componente {i} (presupuesto): opción repetida {o['campo']}")
+                cantidad = o.get("tipo", "casilla") == "cantidad"
+                campos[o["campo"]] = {"etiqueta": o["nombre"], "tipo": "cantidad" if cantidad else "casilla",
+                                      "obligatorio": False, "max": 6, "max_cantidad": o.get("max", 999), "opciones": []}
+                precios[o["campo"]] = float(o["precio"])
+            _campos_formulario(i, d.get("campos", []), campos)
+            contacto = {k: v for k, v in campos.items() if k not in precios}
+            d["id"], d["campos"] = fid, contacto
+            formularios[fid] = {"campos": campos, "precios": precios}
+        _rellenar_imagenes(tipo, d, ej, motivo)
         salida.append((tipo, d))
     return salida, formularios, ej
 
@@ -159,13 +190,16 @@ def _validar_contexto(contexto: Any) -> dict[str, Any]:
     return contexto
 
 
-def construir_php(contexto: dict[str, Any], componentes: list[Any], nombre: str, gama: str, titulo: str | None = None) -> tuple[str, bool, bool]:
-    """Devuelve (código PHP, usa imágenes de ejemplo, usa galería). No escribe nada."""
+def construir_php(contexto: dict[str, Any], componentes: list[Any], nombre: str, gama: str,
+                  titulo: str | None = None, estilo: str = "base") -> tuple[str, dict[str, Any]]:
+    """Devuelve (código PHP, lo que necesita: motivos de imágenes, galería, presupuesto). No escribe nada."""
     contexto = _validar_contexto(contexto)
     if gama not in GAMAS:
         raise ErrorPagina(f"gama desconocida {gama!r}; las que hay: {', '.join(GAMAS)}")
+    if estilo not in ESTILOS:
+        raise ErrorPagina(f"estilo desconocido {estilo!r}; los que hay: {', '.join(ESTILOS)}")
     titulo = titulo or contexto["sitio"]
-    piezas, formularios, ej = _preparar(componentes, contexto)
+    piezas, formularios, ej = _preparar(componentes, contexto, gama)
 
     # Lo que va antes de <main>: franjas y cabecera iniciales. Lo que va después: pie final.
     inicio = 0
@@ -176,10 +210,11 @@ def construir_php(contexto: dict[str, Any], componentes: list[Any], nombre: str,
         fin -= 1
 
     def llamada(tipo: str, d: dict[str, Any]) -> str:
-        extra = ", $estado" if tipo == "formulario" else ""
+        extra = ", $estado" if tipo in ("formulario", "presupuesto") else ""
         return f"<?php componente({texto_php(tipo)}, {php_bonito(d)}{extra}); ?>"
 
     usa_galeria = any(t == "galeria" for t, _ in piezas)
+    usa_presupuesto = any(t == "presupuesto" for t, _ in piezas)
     procesar = (f"$estado = procesar_formularios({texto_php(nombre)}, {php_bonito(formularios)});"
                 if formularios else "$estado = [];")
     seguro = lambda s: s.replace("*/", "* /")  # noqa: E731
@@ -209,6 +244,7 @@ def construir_php(contexto: dict[str, Any], componentes: list[Any], nombre: str,
         f"  <title><?= e({texto_php(titulo)}) ?></title>",
         f"  <meta name=\"description\" content=\"<?= e({texto_php(contexto['descripcion'])}) ?>\">",
         '  <link rel="stylesheet" href="assets/css/base.css">',
+        *([f'  <link rel="stylesheet" href="assets/css/estilos/{estilo}.css">'] if estilo != "base" else []),
         f'  <link rel="stylesheet" href="assets/css/gamas/{gama}.css">',
         "</head>",
         "<body>",
@@ -220,26 +256,13 @@ def construir_php(contexto: dict[str, Any], componentes: list[Any], nombre: str,
     partes += [llamada(t, d) for t, d in piezas[fin:]]
     if usa_galeria:
         partes.append('<script src="assets/js/galeria.js" defer></script>')
+    if usa_presupuesto:
+        partes.append('<script src="assets/js/presupuesto.js" defer></script>')
     partes += ["</body>", "</html>", ""]
-    return "\n".join(partes), ej.usadas, usa_galeria
+    return "\n".join(partes), {"motivos": set(ej.cuenta), "galeria": usa_galeria, "presupuesto": usa_presupuesto}
 
 
 # ---------------------------------------------------------------- escritura
-
-def svg_ejemplo(n: int) -> str:
-    """Imagen de ejemplo: paisaje sencillo con un tono distinto para cada n."""
-    tono = (n * 47 + 200) % 360
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" role="img" aria-label="Imagen de ejemplo {n}">
-  <defs><linearGradient id="c" x1="0" y1="0" x2="1" y2="1">
-    <stop offset="0" stop-color="hsl({tono} 70% 72%)"/><stop offset="1" stop-color="hsl({(tono + 40) % 360} 60% 45%)"/>
-  </linearGradient></defs>
-  <rect width="1200" height="800" fill="url(#c)"/>
-  <circle cx="{300 + n * 70}" cy="230" r="90" fill="hsl({(tono + 180) % 360} 90% 88%)" opacity=".9"/>
-  <path d="M0 620 L260 380 L460 560 L700 300 L1200 700 L1200 800 L0 800 Z" fill="hsl({tono} 45% 28%)" opacity=".85"/>
-  <path d="M0 700 L340 520 L620 680 L900 500 L1200 640 L1200 800 L0 800 Z" fill="hsl({tono} 40% 18%)"/>
-</svg>
-"""
-
 
 class _Escritor:
     def __init__(self, base: Path) -> None:
@@ -271,6 +294,7 @@ def generar_pagina(
     nombre: str | None = None,
     titulo: str | None = None,
     sobrescribir: bool = False,
+    estilo: str = "base",
 ) -> dict[str, Any]:
     """Escribe la página y lo que necesita en la carpeta del proyecto LAMP.
 
@@ -296,19 +320,25 @@ def generar_pagina(
     if pagina.exists() and not sobrescribir:
         raise ErrorPagina(f"ya existe {pagina}; pasa sobrescribir=true para reemplazarla")
 
-    codigo, usa_ejemplos, usa_galeria = construir_php(contexto, componentes, nombre, gama, titulo)
+    codigo, usa = construir_php(contexto, componentes, nombre, gama, titulo, estilo)
 
     w = _Escritor(base)
     w.copiar(PLANTILLAS / "ayudas.php", "src/ayudas.php")
     for f in sorted((PLANTILLAS / "componentes").glob("*.php")):
         w.copiar(f, f"src/componentes/{f.name}")
     w.copiar(PLANTILLAS / "css" / "base.css", "public/assets/css/base.css")
-    w.copiar(PLANTILLAS / "css" / "gamas" / f"{gama}.css", f"public/assets/css/gamas/{gama}.css")
-    if usa_galeria:
-        w.copiar(PLANTILLAS / "js" / "galeria.js", "public/assets/js/galeria.js")
-    if usa_ejemplos:
-        for n in range(1, N_EJEMPLOS + 1):
-            w.texto(svg_ejemplo(n), f"public/assets/img/ejemplo-{n}.svg")
+    css_gama = PLANTILLAS / "css" / "gamas" / f"{gama}.css"
+    w.copiar(css_gama, f"public/assets/css/gamas/{gama}.css")
+    if estilo != "base":
+        w.copiar(PLANTILLAS / "css" / "estilos" / f"{estilo}.css", f"public/assets/css/estilos/{estilo}.css")
+    for js in ("galeria", "presupuesto"):
+        if usa[js]:
+            w.copiar(PLANTILLAS / "js" / f"{js}.js", f"public/assets/js/{js}.js")
+    if usa["motivos"]:
+        carpeta = base / "public/assets/img"
+        nuevos = {m for m in usa["motivos"] if not (carpeta / f"ejemplo-{gama}-{m}-1.svg").exists()}
+        for f in escribir_imagenes(carpeta, gama, nuevos, css_gama.read_text(encoding="utf-8")):
+            w.escritos.append(f"public/assets/img/{f}")
     w.texto(HTACCESS_PUBLICO, "public/.htaccess")
     w.texto(HTACCESS_PRIVADO, "src/.htaccess")
     w.texto(HTACCESS_PRIVADO, "datos/.htaccess")
@@ -318,8 +348,8 @@ def generar_pagina(
     w.escritos.insert(0, f"public/{nombre}.php")
 
     avisos = []
-    if usa_ejemplos:
-        avisos.append("Hay imágenes de ejemplo (assets/img/ejemplo-N.svg): cámbialas por las reales.")
+    if usa["motivos"]:
+        avisos.append("Hay imágenes de ejemplo (assets/img/ejemplo-*.svg): cámbialas por las reales.")
     return {
         "pagina": str(pagina),
         "archivos_escritos": w.escritos,

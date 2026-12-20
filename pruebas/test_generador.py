@@ -12,6 +12,7 @@ RAIZ = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RAIZ))
 
 from generador_php.generador import ErrorPagina, generar_pagina, listar_componentes, listar_gamas  # noqa: E402
+from generador_php.propuestas import CATEGORIAS, listar_propuestas  # noqa: E402
 from generador_php.recetas import proponer  # noqa: E402
 
 HOSTIL = "'; ?><?php system('id'); /* \\' <script>alert(1)</script> */ \\"
@@ -39,7 +40,7 @@ class PruebasGenerador(unittest.TestCase):
         for clase in ("ui-noticias-destacada", "ui-galeria--mosaico", "ui-tarjeta--precio", "ui-banner-franja", "ui-articulo"):
             self.assertIn(clase, salida.stdout)
         self.assertTrue((Path(self.dir) / "public/assets/js/galeria.js").exists())
-        self.assertTrue((Path(self.dir) / "public/assets/img/ejemplo-1.svg").exists())
+        self.assertTrue(list((Path(self.dir) / "public/assets/img").glob("ejemplo-*.svg")))
 
     def test_todos_los_componentes_php_validos(self) -> None:
         for f in (RAIZ / "generador_php/plantillas").rglob("*.php"):
@@ -102,7 +103,7 @@ class PruebasGenerador(unittest.TestCase):
             generar_pagina(CTX, [{"tipo": "pie"}], "relativo/carpeta")
 
     def test_catalogo_y_gamas(self) -> None:
-        self.assertEqual(len(listar_componentes()), 15)
+        self.assertEqual(len(listar_componentes()), 21)
         gamas = [g["gama"] for g in listar_gamas()]
         self.assertEqual(len(gamas), 10)
         for g in gamas:
@@ -123,6 +124,22 @@ class PruebasGenerador(unittest.TestCase):
         for r in ("periodico deporte", "tienda", "evento", "restaurante", "curso", "hotel", "piso", "moda", "blog"):
             for c in proponer({"sitio": "x", "descripcion": r})["componentes"]:
                 self.assertIn(c["tipo"], tipos)
+
+    def test_propuestas_se_generan_y_son_distintas(self) -> None:
+        props = listar_propuestas()
+        self.assertEqual(len(props), 16)
+        for cat in CATEGORIAS:
+            del_tipo = [p for p in props if p["categoria"] == cat]
+            self.assertGreaterEqual(len(del_tipo), 4, cat)
+            self.assertEqual(len({(p["estilo"], p["gama"]) for p in del_tipo}), len(del_tipo), cat)
+        for p in props:
+            dest = tempfile.mkdtemp()
+            res = generar_pagina(p["contexto"], p["componentes"], dest, p["gama"], estilo=p["estilo"])
+            salida = php(res["pagina"], cwd=str(Path(res["pagina"]).parent))
+            self.assertEqual(salida.returncode, 0, (p["id"], salida.stderr))
+            self.assertNotIn("Warning", salida.stdout + salida.stderr, p["id"])
+            self.assertIn(f"estilos/{p['estilo']}.css", salida.stdout, p["id"])
+            self.assertNotIn('style="', salida.stdout, p["id"])  # la CSP no admite estilos en línea
 
 
 if __name__ == "__main__":

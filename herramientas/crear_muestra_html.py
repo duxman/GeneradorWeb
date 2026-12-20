@@ -98,7 +98,7 @@ def main(salida: str) -> None:
         datos = (pub / m.group(1)).read_bytes()
         return "data:image/svg+xml;base64," + base64.b64encode(datos).decode()
 
-    html = re.sub(r"(assets/img/ejemplo-\d+\.svg)", imagen, html)
+    html = re.sub(r"(assets/img/ejemplo-[a-z]+-[a-z]+-\d+\.svg)", imagen, html)
     js = (PLANTILLAS / "js/galeria.js").read_text(encoding="utf-8")
     html = html.replace('<script src="assets/js/galeria.js" defer></script>', f"<script>\n{js}</script>")
     opciones = "".join(f'<option value="{g}"{" selected" if g == spec["gama"] else ""}>{g.capitalize()}</option>' for g in GAMAS)
