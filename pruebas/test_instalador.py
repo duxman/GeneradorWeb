@@ -83,6 +83,22 @@ class PruebasInstalador(unittest.TestCase):
             with mock.patch("builtins.print"):
                 self.assertEqual(instalar_global.asistente_ia(ins, preguntar=lambda _: eleccion, secreto=lambda _: ""), esperado)
 
+    def test_complementos_de_diseno(self) -> None:
+        from unittest import mock
+        hechos = []
+        ins = instalar_global.Instalador(self.home, False, False)
+        resp = iter(["", "n"])
+        with mock.patch("builtins.print"), mock.patch.object(instalar_global.shutil, "which", return_value="/usr/bin/npx"):
+            r = instalar_global.asistente_complementos(
+                ins, ["claude", "codex", "vscode"], preguntar=lambda _: next(resp),
+                ejecutar=lambda cmd, env=None: hechos.append(cmd) or mock.Mock(returncode=0))
+        self.assertEqual(r, ["frontend-design"])
+        self.assertEqual(len(hechos), 1)
+        self.assertIn("anthropics/claude-plugins-official", hechos[0])
+        self.assertEqual(hechos[0][hechos[0].index("--agent") + 1], "claude-code,codex,github-copilot")
+        with mock.patch("builtins.print"), mock.patch.object(instalar_global.shutil, "which", return_value=None):
+            self.assertEqual(instalar_global.asistente_complementos(ins, ["claude"], preguntar=lambda _: "s"), [])
+
     def test_desinstala_y_deja_lo_ajeno(self) -> None:
         self.instalar()
         desinstalar_global.main(["--home", str(self.home)])

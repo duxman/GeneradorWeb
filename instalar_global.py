@@ -11,6 +11,7 @@ Uso:
   python3 instalar_global.py --sin-venv      usa este Python (necesita `pip install mcp`)
   python3 instalar_global.py --forzar        sobrescribe comandos que no son de GeneradorWeb
   python3 instalar_global.py --configurar-ia  asistente paso a paso para crear imágenes con IA (clave y modelo)
+  python3 instalar_global.py --complementos  instala las skills de diseño frontend-design (Anthropic) e Impeccable
   python3 instalar_global.py --claves-ia     copia OPENROUTER_API_KEY, OPENAI_API_KEY o GEMINI_API_KEY de tu entorno
                                              a la configuración MCP de cada cliente (para crear imágenes con IA)
 
@@ -312,6 +313,47 @@ def asistente_ia(ins: Instalador, preguntar=input, secreto=getpass.getpass) -> d
     return env
 
 
+# Skills de diseño de terceros que /GeneradorWeb aprovecha si están instaladas (se instalan con npx, a nivel de usuario).
+AGENTES_SKILLS = {"claude": "claude-code", "copilot": "github-copilot", "vscode": "github-copilot", "codex": "codex"}
+COMPLEMENTOS = [
+    ("frontend-design", "de Anthropic: criterios para diseños con personalidad (tipografía, color, composición)",
+     lambda agentes: ["npx", "--yes", "skills", "add", "anthropics/claude-plugins-official", "--skill", "frontend-design",
+                      "--global", "--yes", "--agent", ",".join(agentes)]),
+    ("impeccable", "de Paul Bakaus (Apache 2.0): critique, audit, polish... y el detector que usa revisar_diseno",
+     lambda agentes: ["npx", "--yes", "impeccable", "install", "--global", "--yes"]),
+]
+
+
+def asistente_complementos(ins: Instalador, clientes: list[str], preguntar=input, ejecutar=subprocess.run) -> list[str]:
+    """Ofrece instalar las skills de diseño, una a una. Devuelve las que se instalaron."""
+    print("\n=== Complementos de diseño ===")
+    print("GeneradorWeb funciona sin ellos. Con ellos, el asistente puede criticar y pulir el diseño de tus webs.")
+    if not shutil.which("npx"):
+        print("Hace falta Node.js 18 o superior (https://nodejs.org). Instálalo y ejecuta: "
+              "python3 instalar_global.py --complementos")
+        return []
+    agentes = sorted({AGENTES_SKILLS[c] for c in clientes if c in AGENTES_SKILLS})
+    hechos = []
+    for nombre, que, comando in COMPLEMENTOS:
+        r = (preguntar(f"¿Instalar {nombre} ({que})? [S/n]: ").strip().lower() or "s")
+        if not r.startswith("s"):
+            continue
+        cmd = comando(agentes)
+        ins.log("ejecuta " + " ".join(cmd))
+        if ins.simular:
+            continue
+        try:
+            fin = ejecutar(cmd, env={**os.environ, "HOME": str(ins.home)} if ins.home != Path.home() else None)
+        except OSError as err:
+            print(f"   No se pudo ejecutar: {err}")
+            continue
+        if getattr(fin, "returncode", 1) == 0:
+            hechos.append(nombre)
+        else:
+            print(f"   {nombre} no se instaló (mira el mensaje de arriba). Puedes repetirlo con --complementos.")
+    return hechos
+
+
 def claves_ia(ins: Instalador) -> dict:
     """Las variables de IA que haya en el entorno de quien instala. Nunca se muestran ni se guardan en un proyecto."""
     env = {k: os.environ[k] for k in VARIABLES_IA if os.environ.get(k)}
@@ -371,6 +413,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--sin-venv", action="store_true", help="usa este Python en vez de crear un entorno")
     p.add_argument("--configurar-ia", action="store_true",
                    help="asistente paso a paso para las imágenes con IA (también se ofrece al instalar)")
+    p.add_argument("--complementos", action="store_true",
+                   help="ofrece instalar las skills de diseño frontend-design e Impeccable (necesita Node.js)")
     p.add_argument("--sin-preguntas", action="store_true", help="no pregunta nada (instalaciones automáticas)")
     p.add_argument("--claves-ia", action="store_true",
                    help="copia las claves de IA de imágenes de tu entorno a la configuración MCP de los clientes")
@@ -396,6 +440,13 @@ def main(argv: list[str] | None = None) -> int:
     python, env = instalar_codigo(ins, a.sin_venv)
     env = {**env, **ia_env}
     instalar_clientes(ins, clientes, python, env)
+    if a.complementos or (not a.sin_preguntas and not a.simular and not a.configurar_ia and sys.stdin.isatty()):
+        try:
+            hechos = asistente_complementos(ins, clientes)
+            if hechos:
+                print("Complementos instalados: " + ", ".join(hechos))
+        except (KeyboardInterrupt, EOFError):
+            print("\nComplementos: cancelado.")
 
     if not ins.simular:
         ins.base.mkdir(parents=True, exist_ok=True)

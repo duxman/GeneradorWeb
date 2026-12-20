@@ -54,6 +54,17 @@ Al crear la web, lo que hay que generar se marca con una imagen provisional y se
 
 Las imágenes necesitan una clave en el entorno del servidor MCP: `OPENAI_API_KEY` (modelo por defecto `gpt-image-2.6-flare`) `GEMINI_API_KEY` (`gemini-3.1-flash-image`) u `OPENROUTER_API_KEY` (`openai/gpt-image-2`: el mejor valorado en las comparativas de septiembre de 2026 y de los más baratos, y retoca fotos; vale cualquier modelo de imagen de OpenRouter, como `sourceful/riverflow-v2.5-pro` o `google/gemini-3.1-flash-image`). Opcionales: `GENERADORWEB_IMAGENES` (`openai`, `gemini` u `openrouter`, si hay varias) y `GENERADORWEB_MODELO_IMAGEN`. Lo más fácil es el asistente guiado: `python3 instalar_global.py --configurar-ia` (también se ofrece al instalar). Pregunta paso a paso si quieres IA, el proveedor (OpenRouter recomendado), la clave (no se ve al pegarla), el modelo con su precio y si quieres probarla creando una imagen; luego la deja en el bloque `env` del servidor en la configuración MCP de cada cliente. Reinstalar no la borra. Sin preguntas: `export OPENROUTER_API_KEY=...` y `--claves-ia`. La clave nunca se guarda en el proyecto. Cada imagen cuesta dinero: el asistente dice cuántas son y espera el visto bueno antes de crearlas. Sin clave, la web funciona con las imágenes de ejemplo.
 
+## Diseño: revisar_diseno, frontend-design e Impeccable
+
+`revisar_diseno` pasa el detector de [Impeccable](https://impeccable.style) (Apache 2.0) por cada página generada. Revisa contraste, jerarquía de títulos, longitud de línea, texto diminuto, imágenes rotas, textos de relleno y los patrones típicos de webs hechas por IA. Devuelve los problemas por regla y dónde se arreglan en GeneradorWeb. Necesita php y Node.js; `npx` descarga el detector la primera vez. Con él se corrigió el CSS de los estilos y gamas en la 0.8:
+- contraste del acento y del enlace activo;
+- iconos sin recuadro;
+- sin rejilla de fondo en «tech»;
+- categoría del artículo en la línea de datos;
+- estrellas sin texto en degradado.
+
+Como complementos, el instalador ofrece (o `python3 instalar_global.py --complementos`) las skills [frontend-design](https://skills.sh/anthropics/claude-plugins-official/frontend-design) de Anthropic e Impeccable (`critique`, `audit`, `polish`…). `/GeneradorWeb` las usa si están, pero aplica sus mejoras solo por las vías del estándar: `sitio.json`, variante, estilo y gama, o componentes propios.
+
 ## Contenido: /GeneradorWebContenido
 
 Segundo comando para artículos, noticias e imágenes de la galería. Pide el texto o la imagen, dice dónde dejarla, revisa el formato y lo da de alta en `config/sitio.json`. Los artículos son ficheros HTML con cabecera en `contenido/articulos/`. Pueden llevar enlaces resaltados (`class="destacado"`) y botones, y se revisan etiqueta a etiqueta. Al pintarlos se vuelven a limpiar. Formato completo en [`generador_php/ESTANDAR.md`](generador_php/ESTANDAR.md).
@@ -91,6 +102,7 @@ Si hace falta una sección que no está en el catálogo, se crea a medida para e
 | `crear_editor_encargo` / `crear_plantilla_encargo` / `revisar_encargo` / `generar_desde_encargo` | Encargo del diseñador: editor visual (encargo.json) o plantilla Markdown, qué falta y creación |
 | `formato_articulo` / `crear_articulo` / `revisar_articulo` / `registrar_articulo` | Artículos HTML con formato revisado |
 | `anadir_noticia` / `anadir_imagen_galeria` / `revisar_contenido` | Noticias, galería y revisión de todo el contenido |
+| `revisar_diseno(destino)` | Revisión de diseño con el detector de Impeccable sobre las páginas generadas |
 | `plan_de_contenido` / `generar_imagenes(destino, ids, textos)` / `editar_imagen(destino, imagen, texto)` | Artículos e imágenes pendientes del encargo; crear imágenes con IA (OpenAI, Gemini u OpenRouter) y retocar una existente |
 | `preparar_despliegue(destino, servidor, usuario, protocolo, ...)` | Crea los scripts para subir la web al hosting (no sube nada) |
 | `generar_pagina(contexto, componentes, destino, gama, estilo, datos, nombre, ...)` | Escribe la web en el proyecto; con otro `nombre` añade una página al mismo JSON |

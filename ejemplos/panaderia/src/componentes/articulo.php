@@ -15,10 +15,10 @@ $tras = (int) ($d['cita_tras'] ?? 1);
 <section class="ui-seccion">
   <article class="ui-contenedor ui-articulo">
     <header class="ui-articulo__cabeza">
-      <?php if (txt($d, 'categoria') !== ''): ?><span class="ui-etiqueta"><?= e($d['categoria']) ?></span><?php endif; ?>
       <h1><?= e(txt($d, 'titulo')) ?></h1>
       <?php if (txt($d, 'entradilla') !== ''): ?><p class="ui-articulo__entradilla"><?= e($d['entradilla']) ?></p><?php endif; ?>
       <p class="ui-suave">
+        <?php if (txt($d, 'categoria') !== ''): ?><span class="ui-articulo__categoria"><?= e($d['categoria']) ?></span> · <?php endif; ?>
         <?php if (txt($d, 'autor') !== ''): ?>Por <strong><?= e($d['autor']) ?></strong><?php endif; ?>
         <?php if (txt($d, 'fecha') !== ''): ?> · <time datetime="<?= e($d['fecha']) ?>"><?= e(fecha_legible($d['fecha'])) ?></time><?php endif; ?>
       </p>

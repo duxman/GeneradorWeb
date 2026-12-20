@@ -27,7 +27,7 @@ $moneda = txt($d, 'moneda', '€');
             <?php if (isset($p['valoracion'])): ?>
               <?php $val = max(0, min(5, (float) $p['valoracion'])); ?>
               <p class="ui-valoracion" aria-label="<?= e(number_format($val, 1, ',', '') . ' de 5') ?>">
-                <span class="ui-valoracion__estrellas ui-v<?= (int) (round($val * 2) * 10) ?>" aria-hidden="true">★★★★★</span>
+                <span class="ui-valoracion__estrellas" aria-hidden="true"><span class="ui-valoracion__llenas ui-v<?= (int) (round($val * 2) * 10) ?>">★★★★★</span>★★★★★</span>
                 <?php if (isset($p['opiniones'])): ?><span class="ui-suave">(<?= (int) $p['opiniones'] ?>)</span><?php endif; ?>
               </p>
             <?php endif; ?>

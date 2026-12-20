@@ -127,6 +127,10 @@ Lo más sencillo es el editor visual `editor-encargo.html` (lo crea `crear_edito
 
 También vale `ENCARGO.md`, una plantilla en Markdown que rellena el diseñador: datos del negocio, contacto, apariencia, listas generales y, por cada página, los componentes estándar marcados con `[x]` y sus datos. `python -m generador_php encargo > ENCARGO.md` la crea en blanco y `revisar-encargo` dice qué falta (lo que impide crear la web), qué conviene añadir y qué imágenes hay que entregar y dónde. Con todo completo, `/GeneradorWeb` crea la web a partir de él. Ejemplos rellenados: `ejemplos/encargo-panaderia.json` y `ejemplos/ENCARGO-panaderia.md` del repositorio. Si están los dos, manda `encargo.json`.
 
+### Imágenes y artículos con IA
+
+Junto a cualquier campo de imagen del encargo.json puede ir `"ia": {"<campo>": {"modo": "generar", "texto": "…"}}`; también `"modo": "editar"` (con `"foto"` en data URL y el texto del cambio) o `"modo": "archivo"` (foto subida tal cual). Arriba del todo, `"ia": {"imagenes": "generar", "estilo": "…"}` hace que se creen con IA todas las imágenes sin indicar, y `"articulos": [{"titulo", "idea", "palabra_clave", "categoria", "autor", "portada", "ia"}]` son los artículos que escribirá el asistente. Lo pendiente queda en `contenido-pendiente.json` con imágenes provisionales `.svg`; `generar_imagenes` las sustituye. Las fotos originales retocadas se guardan en `originales/`. Ninguno de los dos se sube al hosting.
+
 ## Componentes propios
 
 Si ningún componente del catálogo sirve, se crea uno a medida, del proyecto, con `/GeneradorWeb` (herramientas `guia_componente_propio` y `crear_componente`). Son tres archivos:

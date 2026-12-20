@@ -87,6 +87,11 @@ def modo(primario: str, acento: str, oscuro: bool, avisos: list[str]) -> dict[st
     primario = asegurar(primario, fondo, 4.5, hacia, avisos, "primario")
     primario = asegurar(primario, superficie_alt, 4.5, hacia, avisos, "primario/superficie")
     acento = asegurar(acento, fondo, 4.5, hacia, avisos, "acento")
+    acento = asegurar(acento, superficie_alt, 4.5, hacia, avisos, "acento/superficie")
+    for _ in range(2):  # también sobre los fondos suaves (secciones alternas, avisos, etiquetas)
+        primario = asegurar(primario, mezclar(superficie, primario, 0.14), 4.5, hacia, avisos, "primario/suave")
+        acento = asegurar(acento, mezclar(superficie, primario, 0.14), 4.5, hacia, avisos, "acento/primario-suave")
+        acento = asegurar(acento, mezclar(superficie, acento, 0.14), 4.5, hacia, avisos, "acento/suave")
     texto_suave = asegurar(texto_suave, superficie_alt, 4.5, texto, avisos, "texto suave")
     hover = mezclar(primario, hacia, 0.15)
     for nombre, c in (("primario", primario), ("acento", acento)):

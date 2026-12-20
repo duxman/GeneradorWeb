@@ -26,4 +26,9 @@ Petición del usuario: $ARGUMENTS
    - para cambiar la web solo se edita `config/sitio.json` (estándar en `config/LEEME.md`);
    - las imágenes van en las carpetas de `public/assets/img/`;
    - los componentes propios están en `src/componentes_propios/`.
+9b. **Revisión de diseño.** Llama a `revisar_diseno` (detector de Impeccable sobre cada página pintada). Cuéntale en pocas líneas lo que salga y corrígelo por donde dice `como_arreglar`: textos en `config/sitio.json` o en los artículos, otra variante, estilo o gama (pregúntale antes de cambiar estilo o gama), o el CSS de un componente propio con tokens. Si no hay Node.js, dile que lo instale para tener esta revisión.
+    Complementos, si están instalados en este cliente (`instalar_global.py --complementos`):
+    - **frontend-design** (Anthropic): úsala al diseñar un componente propio o cuando pida algo con más personalidad; sus ideas se aplican con los tokens del estilo elegido.
+    - **impeccable**: con la web servida (`php -S localhost:8000 -t public`), ofrece `critique` (revisión puntuada) y `audit`; `polish`, `clarify` o `harden` solo con su visto bueno.
+    Con cualquiera de las dos, los cambios van solo por esas mismas vías. Nunca edites `src/componentes/`, `base.css`, `estilos/` ni `gamas/` del proyecto (se sobrescriben al regenerar), ni metas estilos o scripts en línea (la CSP los bloquea). Si una mejora necesita cambiar un componente estándar, díselo para cambiarlo en GeneradorWeb.
 10. Cuando el usuario dé la web por terminada, pídele los datos del hosting (servidor, usuario, protocolo y carpeta pública) y llama a `preparar_despliegue`. No despliegues tú: dile que pruebe `desplegar.cmd --simular` y luego `desplegar.cmd` (o `./desplegar.sh`).

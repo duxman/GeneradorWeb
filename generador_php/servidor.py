@@ -59,6 +59,12 @@ config/sitio.json, fuera de public/: para cambiar la web solo se edita ese JSON 
 6. SEO y posicionamiento: da a cada página titulo, descripcion (70-160 caracteres) y palabra_clave (contexto.palabra_clave),
    pide la URL pública (datos.sitio.url) y, si es un negocio local, datos.sitio.tipo y la dirección completa.
    Corrige lo que diga 'seo' en la respuesta o revisar_seo.
+6b. Diseño: tras generar, llama a revisar_diseno (detector de Impeccable sobre las páginas pintadas) y corrige lo que
+   diga por donde indica 'como_arreglar' (textos en sitio.json, otra variante, estilo o gama, o el CSS de un componente
+   propio con tokens). Si el cliente tiene las skills frontend-design o impeccable, úsalas para criticar y pulir
+   (impeccable critique/audit/polish con la web servida por php -S) y para diseñar componentes propios, pero aplica los
+   cambios solo por esas mismas vías: nunca edites src/componentes, base.css, estilos ni gamas del proyecto (se
+   sobrescriben al regenerar) ni metas estilos o scripts en línea (la CSP los bloquea).
 7. Cuando el usuario dé la web por terminada, pídele los datos del hosting y llama a preparar_despliegue.
    No despliegues tú: subir a producción lo lanza el usuario con desplegar.cmd o desplegar.sh.
 Si la petición necesita algo que ningún componente cubre, dilo en vez de inventarlo."""
@@ -270,6 +276,20 @@ def _generar_desde_encargo(destino: str, archivo: str = "", sobrescribir: bool =
         _comprobar_raiz(destino)
         return generar_desde_encargo(destino, archivo or None, sobrescribir, rellenar_ejemplos)
     except (ErrorEncargo, ErrorPagina) as err:
+        raise ToolError(str(err)) from err
+
+
+@mcp.tool(name="revisar_diseno")
+def _revisar_diseno(destino: str) -> dict[str, Any]:
+    """Revisa el diseño de la web ya generada con el detector de Impeccable: contraste, jerarquía de títulos, longitud
+    de línea, texto diminuto, imágenes rotas, textos de relleno y los patrones típicos de webs hechas por IA. Pinta cada
+    página con php y devuelve los problemas agrupados por regla, las páginas donde salen y cómo arreglarlos aquí.
+    Necesita php y Node.js (npx descarga el detector la primera vez)."""
+    from .diseno import ErrorDiseno, revisar_diseno
+
+    try:
+        return revisar_diseno(destino)
+    except (ErrorDiseno, OSError, ValueError, subprocess.SubprocessError) as err:
         raise ToolError(str(err)) from err
 
 

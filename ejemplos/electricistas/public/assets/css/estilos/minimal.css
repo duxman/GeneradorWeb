@@ -21,7 +21,7 @@ h1 { font-size: clamp(2.2rem, 1.4rem + 3.4vw, 4rem); }
 .ui-etiqueta, .ui-noticia__meta, .ui-producto__etiqueta, .ui-suave, .ui-precio + *, .ui-opcion__precio { font-family: var(--f-mono); text-transform: none; letter-spacing: 0; }
 .ui-etiqueta { background: none; padding: 0; color: var(--c-texto-suave); font-weight: 400; }
 .ui-boton { font-weight: 500; }
-.ui-tarjeta__icono, .ui-paso__marca { background: transparent; border: 1px solid var(--c-borde); color: var(--c-texto); }
+.ui-paso__marca { background: transparent; border: 1px solid var(--c-borde); color: var(--c-texto); }
 .ui-llamada { background: transparent; border: 1px solid var(--c-borde); }
 .ui-cifra__valor { font-weight: 300; color: var(--c-texto); }
 .ui-banner { background: var(--c-superficie-alt); color: var(--c-texto); }
