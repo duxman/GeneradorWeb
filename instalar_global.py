@@ -195,10 +195,21 @@ def instalar_codigo(ins: Instalador, sin_venv: bool) -> tuple[str, dict]:
 
     venv = ins.base / "venv"
     python = venv / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
-    ins.log(f"crea el entorno {venv} e instala el paquete")
+    if python.exists():
+        ins.log(f"actualiza el paquete en el entorno {venv}")
+    else:
+        ins.log(f"crea el entorno {venv} e instala el paquete")
     if not ins.simular:
-        subprocess.run([sys.executable, "-m", "venv", str(venv)], check=True)
-        subprocess.run([str(python), "-m", "pip", "install", "--quiet", "--upgrade", str(RAIZ_REPO)], check=True)
+        try:
+            if not python.exists():  # reutilizar el entorno: recrearlo falla si un cliente tiene el servidor abierto
+                subprocess.run([sys.executable, "-m", "venv", str(venv)], check=True)
+            subprocess.run([str(python), "-m", "pip", "install", "--quiet", "--upgrade", str(RAIZ_REPO)], check=True)
+        except (subprocess.CalledProcessError, OSError) as ex:
+            raise SystemExit(
+                f"\nNo se pudo preparar {venv} ({ex}).\n"
+                "Seguramente el servidor de GeneradorWeb está abierto en Claude Code, VS Code, Copilot o Codex y "
+                "Windows bloquea sus archivos. Cierra esos programas (o recarga la ventana de VS Code) y vuelve a "
+                "lanzar el instalador. Tus claves de IA no se pierden.") from None
     return str(python), {}
 
 

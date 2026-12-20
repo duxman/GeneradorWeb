@@ -99,6 +99,24 @@ class PruebasInstalador(unittest.TestCase):
         with mock.patch("builtins.print"), mock.patch.object(instalar_global.shutil, "which", return_value=None):
             self.assertEqual(instalar_global.asistente_complementos(ins, ["claude"], preguntar=lambda _: "s"), [])
 
+    def test_reinstalar_reutiliza_el_entorno(self) -> None:
+        import os
+        import subprocess
+        from unittest import mock
+
+        ins = instalar_global.Instalador(self.home, False, False)
+        python = ins.base / "venv" / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+        python.parent.mkdir(parents=True)
+        python.write_text("")
+        with mock.patch.object(instalar_global.subprocess, "run") as run:
+            self.assertEqual(instalar_global.instalar_codigo(ins, False)[0], str(python))
+        self.assertEqual(len(run.call_args_list), 1)  # solo pip, sin recrear el venv
+        self.assertIn("pip", run.call_args.args[0])
+        fallo = subprocess.CalledProcessError(1, ["pip"])
+        with mock.patch.object(instalar_global.subprocess, "run", side_effect=fallo), self.assertRaises(SystemExit) as e:
+            instalar_global.instalar_codigo(ins, False)
+        self.assertIn("Cierra esos programas", str(e.exception))
+
     def test_desinstala_y_deja_lo_ajeno(self) -> None:
         self.instalar()
         desinstalar_global.main(["--home", str(self.home)])
