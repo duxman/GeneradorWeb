@@ -1,0 +1,21 @@
+/* Estilo «tech»: producto digital. Rejilla de fondo, monoespaciada en detalles, bordes con brillo y portada oscura. */
+:root { --f-titulos: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; --f-texto: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace; --r-sm: 8px; --r-md: 14px; --r-lg: 18px; }
+h1, h2, h3 { font-family: var(--f-titulos); font-weight: 700; letter-spacing: -0.025em; }
+.ui-portada:not(.ui-portada--imagen) { background:
+    linear-gradient(var(--c-portada-1) 1px, transparent 1px) 0 0 / 40px 40px,
+    linear-gradient(90deg, var(--c-portada-1) 1px, transparent 1px) 0 0 / 40px 40px,
+    radial-gradient(ellipse at top, color-mix(in srgb, var(--c-primario) 45%, #0b0d12), #0b0d12 70%);
+  color: #f1f3f9; }
+.ui-portada:not(.ui-portada--imagen) :is(h1, p) { color: #f1f3f9; }
+.ui-portada--dividida h1 { color: #f1f3f9; }
+.ui-portada--dividida p { color: #c5cad8; }
+.ui-etiqueta, .ui-noticia__meta, .ui-opcion__precio, .ui-producto__etiqueta, .ui-paso__marca, .ui-logos li { font-family: var(--f-mono); text-transform: none; letter-spacing: 0; }
+.ui-etiqueta { border: 1px solid color-mix(in srgb, var(--c-primario) 40%, transparent); }
+.ui-tarjeta, .ui-producto, .ui-testimonio, .ui-opcion, .ui-presupuesto__lateral { border: 1px solid var(--c-borde); box-shadow: none; background: var(--c-superficie); }
+.ui-tarjeta:hover, .ui-opcion:hover { border-color: color-mix(in srgb, var(--c-primario) 60%, var(--c-borde)); box-shadow: 0 0 0 4px color-mix(in srgb, var(--c-primario) 14%, transparent); }
+.ui-tarjeta__icono, .ui-paso__marca { border-radius: var(--r-sm); background: color-mix(in srgb, var(--c-primario) 14%, transparent); color: var(--c-primario); }
+.ui-boton { border-radius: var(--r-sm); }
+.ui-cifra__valor { font-family: var(--f-mono); font-weight: 600; }
+.ui-logos li { font-weight: 500; }
+.ui-seccion--alt { background: var(--c-superficie-alt); border-block: 1px solid var(--c-borde); }

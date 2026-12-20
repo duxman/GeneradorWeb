@@ -1,0 +1,31 @@
+/* Estilo «editorial»: periódico clásico. Serifa en todo, filetes en vez de cajas, cabecera de diario. */
+:root { --f-titulos: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; --f-texto: Georgia, "Iowan Old Style", serif;
+  --r-sm: 0; --r-md: 0; --r-lg: 0; --r-full: 0; --sombra-1: none; --sombra-2: none; }
+body { font-size: 1.0625rem; }
+.ui-cabecera { position: static; background: var(--c-superficie); backdrop-filter: none; border-bottom: 4px double var(--c-texto); }
+.ui-cabecera__fila { flex-direction: column; gap: var(--e2); padding-block: var(--e5) var(--e3); }
+.ui-logo { font-size: clamp(2rem, 1.2rem + 3.5vw, 3.6rem); font-weight: 700; letter-spacing: -0.01em; }
+.ui-menu { border-top: 1px solid var(--c-borde); padding-top: var(--e2); width: 100%; justify-content: center; }
+.ui-menu a:not(.ui-boton) { font-family: var(--f-texto); font-size: var(--t-sm); }
+.ui-menu a:not(.ui-boton):hover, .ui-menu a[aria-current="page"] { background: none; text-decoration: underline; }
+@media (max-width: 760px) { .ui-cabecera__fila { flex-direction: row; } .ui-logo { font-size: 1.6rem; } }
+.ui-seccion { padding-block: var(--e6); }
+.ui-seccion__cabeza { border-top: 3px solid var(--c-texto); padding-top: var(--e3); }
+.ui-seccion__cabeza h2 { font-size: var(--t-lg); text-transform: none; }
+.ui-portada:not(.ui-portada--imagen) { background: var(--c-superficie); color: var(--c-texto); border-bottom: 1px solid var(--c-borde); padding-block: var(--e6); }
+.ui-portada:not(.ui-portada--imagen) h1, .ui-portada:not(.ui-portada--imagen) p { color: var(--c-texto); }
+.ui-portada:not(.ui-portada--imagen) .ui-boton--claro { background: var(--c-primario); border-color: var(--c-primario); color: var(--c-sobre-primario); }
+.ui-portada:not(.ui-portada--imagen) .ui-boton--borde.ui-boton--claro { background: transparent; color: var(--c-primario); }
+.ui-tarjeta, .ui-producto, .ui-testimonio { border: 0; border-top: 1px solid var(--c-borde); background: transparent; }
+.ui-tarjeta__cuerpo { padding: var(--e3) 0; }
+.ui-tarjeta:has(a.ui-tarjeta__enlace):hover { transform: none; }
+.ui-tarjeta__enlace:hover { text-decoration: underline; }
+.ui-noticias-destacada > :first-child { border-top: 0; }
+.ui-noticias-destacada > :first-child h3 { font-size: clamp(1.6rem, 1.2rem + 1.6vw, 2.4rem); }
+.ui-noticias-lista .ui-tarjeta { border-top: 1px solid var(--c-borde); }
+.ui-noticias-lista .ui-tarjeta__cuerpo { padding: var(--e3) var(--e4); }
+.ui-etiqueta { background: none; padding: 0; color: var(--c-acento); letter-spacing: 0; }
+.ui-boton { border-radius: 0; }
+.ui-banner { border-radius: 0; }
+.ui-galeria figure { border-radius: 0; }
+.ui-pie { border-top: 4px double var(--c-texto); }

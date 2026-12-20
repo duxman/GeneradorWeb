@@ -1,0 +1,2142 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Configuración de la web (GeneradorWeb)",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "ruta al esquema, para que el editor ayude al escribir"
+    },
+    "version": {
+      "type": "integer",
+      "enum": [
+        1
+      ]
+    },
+    "sitio": {
+      "type": "object",
+      "properties": {
+        "nombre": {
+          "type": "string",
+          "description": "nombre del negocio o de la web; sale en la cabecera y el pie"
+        },
+        "titulo": {
+          "type": "string",
+          "description": "título de la pestaña y titular de la portada si no lleva otro"
+        },
+        "descripcion": {
+          "type": "string",
+          "description": "de qué va el proyecto; sale en la portada y en buscadores"
+        },
+        "idioma": {
+          "type": "string",
+          "description": "código de idioma, por defecto es"
+        },
+        "logo": {
+          "type": "string",
+          "description": "ruta relativa (assets/img/x.jpg) o https://; si falta, se pone una imagen de ejemplo"
+        },
+        "url": {
+          "type": "string",
+          "description": "dirección pública de la web, https://midominio.es (para canónicas, sitemap y redes)",
+          "pattern": "^(https?://[^\\s\\\"<>]+)?$"
+        },
+        "imagen_social": {
+          "type": "string",
+          "description": "imagen al compartir en redes, 1200x630 (assets/img/social.jpg)"
+        },
+        "favicon": {
+          "type": "string",
+          "description": "icono de la pestaña (assets/img/logo/favicon.png)"
+        },
+        "tipo": {
+          "type": "string",
+          "enum": [
+            "Organization",
+            "LocalBusiness",
+            "Store",
+            "OnlineStore",
+            "Restaurant",
+            "Bakery",
+            "CafeOrCoffeeShop",
+            "BeautySalon",
+            "HairSalon",
+            "BookStore",
+            "JewelryStore",
+            "ToyStore",
+            "HardwareStore",
+            "ClothingStore",
+            "ProfessionalService",
+            "AccountingService",
+            "LegalService",
+            "HomeAndConstructionBusiness",
+            "FoodEstablishment",
+            "NewsMediaOrganization",
+            "EducationalOrganization",
+            "MedicalBusiness",
+            "LodgingBusiness",
+            "SportsActivityLocation",
+            "AutomotiveBusiness",
+            "TravelAgency"
+          ],
+          "description": "tipo schema.org del negocio, para buscadores"
+        },
+        "rango_precios": {
+          "type": "string",
+          "description": "para la ficha del negocio en buscadores: €, €€, €€€"
+        }
+      },
+      "required": [
+        "nombre"
+      ]
+    },
+    "contacto": {
+      "type": "object",
+      "properties": {
+        "telefono": {
+          "type": "string"
+        },
+        "correo": {
+          "type": "string"
+        },
+        "direccion": {
+          "type": "string",
+          "description": "calle y número"
+        },
+        "localidad": {
+          "type": "string"
+        },
+        "codigo_postal": {
+          "type": "string"
+        },
+        "provincia": {
+          "type": "string"
+        },
+        "pais": {
+          "type": "string",
+          "description": "código de país, por defecto ES"
+        },
+        "horario": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "dias": {
+                "type": "string"
+              },
+              "horas": {
+                "type": "string"
+              },
+              "schema": {
+                "type": "string",
+                "description": "para buscadores, p. ej. Mo-Fr 09:00-14:00"
+              }
+            },
+            "required": [
+              "dias",
+              "horas"
+            ]
+          }
+        },
+        "imagen": {
+          "type": "string",
+          "description": "foto del local o plano (opcional)"
+        }
+      },
+      "required": []
+    },
+    "redes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "texto": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "description": "http(s)://, /ruta, #ancla o ruta relativa"
+          }
+        },
+        "required": [
+          "texto",
+          "url"
+        ]
+      }
+    },
+    "menu": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "texto": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "description": "http(s)://, /ruta, #ancla o ruta relativa"
+          }
+        },
+        "required": [
+          "texto",
+          "url"
+        ]
+      }
+    },
+    "apariencia": {
+      "type": "object",
+      "properties": {
+        "estilo": {
+          "type": "string",
+          "enum": [
+            "base",
+            "editorial",
+            "revista",
+            "minimal",
+            "brutal",
+            "elegante",
+            "amable",
+            "tech",
+            "comercial"
+          ]
+        },
+        "gama": {
+          "type": "string",
+          "enum": [
+            "marino",
+            "esmeralda",
+            "terracota",
+            "lavanda",
+            "coral",
+            "oliva",
+            "pizarra",
+            "oro",
+            "ciruela",
+            "menta"
+          ]
+        },
+        "modo": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "claro",
+            "oscuro"
+          ],
+          "description": "auto sigue al sistema"
+        }
+      },
+      "required": []
+    },
+    "noticias": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "titulo": {
+            "type": "string"
+          },
+          "resumen": {
+            "type": "string"
+          },
+          "fecha": {
+            "type": "string",
+            "description": "AAAA-MM-DD",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "categoria": {
+            "type": "string"
+          },
+          "imagen": {
+            "type": "string",
+            "description": "ruta relativa (assets/img/x.jpg) o https://; si falta, se pone una imagen de ejemplo"
+          },
+          "alt": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "titulo"
+        ]
+      }
+    },
+    "articulos": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "description": "nombre del fichero sin .html",
+            "pattern": "^[a-z0-9][a-z0-9-]{2,80}$"
+          },
+          "archivo": {
+            "type": "string",
+            "description": "contenido/articulos/<slug>.html",
+            "pattern": "^contenido/articulos/[a-z0-9][a-z0-9-]{2,80}\\.html$"
+          },
+          "titulo": {
+            "type": "string"
+          },
+          "resumen": {
+            "type": "string"
+          },
+          "fecha": {
+            "type": "string",
+            "description": "AAAA-MM-DD",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "autor": {
+            "type": "string"
+          },
+          "categoria": {
+            "type": "string"
+          },
+          "imagen": {
+            "type": "string",
+            "description": "ruta relativa (assets/img/x.jpg) o https://; si falta, se pone una imagen de ejemplo"
+          },
+          "alt": {
+            "type": "string"
+          },
+          "palabra_clave": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "archivo",
+          "titulo",
+          "resumen",
+          "fecha"
+        ]
+      }
+    },
+    "galeria": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "src": {
+            "type": "string",
+            "description": "ruta relativa (assets/img/x.jpg) o https://; si falta, se pone una imagen de ejemplo"
+          },
+          "grande": {
+            "type": "string",
+            "description": "versión grande opcional"
+          },
+          "alt": {
+            "type": "string"
+          },
+          "pie": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "alt"
+        ]
+      }
+    },
+    "paginas": {
+      "type": "object",
+      "description": "clave = nombre del archivo en public/ (index, contacto...)",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "titulo": {
+            "type": "string",
+            "description": "título para buscadores, hasta 60 caracteres"
+          },
+          "descripcion": {
+            "type": "string",
+            "description": "resumen para buscadores, entre 70 y 160 caracteres"
+          },
+          "palabra_clave": {
+            "type": "string",
+            "description": "lo que buscaría un cliente para llegar aquí, p. ej. 'panadería en Huesca'"
+          },
+          "imagen": {
+            "type": "string",
+            "description": "imagen al compartir esta página en redes"
+          },
+          "indexar": {
+            "type": "boolean",
+            "description": "false para que los buscadores no la muestren (aviso legal, gracias...)"
+          },
+          "secciones": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "tipo"
+              ],
+              "properties": {
+                "tipo": {
+                  "enum": [
+                    "cabecera",
+                    "portada",
+                    "banner",
+                    "noticias",
+                    "articulo",
+                    "tarjetas",
+                    "galeria",
+                    "testimonios",
+                    "cifras",
+                    "faq",
+                    "llamada",
+                    "texto",
+                    "formulario",
+                    "tabla",
+                    "productos",
+                    "categorias",
+                    "presupuesto",
+                    "pasos",
+                    "contacto",
+                    "logos",
+                    "pie"
+                  ]
+                }
+              },
+              "allOf": [
+                {
+                  "if": {
+                    "properties": {
+                      "tipo": {
+                        "const": "cabecera"
+                      }
+                    }
+                  },
+                  "then": {
+                    "type": "object",
+                    "properties": {
+                      "tipo": {
+                        "const": "cabecera"
+                      },
+                      "variante": {
+                        "type": "string",
+                        "enum": [
+                          "simple",
+                          "centrada"
+                        ],
+                        "description": "por defecto simple"
+                      },
+                      "sitio": {
+                        "type": "string",
+                        "description": "si falta, sitio.nombre"
+                      },
+                      "logo": {
+                        "type": "string",
+                        "description": "ruta relativa (assets/img/x.jpg) o https://; si falta, se pone una imagen de ejemplo"
+                      },
+                      "enlaces": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "texto": {
+                              "type": "string"
+                            },
+                            "url": {
+                              "type": "string",
+                              "description": "http(s)://, /ruta, #ancla o ruta relativa"
+                            }
+                          },
+                          "required": [
+                            "texto",
+                            "url"
+                          ]
+                        }
+                      },
+                      "boton": {
+                        "type": "object",
+                        "properties": {
+                          "texto": {
+                            "type": "string"
+                          },
+                          "url": {
+                            "type": "string",
+                            "description": "http(s)://, /ruta, #ancla o ruta relativa"
+                          }
+                        },
+                        "required": [
+                          "texto",
+                          "url"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "tipo"
+                    ],
+                    "additionalProperties": false,
+                    "description": "Barra superior fija con el nombre del sitio, menú (plegable en móvil) y un botón opcional."
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "tipo": {
+                        "const": "portada"
+                      }
+                    }
+                  },
+                  "then": {
+                    "type": "object",
+                    "properties": {
+                      "tipo": {
+                        "const": "portada"
+                      },
+                      "variante": {
+                        "type": "string",
+                        "enum": [
+                          "centrada",
+                          "izquierda",
+                          "dividida",
+                          "imagen"
+                        ],
+                        "description": "por defecto centrada"
+                      },
+                      "antetitulo": {
+                        "type": "string"
+                      },
+                      "titulo": {
+                        "type": "string"
+                      },
+                      "texto": {
+                        "type": "string"
+                      },
+                      "imagen": {
+                        "type": "string",
+                        "description": "ruta relativa (assets/img/x.jpg) o https://; si falta, se pone una imagen de ejemplo"
+                      },
+                      "alt": {
+                        "type": "string"
+                      },
+                      "botones": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "texto": {
+                              "type": "string"
+                            },
+                            "url": {
+                              "type": "string",
+                              "description": "http(s)://, /ruta, #ancla o ruta relativa"
+                            }
+                          },
+                          "required": [
+                            "texto",
+                            "url"
+                          ]
+                        }
+                      }
+                    },
+                    "required": [
+                      "tipo"
+                    ],
+                    "additionalProperties": false,
+                    "description": "Portada (hero) grande al principio: titular, texto y botones."
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "tipo": {
+                        "const": "banner"
+                      }
+                    }
+                  },
+                  "then": {
+                    "type": "object",
+                    "properties": {
+                      "tipo": {
+                        "const": "banner"
+                      },
+                      "variante": {
+                        "type": "string",
+                        "enum": [
+                          "promocional",
+                          "franja"
+                        ],
+                        "description": "por defecto promocional"
+                      },
+                      "titulo": {
+                        "type": "string"
+                      },
+                      "texto": {
+                        "type": "string"
+                      },
+                      "imagen": {
+                        "type": "string",
+                        "description": "ruta relativa (assets/img/x.jpg) o https://; si falta, se pone una imagen de ejemplo"
+                      },
+                      "alt": {
+                        "type": "string"
+                      },
+                      "boton": {
+                        "type": "object",
+                        "properties": {
+                          "texto": {
+                            "type": "string"
+                          },
+                          "url": {
+                            "type": "string",
+                            "description": "http(s)://, /ruta, #ancla o ruta relativa"
+                          }
+                        },
+                        "required": [
+                          "texto",
+                          "url"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "tipo",
+                      "titulo"
+                    ],
+                    "additionalProperties": false,
+                    "description": "Banner publicitario o de aviso."
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "tipo": {
+                        "const": "noticias"
+                      }
+                    }
+                  },
+                  "then": {
+                    "type": "object",
+                    "properties": {
+                      "tipo": {
+                        "const": "noticias"
+                      },
+                      "variante": {
+                        "type": "string",
+                        "enum": [
+                          "rejilla",
+                          "lista",
+                          "destacada"
+                        ],
+                        "description": "por defecto rejilla"
+                      },
+                      "titulo": {
+                        "type": "string"
+                      },
+                      "intro": {
+                        "type": "string"
+                      },
+                      "ver_todo": {
+                        "type": "object",
+                        "properties": {
+                          "texto": {
+                            "type": "string"
+                          },
+                          "url": {
+                            "type": "string",
+                            "description": "http(s)://, /ruta, #ancla o ruta relativa"
+                          }
+                        },
+                        "required": [
+                          "texto",
+                          "url"
+                        ]
+                      },
+                      "fondo_alt": {
+                        "type": "boolean"
+                      },
+                      "elementos": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "titulo": {
+                              "type": "string"
+                            },
+                            "resumen": {
+                              "type": "string"
+                            },
+                            "fecha": {
+                              "type": "string",
+                              "description": "AAAA-MM-DD",
+                              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                            },
+                            "categoria": {
+                              "type": "string"
+                            },
+                            "imagen": {
+                              "type": "string",
+                              "description": "ruta relativa (assets/img/x.jpg) o https://; si falta, se pone una imagen de ejemplo"
+                            },
+                            "alt": {
+                              "type": "string"
+                            },
+                            "url": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "titulo"
+                          ]
+                        },
+                        "minItems": 1
+                      },
+                      "max": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "description": "cuántas de la lista general 'noticias' mostrar"
+                      }
+                    },
+                    "required": [
+                      "tipo"
+                    ],
+                    "additionalProperties": false,
+                    "description": "Listado de noticias con imagen, categoría, fecha y resumen."
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "tipo": {
+                        "const": "articulo"
+                      }
+                    }
+                  },
+                  "then": {
+                    "type": "object",
+                    "properties": {
+                      "tipo": {
+                        "const": "articulo"
+                      },
+                      "categoria": {
+                        "type": "string"
+                      },
+                      "titulo": {
+                        "type": "string"
+                      },
+                      "entradilla": {
+                        "type": "string"
+                      },
+                      "autor": {
+                        "type": "string"
+                      },
+                      "fecha": {
+                        "type": "string",
+                        "description": "AAAA-MM-DD",
+                        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                      },
+                      "imagen": {
+                        "type": "string",
+                        "description": "ruta relativa (assets/img/x.jpg) o https://; si falta, se pone una imagen de ejemplo"
+                      },
+                      "alt": {
+                        "type": "string"
+                      },
+                      "pie_imagen": {
+                        "type": "string"
+                      },
+                      "parrafos": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        },
+                        "minItems": 1
+                      },
+                      "cita": {
+                        "type": "object",
+                        "properties": {
+                          "texto": {
+                            "type": "string"
+                          },
+                          "autor": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "texto"
+                        ]
+                      },
+                      "cita_tras": {
+                        "type": "integer",
+                        "description": "párrafo tras el que va la cita (por defecto 1)"
+                      }
+                    },
+                    "required": [
+                      "tipo",
+                      "titulo",
+                      "parrafos"
+                    ],
+                    "additionalProperties": false,
+                    "description": "Artículo completo para leer: categoría, titular, entradilla, autor, fecha, imagen con pie, párrafos y cita destacada."
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "tipo": {
+                        "const": "tarjetas"
+                      }
+                    }
+                  },
+                  "then": {
+                    "type": "object",
+                    "properties": {
+                      "tipo": {
+                        "const": "tarjetas"
+                      },
+                      "variante": {
+                        "type": "string",
+                        "enum": [
+                          "imagen",
+                          "icono",
+                          "precio"
+                        ],
+                        "description": "por defecto imagen"
+                      },
+                      "titulo": {
+                        "type": "string"
+                      },
+                      "intro": {
+                        "type": "string"
+                      },
+                      "ver_todo": {
+                        "type": "object",
+                        "properties": {
+                          "texto": {
+                            "type": "string"
+                          },
+                          "url": {
+                            "type": "string",
+                            "description": "http(s)://, /ruta, #ancla o ruta relativa"
+                          }
+                        },
+                        "required": [
+                          "texto",
+                          "url"
+                        ]
+                      },
+                      "fondo_alt": {
+                        "type": "boolean"
+                      },
+                      "elementos": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "titulo": {
+                              "type": "string"
+                            },
+                            "texto": {
+                              "type": "string"
+                            },
+                            "imagen": {
+                              "type": "string",
+                              "description": "ruta relativa (assets/img/x.jpg) o https://; si falta, se pone una imagen de ejemplo"
+                            },
+                            "alt": {
+                              "type": "string"
+                            },
+                            "icono": {
+                              "type": "string",
+                              "description": "nombre de icono (carrito, sobre, telefono, reloj, ubicacion, calendario, camion, escudo, estrella, herramienta, chat, rayo, hoja, euro, check, camara, documento, personas, casa, corazon, grafico, codigo) o 1-2 caracteres"
+                            },
+                            "etiqueta": {
+                              "type": "string"
+                            },
+                            "url": {
+                              "type": "string"
+                            },
+                            "precio": {
+                              "type": "string",
+                              "description": "p. ej. 29 €"
+                            },
+                            "periodo": {
+                              "type": "string",
+                              "description": "p. ej. /mes"
+                            },
+                            "ventajas": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            "boton": {
+                              "type": "object",
+                              "properties": {
+                                "texto": {
+                                  "type": "string"
+                                },
+                                "url": {
+                                  "type": "string",
+                                  "description": "http(s)://, /ruta, #ancla o ruta relativa"
+                                }
+                              },
+                              "required": [
+                                "texto",
+                                "url"
+                              ]
+                            },
+                            "destacada": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "titulo"
+                          ]
+                        },
+                        "minItems": 1
+                      }
+                    },
+                    "required": [
+                      "tipo",
+                      "elementos"
+                    ],
+                    "additionalProperties": false,
+                    "description": "Rejilla de tarjetas para servicios, productos, artículos relacionados o planes de precios."
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "tipo": {
+                        "const": "galeria"
+                      }
+                    }
+                  },
+                  "then": {
+                    "type": "object",
+                    "properties": {
+                      "tipo": {
+                        "const": "galeria"
+                      },
+                      "variante": {
+                        "type": "string",
+                        "enum": [
+                          "rejilla",
+                          "mosaico",
+                          "carrusel"
+                        ],
+                        "description": "por defecto rejilla"
+                      },
+                      "titulo": {
+                        "type": "string"
+                      },
+                      "intro": {
+                        "type": "string"
+                      },
+                      "ver_todo": {
+                        "type": "object",
+                        "properties": {
+                          "texto": {
+                            "type": "string"
+                          },
+                          "url": {
+                            "type": "string",
+                            "description": "http(s)://, /ruta, #ancla o ruta relativa"
+                          }
+                        },
+                        "required": [
+                          "texto",
+                          "url"
+                        ]
+                      },
+                      "fondo_alt": {
+                        "type": "boolean"
+                      },
+                      "imagenes": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "src": {
+                              "type": "string",
+                              "description": "ruta relativa (assets/img/x.jpg) o https://; si falta, se pone una imagen de ejemplo"
+                            },
+                            "grande": {
+                              "type": "string",
+                              "description": "versión grande opcional"
+                            },
+                            "alt": {
+                              "type": "string"
+                            },
+                            "pie": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "alt"
+                          ]
+                        },
+                        "minItems": 1
+                      },
+                      "max": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "description": "cuántas de la lista general 'galeria' mostrar"
+                      }
+                    },
+                    "required": [
+                      "tipo"
+                    ],
+                    "additionalProperties": false,
+                    "description": "Galería de imágenes con visor a pantalla completa (flechas, Esc)."
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "tipo": {
+                        "const": "testimonios"
+                      }
+                    }
+                  },
+                  "then": {
+                    "type": "object",
+                    "properties": {
+                      "tipo": {
+                        "const": "testimonios"
+                      },
+                      "titulo": {
+                        "type": "string"
+                      },
+                      "intro": {
+                        "type": "string"
+                      },
+                      "ver_todo": {
+                        "type": "object",
+                        "properties": {
+                          "texto": {
+                            "type": "string"
+                          },
+                          "url": {
+                            "type": "string",
+                            "description": "http(s)://, /ruta, #ancla o ruta relativa"
+                          }
+                        },
+                        "required": [
+                          "texto",
+                          "url"
+                        ]
+                      },
+                      "fondo_alt": {
+                        "type": "boolean"
+                      },
+                      "elementos": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "texto": {
+                              "type": "string"
+                            },
+                            "nombre": {
+                              "type": "string"
+                            },
+                            "cargo": {
+                              "type": "string"
+                            },
+                            "foto": {
+                              "type": "string",
+                              "description": "ruta relativa (assets/img/x.jpg) o https://; si falta, se pone una imagen de ejemplo"
+                            }
+                          },
+                          "required": [
+                            "texto",
+                            "nombre"
+                          ]
+                        },
+                        "minItems": 1
+                      }
+                    },
+                    "required": [
+                      "tipo",
+                      "elementos"
+                    ],
+                    "additionalProperties": false,
+                    "description": "Opiniones de clientes o usuarios con nombre, cargo y foto opcional."
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "tipo": {
+                        "const": "cifras"
+                      }
+                    }
+                  },
+                  "then": {
+                    "type": "object",
+                    "properties": {
+                      "tipo": {
+                        "const": "cifras"
+                      },
+                      "titulo": {
+                        "type": "string"
+                      },
+                      "intro": {
+                        "type": "string"
+                      },
+                      "ver_todo": {
+                        "type": "object",
+                        "properties": {
+                          "texto": {
+                            "type": "string"
+                          },
+                          "url": {
+                            "type": "string",
+                            "description": "http(s)://, /ruta, #ancla o ruta relativa"
+                          }
+                        },
+                        "required": [
+                          "texto",
+                          "url"
+                        ]
+                      },
+                      "fondo_alt": {
+                        "type": "boolean"
+                      },
+                      "elementos": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "valor": {
+                              "type": "string"
+                            },
+                            "texto": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "valor",
+                            "texto"
+                          ]
+                        },
+                        "minItems": 1
+                      }
+                    },
+                    "required": [
+                      "tipo",
+                      "elementos"
+                    ],
+                    "additionalProperties": false,
+                    "description": "Cifras destacadas (años, clientes, premios...)."
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "tipo": {
+                        "const": "faq"
+                      }
+                    }
+                  },
+                  "then": {
+                    "type": "object",
+                    "properties": {
+                      "tipo": {
+                        "const": "faq"
+                      },
+                      "titulo": {
+                        "type": "string"
+                      },
+                      "intro": {
+                        "type": "string"
+                      },
+                      "ver_todo": {
+                        "type": "object",
+                        "properties": {
+                          "texto": {
+                            "type": "string"
+                          },
+                          "url": {
+                            "type": "string",
+                            "description": "http(s)://, /ruta, #ancla o ruta relativa"
+                          }
+                        },
+                        "required": [
+                          "texto",
+                          "url"
+                        ]
+                      },
+                      "fondo_alt": {
+                        "type": "boolean"
+                      },
+                      "elementos": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "pregunta": {
+                              "type": "string"
+                            },
+                            "respuesta": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "pregunta",
+                            "respuesta"
+                          ]
+                        },
+                        "minItems": 1
+                      }
+                    },
+                    "required": [
+                      "tipo",
+                      "elementos"
+                    ],
+                    "additionalProperties": false,
+                    "description": "Preguntas frecuentes plegables."
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "tipo": {
+                        "const": "llamada"
+                      }
+                    }
+                  },
+                  "then": {
+                    "type": "object",
+                    "properties": {
+                      "tipo": {
+                        "const": "llamada"
+                      },
+                      "titulo": {
+                        "type": "string"
+                      },
+                      "texto": {
+                        "type": "string"
+                      },
+                      "boton": {
+                        "type": "object",
+                        "properties": {
+                          "texto": {
+                            "type": "string"
+                          },
+                          "url": {
+                            "type": "string",
+                            "description": "http(s)://, /ruta, #ancla o ruta relativa"
+                          }
+                        },
+                        "required": [
+                          "texto",
+                          "url"
+                        ]
+                      },
+                      "boton2": {
+                        "type": "object",
+                        "properties": {
+                          "texto": {
+                            "type": "string"
+                          },
+                          "url": {
+                            "type": "string",
+                            "description": "http(s)://, /ruta, #ancla o ruta relativa"
+                          }
+                        },
+                        "required": [
+                          "texto",
+                          "url"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "tipo",
+                      "titulo"
+                    ],
+                    "additionalProperties": false,
+                    "description": "Llamada a la acción: titular, texto y uno o dos botones."
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "tipo": {
+                        "const": "texto"
+                      }
+                    }
+                  },
+                  "then": {
+                    "type": "object",
+                    "properties": {
+                      "tipo": {
+                        "const": "texto"
+                      },
+                      "titulo": {
+                        "type": "string"
+                      },
+                      "fondo_alt": {
+                        "type": "boolean"
+                      },
+                      "parrafos": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        },
+                        "minItems": 1
+                      }
+                    },
+                    "required": [
+                      "tipo",
+                      "parrafos"
+                    ],
+                    "additionalProperties": false,
+                    "description": "Sección de texto plano con título opcional."
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "tipo": {
+                        "const": "formulario"
+                      }
+                    }
+                  },
+                  "then": {
+                    "type": "object",
+                    "properties": {
+                      "tipo": {
+                        "const": "formulario"
+                      },
+                      "titulo": {
+                        "type": "string"
+                      },
+                      "intro": {
+                        "type": "string"
+                      },
+                      "ver_todo": {
+                        "type": "object",
+                        "properties": {
+                          "texto": {
+                            "type": "string"
+                          },
+                          "url": {
+                            "type": "string",
+                            "description": "http(s)://, /ruta, #ancla o ruta relativa"
+                          }
+                        },
+                        "required": [
+                          "texto",
+                          "url"
+                        ]
+                      },
+                      "fondo_alt": {
+                        "type": "boolean"
+                      },
+                      "boton": {
+                        "type": "string"
+                      },
+                      "mensaje_ok": {
+                        "type": "string"
+                      },
+                      "campos": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "nombre": {
+                              "type": "string",
+                              "description": "minúsculas, números y _",
+                              "pattern": "^[a-z][a-z0-9_]{0,40}$"
+                            },
+                            "etiqueta": {
+                              "type": "string"
+                            },
+                            "tipo": {
+                              "type": "string",
+                              "enum": [
+                                "text",
+                                "email",
+                                "tel",
+                                "number",
+                                "date",
+                                "textarea",
+                                "select"
+                              ]
+                            },
+                            "obligatorio": {
+                              "type": "boolean"
+                            },
+                            "max": {
+                              "type": "integer",
+                              "minimum": 1
+                            },
+                            "opciones": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            }
+                          },
+                          "required": [
+                            "nombre",
+                            "etiqueta"
+                          ]
+                        },
+                        "minItems": 1
+                      }
+                    },
+                    "required": [
+                      "tipo",
+                      "campos"
+                    ],
+                    "additionalProperties": false,
+                    "description": "Formulario por POST con CSRF y validación en el servidor; guarda los envíos válidos en datos/."
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "tipo": {
+                        "const": "tabla"
+                      }
+                    }
+                  },
+                  "then": {
+                    "type": "object",
+                    "properties": {
+                      "tipo": {
+                        "const": "tabla"
+                      },
+                      "titulo": {
+                        "type": "string"
+                      },
+                      "intro": {
+                        "type": "string"
+                      },
+                      "ver_todo": {
+                        "type": "object",
+                        "properties": {
+                          "texto": {
+                            "type": "string"
+                          },
+                          "url": {
+                            "type": "string",
+                            "description": "http(s)://, /ruta, #ancla o ruta relativa"
+                          }
+                        },
+                        "required": [
+                          "texto",
+                          "url"
+                        ]
+                      },
+                      "fondo_alt": {
+                        "type": "boolean"
+                      },
+                      "columnas": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        },
+                        "minItems": 1
+                      },
+                      "filas": {
+                        "type": "array",
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": [
+                              "string",
+                              "number"
+                            ]
+                          }
+                        }
+                      },
+                      "texto_vacia": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "tipo",
+                      "columnas"
+                    ],
+                    "additionalProperties": false,
+                    "description": "Tabla de datos con cabecera de columnas."
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "tipo": {
+                        "const": "productos"
+                      }
+                    }
+                  },
+                  "then": {
+                    "type": "object",
+                    "properties": {
+                      "tipo": {
+                        "const": "productos"
+                      },
+                      "variante": {
+                        "type": "string",
+                        "enum": [
+                          "rejilla",
+                          "compacta",
+                          "escaparate"
+                        ],
+                        "description": "por defecto rejilla"
+                      },
+                      "titulo": {
+                        "type": "string"
+                      },
+                      "intro": {
+                        "type": "string"
+                      },
+                      "ver_todo": {
+                        "type": "object",
+                        "properties": {
+                          "texto": {
+                            "type": "string"
+                          },
+                          "url": {
+                            "type": "string",
+                            "description": "http(s)://, /ruta, #ancla o ruta relativa"
+                          }
+                        },
+                        "required": [
+                          "texto",
+                          "url"
+                        ]
+                      },
+                      "fondo_alt": {
+                        "type": "boolean"
+                      },
+                      "moneda": {
+                        "type": "string",
+                        "description": "por defecto €"
+                      },
+                      "elementos": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "nombre": {
+                              "type": "string"
+                            },
+                            "descripcion": {
+                              "type": "string"
+                            },
+                            "precio": {
+                              "type": "number"
+                            },
+                            "precio_anterior": {
+                              "type": "number"
+                            },
+                            "etiqueta": {
+                              "type": "string",
+                              "description": "p. ej. Oferta, Nuevo"
+                            },
+                            "valoracion": {
+                              "type": "number",
+                              "description": "0 a 5"
+                            },
+                            "opiniones": {
+                              "type": "integer"
+                            },
+                            "imagen": {
+                              "type": "string",
+                              "description": "ruta relativa (assets/img/x.jpg) o https://; si falta, se pone una imagen de ejemplo"
+                            },
+                            "alt": {
+                              "type": "string"
+                            },
+                            "url": {
+                              "type": "string"
+                            },
+                            "boton": {
+                              "type": "string",
+                              "description": "texto del botón, por defecto Añadir"
+                            }
+                          },
+                          "required": [
+                            "nombre",
+                            "precio"
+                          ]
+                        },
+                        "minItems": 1
+                      }
+                    },
+                    "required": [
+                      "tipo",
+                      "elementos"
+                    ],
+                    "additionalProperties": false,
+                    "description": "Productos de tienda online: foto, nombre, precio (y precio anterior), etiqueta, valoración y botón de añadir."
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "tipo": {
+                        "const": "categorias"
+                      }
+                    }
+                  },
+                  "then": {
+                    "type": "object",
+                    "properties": {
+                      "tipo": {
+                        "const": "categorias"
+                      },
+                      "variante": {
+                        "type": "string",
+                        "enum": [
+                          "imagen",
+                          "chips"
+                        ],
+                        "description": "por defecto imagen"
+                      },
+                      "titulo": {
+                        "type": "string"
+                      },
+                      "intro": {
+                        "type": "string"
+                      },
+                      "ver_todo": {
+                        "type": "object",
+                        "properties": {
+                          "texto": {
+                            "type": "string"
+                          },
+                          "url": {
+                            "type": "string",
+                            "description": "http(s)://, /ruta, #ancla o ruta relativa"
+                          }
+                        },
+                        "required": [
+                          "texto",
+                          "url"
+                        ]
+                      },
+                      "fondo_alt": {
+                        "type": "boolean"
+                      },
+                      "elementos": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "nombre": {
+                              "type": "string"
+                            },
+                            "detalle": {
+                              "type": "string"
+                            },
+                            "url": {
+                              "type": "string"
+                            },
+                            "imagen": {
+                              "type": "string",
+                              "description": "ruta relativa (assets/img/x.jpg) o https://; si falta, se pone una imagen de ejemplo"
+                            },
+                            "alt": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "nombre"
+                          ]
+                        },
+                        "minItems": 1
+                      }
+                    },
+                    "required": [
+                      "tipo",
+                      "elementos"
+                    ],
+                    "additionalProperties": false,
+                    "description": "Categorías o secciones del sitio, como mosaico de fotos o como fila de botones."
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "tipo": {
+                        "const": "presupuesto"
+                      }
+                    }
+                  },
+                  "then": {
+                    "type": "object",
+                    "properties": {
+                      "tipo": {
+                        "const": "presupuesto"
+                      },
+                      "titulo": {
+                        "type": "string"
+                      },
+                      "intro": {
+                        "type": "string"
+                      },
+                      "ver_todo": {
+                        "type": "object",
+                        "properties": {
+                          "texto": {
+                            "type": "string"
+                          },
+                          "url": {
+                            "type": "string",
+                            "description": "http(s)://, /ruta, #ancla o ruta relativa"
+                          }
+                        },
+                        "required": [
+                          "texto",
+                          "url"
+                        ]
+                      },
+                      "fondo_alt": {
+                        "type": "boolean"
+                      },
+                      "moneda": {
+                        "type": "string"
+                      },
+                      "iva": {
+                        "type": "number",
+                        "description": "porcentaje, por defecto 21"
+                      },
+                      "nota": {
+                        "type": "string",
+                        "description": "aclaración bajo el total"
+                      },
+                      "boton": {
+                        "type": "string"
+                      },
+                      "mensaje_ok": {
+                        "type": "string"
+                      },
+                      "opciones": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "campo": {
+                              "type": "string",
+                              "description": "minúsculas, números y _",
+                              "pattern": "^[a-z][a-z0-9_]{0,40}$"
+                            },
+                            "nombre": {
+                              "type": "string"
+                            },
+                            "descripcion": {
+                              "type": "string"
+                            },
+                            "precio": {
+                              "type": "number",
+                              "minimum": 0
+                            },
+                            "unidad": {
+                              "type": "string",
+                              "description": "p. ej. m², hora, persona"
+                            },
+                            "tipo": {
+                              "type": "string",
+                              "enum": [
+                                "casilla",
+                                "cantidad"
+                              ]
+                            },
+                            "max": {
+                              "type": "integer",
+                              "minimum": 1
+                            }
+                          },
+                          "required": [
+                            "campo",
+                            "nombre",
+                            "precio"
+                          ]
+                        },
+                        "minItems": 1
+                      },
+                      "campos": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "nombre": {
+                              "type": "string",
+                              "pattern": "^[a-z][a-z0-9_]{0,40}$"
+                            },
+                            "etiqueta": {
+                              "type": "string"
+                            },
+                            "tipo": {
+                              "type": "string",
+                              "enum": [
+                                "text",
+                                "email",
+                                "tel",
+                                "date",
+                                "textarea"
+                              ]
+                            },
+                            "obligatorio": {
+                              "type": "boolean"
+                            },
+                            "max": {
+                              "type": "integer",
+                              "minimum": 1
+                            }
+                          },
+                          "required": [
+                            "nombre",
+                            "etiqueta"
+                          ]
+                        }
+                      }
+                    },
+                    "required": [
+                      "tipo",
+                      "opciones"
+                    ],
+                    "additionalProperties": false,
+                    "description": "Configurador de presupuesto: el cliente marca servicios o indica cantidades, ve el total con IVA al momento y lo envía con sus datos. El servidor recalcula el total con sus propios precios."
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "tipo": {
+                        "const": "pasos"
+                      }
+                    }
+                  },
+                  "then": {
+                    "type": "object",
+                    "properties": {
+                      "tipo": {
+                        "const": "pasos"
+                      },
+                      "titulo": {
+                        "type": "string"
+                      },
+                      "intro": {
+                        "type": "string"
+                      },
+                      "ver_todo": {
+                        "type": "object",
+                        "properties": {
+                          "texto": {
+                            "type": "string"
+                          },
+                          "url": {
+                            "type": "string",
+                            "description": "http(s)://, /ruta, #ancla o ruta relativa"
+                          }
+                        },
+                        "required": [
+                          "texto",
+                          "url"
+                        ]
+                      },
+                      "fondo_alt": {
+                        "type": "boolean"
+                      },
+                      "elementos": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "titulo": {
+                              "type": "string"
+                            },
+                            "texto": {
+                              "type": "string"
+                            },
+                            "icono": {
+                              "type": "string",
+                              "description": "nombre de icono, ver iconos"
+                            }
+                          },
+                          "required": [
+                            "titulo"
+                          ]
+                        },
+                        "minItems": 2
+                      }
+                    },
+                    "required": [
+                      "tipo",
+                      "elementos"
+                    ],
+                    "additionalProperties": false,
+                    "description": "Cómo funciona: pasos numerados con icono opcional."
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "tipo": {
+                        "const": "contacto"
+                      }
+                    }
+                  },
+                  "then": {
+                    "type": "object",
+                    "properties": {
+                      "tipo": {
+                        "const": "contacto"
+                      },
+                      "titulo": {
+                        "type": "string"
+                      },
+                      "intro": {
+                        "type": "string"
+                      },
+                      "ver_todo": {
+                        "type": "object",
+                        "properties": {
+                          "texto": {
+                            "type": "string"
+                          },
+                          "url": {
+                            "type": "string",
+                            "description": "http(s)://, /ruta, #ancla o ruta relativa"
+                          }
+                        },
+                        "required": [
+                          "texto",
+                          "url"
+                        ]
+                      },
+                      "fondo_alt": {
+                        "type": "boolean"
+                      },
+                      "direccion": {
+                        "type": "string"
+                      },
+                      "telefono": {
+                        "type": "string"
+                      },
+                      "correo": {
+                        "type": "string"
+                      },
+                      "horario": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "dias": {
+                              "type": "string"
+                            },
+                            "horas": {
+                              "type": "string"
+                            },
+                            "schema": {
+                              "type": "string",
+                              "description": "para buscadores, p. ej. Mo-Fr 09:00-14:00"
+                            }
+                          },
+                          "required": [
+                            "dias",
+                            "horas"
+                          ]
+                        }
+                      },
+                      "imagen": {
+                        "type": "string",
+                        "description": "ruta relativa (assets/img/x.jpg) o https://; si falta, se pone una imagen de ejemplo"
+                      },
+                      "alt": {
+                        "type": "string"
+                      },
+                      "boton": {
+                        "type": "object",
+                        "properties": {
+                          "texto": {
+                            "type": "string"
+                          },
+                          "url": {
+                            "type": "string",
+                            "description": "http(s)://, /ruta, #ancla o ruta relativa"
+                          }
+                        },
+                        "required": [
+                          "texto",
+                          "url"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "tipo"
+                    ],
+                    "additionalProperties": false,
+                    "description": "Datos del negocio: dirección, teléfono, correo, horario e imagen del local."
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "tipo": {
+                        "const": "logos"
+                      }
+                    }
+                  },
+                  "then": {
+                    "type": "object",
+                    "properties": {
+                      "tipo": {
+                        "const": "logos"
+                      },
+                      "titulo": {
+                        "type": "string"
+                      },
+                      "elementos": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "nombre": {
+                              "type": "string"
+                            },
+                            "imagen": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "nombre"
+                          ]
+                        },
+                        "minItems": 1
+                      }
+                    },
+                    "required": [
+                      "tipo",
+                      "elementos"
+                    ],
+                    "additionalProperties": false,
+                    "description": "Franja de clientes, marcas o medios (con logotipo o solo el nombre)."
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "tipo": {
+                        "const": "pie"
+                      }
+                    }
+                  },
+                  "then": {
+                    "type": "object",
+                    "properties": {
+                      "tipo": {
+                        "const": "pie"
+                      },
+                      "variante": {
+                        "type": "string",
+                        "enum": [
+                          "simple",
+                          "columnas"
+                        ],
+                        "description": "por defecto simple"
+                      },
+                      "sitio": {
+                        "type": "string",
+                        "description": "si falta, sitio.nombre"
+                      },
+                      "texto": {
+                        "type": "string"
+                      },
+                      "columnas": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "titulo": {
+                              "type": "string"
+                            },
+                            "enlaces": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "texto": {
+                                    "type": "string"
+                                  },
+                                  "url": {
+                                    "type": "string",
+                                    "description": "http(s)://, /ruta, #ancla o ruta relativa"
+                                  }
+                                },
+                                "required": [
+                                  "texto",
+                                  "url"
+                                ]
+                              }
+                            }
+                          },
+                          "required": [
+                            "titulo"
+                          ]
+                        }
+                      },
+                      "contacto": {
+                        "type": "object",
+                        "properties": {
+                          "telefono": {
+                            "type": "string"
+                          },
+                          "correo": {
+                            "type": "string"
+                          },
+                          "direccion": {
+                            "type": "string"
+                          }
+                        },
+                        "required": []
+                      },
+                      "redes": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "texto": {
+                              "type": "string"
+                            },
+                            "url": {
+                              "type": "string",
+                              "description": "http(s)://, /ruta, #ancla o ruta relativa"
+                            }
+                          },
+                          "required": [
+                            "texto",
+                            "url"
+                          ]
+                        }
+                      }
+                    },
+                    "required": [
+                      "tipo"
+                    ],
+                    "additionalProperties": false,
+                    "description": "Pie de página."
+                  }
+                }
+              ]
+            },
+            "minItems": 1
+          }
+        },
+        "required": [
+          "secciones"
+        ]
+      },
+      "propertyNames": {
+        "pattern": "^[a-z0-9][a-z0-9-]{0,60}$"
+      }
+    }
+  },
+  "required": [
+    "version",
+    "sitio",
+    "paginas"
+  ],
+  "additionalProperties": false
+}

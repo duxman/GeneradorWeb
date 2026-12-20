@@ -1,0 +1,23 @@
+/* Estilo «brutal»: bordes gruesos, sombras duras desplazadas, esquinas rectas, titulares en mayúsculas. */
+:root { --f-titulos: "Arial Black", "Helvetica Neue", Arial, sans-serif; --f-texto: "Helvetica Neue", Arial, sans-serif;
+  --r-sm: 0; --r-md: 0; --r-lg: 0; --r-full: 0; --borde: 3px solid var(--c-texto);
+  --sombra-1: 6px 6px 0 var(--c-texto); --sombra-2: 8px 8px 0 var(--c-texto); }
+h1, h2, h3 { text-transform: uppercase; letter-spacing: -0.01em; font-weight: 900; }
+.ui-cabecera { background: var(--c-superficie); backdrop-filter: none; border-bottom: var(--borde); }
+.ui-logo { text-transform: uppercase; font-weight: 900; }
+.ui-menu a:not(.ui-boton) { font-weight: 700; text-transform: uppercase; }
+.ui-portada:not(.ui-portada--imagen) { background: var(--c-acento); color: var(--c-sobre-acento); border-bottom: var(--borde); }
+.ui-portada:not(.ui-portada--imagen) :is(h1, p) { color: var(--c-sobre-acento); }
+.ui-portada h1 { font-size: clamp(2.6rem, 1.4rem + 5vw, 5.4rem); }
+.ui-boton { border: var(--borde); box-shadow: 4px 4px 0 var(--c-texto); text-transform: uppercase; font-weight: 800; }
+.ui-boton:hover { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--c-texto); }
+.ui-boton--claro, .ui-boton--claro:hover { background: var(--c-superficie); color: var(--c-texto); border-color: var(--c-texto); }
+.ui-tarjeta, .ui-producto, .ui-testimonio, .ui-opcion, .ui-presupuesto__lateral, .ui-tabla-envoltorio, .ui-banner, .ui-llamada { border: var(--borde); box-shadow: var(--sombra-1); }
+.ui-tarjeta:has(a.ui-tarjeta__enlace):hover { transform: translate(-2px, -2px); box-shadow: var(--sombra-2); }
+.ui-tarjeta__imagen, .ui-producto__foto { border-bottom: var(--borde); }
+.ui-etiqueta, .ui-producto__etiqueta { border: 2px solid var(--c-texto); background: var(--c-acento-suave); color: var(--c-texto); }
+.ui-galeria figure, .ui-categoria { border: var(--borde); }
+.ui-seccion--alt { background: var(--c-primario-suave); border-block: var(--borde); }
+.ui-control { border: 2px solid var(--c-texto); }
+.ui-pie { border-top: var(--borde); }
+.ui-cifra__valor { -webkit-text-stroke: 2px var(--c-texto); color: var(--c-acento); }

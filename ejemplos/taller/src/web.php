@@ -1,0 +1,681 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * Motor de las páginas: lee config/sitio.json (fuera de public/) y pinta la página pedida.
+ *
+ * Para cambiar la web solo se edita config/sitio.json: datos del negocio, contacto, menú,
+ * noticias, galería, estilo, gama y las secciones de cada página. Ver ESTANDAR.md.
+ * La ruta se puede cambiar con la variable de entorno GENERADORWEB_CONFIG.
+ */
+
+require_once __DIR__ . '/ayudas.php';
+
+/**
+ * Ruta del JSON de configuración.
+ *
+ * @return string
+ */
+function ruta_config(): string
+{
+    $env = getenv('GENERADORWEB_CONFIG');
+    return is_string($env) && $env !== '' ? $env : __DIR__ . '/../config/sitio.json';
+}
+
+/**
+ * Lee y comprueba la configuración (una vez por petición).
+ *
+ * @return array<string, mixed>
+ * @throws RuntimeException Si falta o no es válida.
+ */
+function config(): array
+{
+    static $cfg = null;
+    if ($cfg !== null) {
+        return $cfg;
+    }
+    $ruta = ruta_config();
+    $texto = is_file($ruta) ? file_get_contents($ruta) : false;
+    if ($texto === false) {
+        throw new RuntimeException('No se encuentra la configuración en ' . $ruta);
+    }
+    try {
+        $datos = json_decode($texto, true, 64, JSON_THROW_ON_ERROR);
+    } catch (JsonException $e) {
+        throw new RuntimeException('config/sitio.json no es un JSON válido: ' . $e->getMessage());
+    }
+    if (!is_array($datos) || !is_array($datos['sitio'] ?? null) || txt($datos['sitio'], 'nombre') === ''
+        || !is_array($datos['paginas'] ?? null)) {
+        throw new RuntimeException('config/sitio.json necesita sitio.nombre y paginas.');
+    }
+    return $cfg = $datos;
+}
+
+/**
+ * Sección de la configuración como array (o [] si falta).
+ *
+ * @param array<string, mixed> $cfg Configuración.
+ * @param string $clave Clave de primer nivel.
+ * @return array<mixed>
+ */
+function bloque(array $cfg, string $clave): array
+{
+    return is_array($cfg[$clave] ?? null) ? $cfg[$clave] : [];
+}
+
+/**
+ * Completa los datos de una sección con los datos generales del sitio, sin pisar lo que ya tenga.
+ * Mismas reglas que aplicar_defectos() en el generador (generador_php/config.py).
+ *
+ * @param string $tipo Tipo de componente.
+ * @param array<string, mixed> $d Datos de la sección.
+ * @param array<string, mixed> $cfg Configuración.
+ * @return array<string, mixed>
+ */
+function con_datos_del_sitio(string $tipo, array $d, array $cfg): array
+{
+    $sitio = bloque($cfg, 'sitio');
+    $contacto = bloque($cfg, 'contacto');
+    $vacio = static fn (string $k): bool => !isset($d[$k]) || $d[$k] === '' || $d[$k] === [];
+    switch ($tipo) {
+        case 'cabecera':
+            if ($vacio('sitio')) { $d['sitio'] = txt($sitio, 'nombre'); }
+            if ($vacio('logo') && txt($sitio, 'logo') !== '') { $d['logo'] = $sitio['logo']; }
+            if ($vacio('enlaces')) { $d['enlaces'] = bloque($cfg, 'menu'); }
+            break;
+        case 'portada':
+            if ($vacio('titulo')) { $d['titulo'] = txt($sitio, 'titulo', txt($sitio, 'nombre')); }
+            if ($vacio('texto')) { $d['texto'] = txt($sitio, 'descripcion'); }
+            break;
+        case 'noticias':
+        case 'galeria':
+            $clave = $tipo === 'noticias' ? 'elementos' : 'imagenes';
+            if ($vacio($clave)) {
+                $todo = bloque($cfg, $tipo);
+                $max = (int) ($d['max'] ?? 0);
+                $d[$clave] = $max > 0 ? array_slice($todo, 0, $max) : $todo;
+            }
+            break;
+        case 'contacto':
+            foreach (['direccion', 'telefono', 'correo', 'horario'] as $k) {
+                if ($vacio($k) && isset($contacto[$k])) { $d[$k] = $contacto[$k]; }
+            }
+            if ($vacio('imagen') && txt($contacto, 'imagen') !== '') { $d['imagen'] = $contacto['imagen']; }
+            break;
+        case 'pie':
+            if ($vacio('sitio')) { $d['sitio'] = txt($sitio, 'nombre'); }
+            if ($vacio('texto')) { $d['texto'] = '© ' . date('Y') . ' ' . txt($sitio, 'nombre'); }
+            if ($vacio('contacto')) { $d['contacto'] = $contacto; }
+            if ($vacio('redes')) { $d['redes'] = bloque($cfg, 'redes'); }
+            break;
+    }
+    return $d;
+}
+
+/**
+ * Convierte la lista de campos de un formulario en el mapa que usan los componentes y el validador.
+ *
+ * @param array<int, mixed> $lista Campos tal como están en el JSON.
+ * @return array<string, array<string, mixed>>
+ */
+function campos_de(array $lista): array
+{
+    $campos = [];
+    foreach ($lista as $c) {
+        if (!is_array($c) || preg_match('/^[a-z][a-z0-9_]{0,40}$/', txt($c, 'nombre')) !== 1) {
+            continue;
+        }
+        $tipo = txt($c, 'tipo', 'text');
+        $campos[$c['nombre']] = [
+            'etiqueta' => txt($c, 'etiqueta', $c['nombre']),
+            'tipo' => $tipo,
+            'obligatorio' => !empty($c['obligatorio']),
+            'max' => (int) ($c['max'] ?? ($tipo === 'textarea' ? 2000 : 200)),
+            'opciones' => array_values(array_filter(lista($c, 'opciones'), 'is_string')),
+        ];
+    }
+    return $campos;
+}
+
+/**
+ * Prepara las secciones de una página: datos del sitio y definición de sus formularios.
+ *
+ * @param array<int, mixed> $secciones Secciones del JSON.
+ * @param array<string, mixed> $cfg Configuración.
+ * @param array<int, array<string, mixed>> $internos Datos internos por número de sección (no salen del JSON).
+ * @return array{0: array<int, array{0: string, 1: array<string, mixed>}>, 1: array<string, array<string, mixed>>}
+ */
+function preparar_secciones(array $secciones, array $cfg, array $internos = []): array
+{
+    $piezas = [];
+    $formularios = [];
+    foreach ($secciones as $i => $s) {
+        if (!is_array($s) || !(in_array($s['tipo'] ?? null, COMPONENTES, true) || in_array($s['tipo'] ?? null, componentes_propios(), true))) {
+            error_log('generadorweb: sección sin tipo válido, se omite');
+            continue;
+        }
+        $tipo = $s['tipo'];
+        // Las claves que empiezan por _ son internas (p. ej. el HTML ya limpio de un artículo): no pueden venir del JSON.
+        $s = array_filter($s, static fn ($k): bool => !str_starts_with((string) $k, '_'), ARRAY_FILTER_USE_KEY);
+        $d = con_datos_del_sitio($tipo, $s, $cfg);
+        unset($d['tipo']);
+        if (isset($internos[$i])) {
+            $d = $internos[$i] + $d;
+        }
+        if ($tipo === 'formulario' || $tipo === 'presupuesto') {
+            $id = 'formulario-' . (count($formularios) + 1);
+            $contacto = campos_de(lista($d, 'campos'));
+            $todos = $contacto;
+            $precios = [];
+            if ($tipo === 'presupuesto') {
+                foreach (lista($d, 'opciones') as $o) {
+                    if (!is_array($o) || preg_match('/^[a-z][a-z0-9_]{0,40}$/', txt($o, 'campo')) !== 1) {
+                        continue;
+                    }
+                    $cantidad = txt($o, 'tipo', 'casilla') === 'cantidad';
+                    $todos[$o['campo']] = ['etiqueta' => txt($o, 'nombre'), 'tipo' => $cantidad ? 'cantidad' : 'casilla',
+                        'obligatorio' => false, 'max' => 6, 'max_cantidad' => (int) ($o['max'] ?? 999), 'opciones' => []];
+                    $precios[$o['campo']] = (float) ($o['precio'] ?? 0);
+                }
+            }
+            $d['id'] = $id;
+            $d['campos'] = $contacto;
+            $formularios[$id] = ['campos' => $todos] + ($precios ? ['precios' => $precios] : []);
+        }
+        $piezas[] = [$tipo, $d];
+    }
+    return [$piezas, $formularios];
+}
+
+/**
+ * URL absoluta del sitio para una ruta relativa (o '' si no se configuró sitio.url).
+ *
+ * @param array<string, mixed> $cfg Configuración.
+ * @param string $ruta Ruta relativa (assets/img/x.jpg, contacto.php...) o URL https.
+ * @return string
+ */
+function url_absoluta(array $cfg, string $ruta): string
+{
+    if (preg_match('~^https?://~i', $ruta) === 1) {
+        return $ruta;
+    }
+    $base = txt(bloque($cfg, 'sitio'), 'url');
+    if (preg_match('~^https?://[^\s"<>]+$~i', $base) !== 1) {
+        return '';
+    }
+    return rtrim($base, '/') . '/' . ltrim($ruta, '/');
+}
+
+/**
+ * Dirección de una página: index -> raíz del sitio, otra -> otra.php.
+ *
+ * @param string $id Página.
+ * @return string
+ */
+function ruta_pagina(string $id): string
+{
+    return $id === 'index' ? '' : $id . '.php';
+}
+
+/**
+ * Título, descripción, canónica, imagen e indexación de una página.
+ *
+ * @param string $id Página.
+ * @param array<string, mixed> $pagina Datos de la página.
+ * @param array<string, mixed> $cfg Configuración.
+ * @param array<int, string> $tipos Tipos de sección de la página.
+ * @param string $ruta Ruta de la página si no es <id>.php (artículos: articulo.php?a=...).
+ * @return array<string, mixed>
+ */
+function datos_seo(string $id, array $pagina, array $cfg, array $tipos, string $ruta = ''): array
+{
+    $sitio = bloque($cfg, 'sitio');
+    $nombre = txt($sitio, 'nombre');
+    $t = txt($pagina, 'titulo', txt($sitio, 'titulo', $nombre));
+    $titulo = ($nombre === '' || str_contains(mb_strtolower($t), mb_strtolower($nombre))) ? $t : $t . ' · ' . $nombre;
+    $imagen = txt($pagina, 'imagen', txt($sitio, 'imagen_social', txt($sitio, 'logo')));
+    return [
+        'id' => $id,
+        'titulo' => $titulo,
+        'titulo_corto' => $t,
+        'descripcion' => txt($pagina, 'descripcion', txt($sitio, 'descripcion')),
+        'canonica' => url_absoluta($cfg, $ruta !== '' ? $ruta : ruta_pagina($id)),
+        'imagen' => $imagen !== '' ? url_absoluta($cfg, $imagen) : '',
+        'indexar' => ($pagina['indexar'] ?? true) !== false,
+        'idioma' => txt($sitio, 'idioma', 'es'),
+        'sitio' => $nombre,
+        'favicon' => txt($sitio, 'favicon'),
+        'ld' => datos_estructurados($id, $pagina, $cfg, $tipos),
+    ];
+}
+
+/**
+ * Datos estructurados schema.org (JSON-LD) de la página: el negocio, la web y, según las secciones,
+ * preguntas frecuentes y artículos. Es lo que usan los buscadores para fichas y resultados enriquecidos.
+ *
+ * @param string $id Página.
+ * @param array<string, mixed> $pagina Datos de la página.
+ * @param array<string, mixed> $cfg Configuración.
+ * @param array<int, string> $tipos Tipos de sección.
+ * @return array<int, array<string, mixed>>
+ */
+function datos_estructurados(string $id, array $pagina, array $cfg, array $tipos): array
+{
+    $sitio = bloque($cfg, 'sitio');
+    $c = bloque($cfg, 'contacto');
+    $url = url_absoluta($cfg, '');
+    $negocio = array_filter([
+        '@type' => preg_match('/^[A-Za-z]+$/', txt($sitio, 'tipo')) === 1 ? $sitio['tipo'] : 'Organization',
+        'name' => txt($sitio, 'nombre'),
+        'description' => txt($sitio, 'descripcion'),
+        'url' => $url,
+        'logo' => txt($sitio, 'logo') !== '' ? url_absoluta($cfg, $sitio['logo']) : '',
+        'image' => txt($sitio, 'imagen_social') !== '' ? url_absoluta($cfg, $sitio['imagen_social']) : '',
+        'telephone' => txt($c, 'telefono'),
+        'email' => txt($c, 'correo'),
+        'priceRange' => txt($sitio, 'rango_precios'),
+        'sameAs' => array_values(array_filter(array_map(
+            static fn ($r) => is_array($r) && preg_match('~^https://~', txt($r, 'url')) === 1 ? $r['url'] : '',
+            bloque($cfg, 'redes')
+        ))),
+        'address' => txt($c, 'direccion') === '' ? [] : array_filter([
+            '@type' => 'PostalAddress',
+            'streetAddress' => txt($c, 'direccion'),
+            'addressLocality' => txt($c, 'localidad'),
+            'postalCode' => txt($c, 'codigo_postal'),
+            'addressRegion' => txt($c, 'provincia'),
+            'addressCountry' => txt($c, 'pais', 'ES'),
+        ]),
+        'openingHours' => array_values(array_filter(array_map(
+            static fn ($h) => is_array($h) ? txt($h, 'schema') : '',
+            lista($c, 'horario')
+        ))),
+    ], static fn ($v) => $v !== '' && $v !== []);
+    $grafo = [$negocio];
+    if ($id === 'index' && $url !== '') {
+        $grafo[] = ['@type' => 'WebSite', 'name' => txt($sitio, 'nombre'), 'url' => $url,
+            'inLanguage' => txt($sitio, 'idioma', 'es')];
+    }
+    foreach (lista($pagina, 'secciones') as $s) {
+        if (!is_array($s)) {
+            continue;
+        }
+        if (($s['tipo'] ?? '') === 'faq') {
+            $preguntas = [];
+            foreach (lista($s, 'elementos') as $q) {
+                if (is_array($q) && txt($q, 'pregunta') !== '') {
+                    $preguntas[] = ['@type' => 'Question', 'name' => $q['pregunta'],
+                        'acceptedAnswer' => ['@type' => 'Answer', 'text' => txt($q, 'respuesta')]];
+                }
+            }
+            if ($preguntas) {
+                $grafo[] = ['@type' => 'FAQPage', 'mainEntity' => $preguntas];
+            }
+        }
+        if (($s['tipo'] ?? '') === 'articulo' && txt($s, 'titulo') !== '') {
+            $grafo[] = array_filter([
+                '@type' => 'Article',
+                'headline' => $s['titulo'],
+                'description' => txt($s, 'entradilla'),
+                'datePublished' => txt($s, 'fecha'),
+                'author' => txt($s, 'autor') !== '' ? ['@type' => 'Person', 'name' => $s['autor']] : [],
+                'image' => txt($s, 'imagen') !== '' ? url_absoluta($cfg, $s['imagen']) : '',
+                'publisher' => ['@type' => 'Organization', 'name' => txt($sitio, 'nombre')],
+            ], static fn ($v) => $v !== '' && $v !== []);
+        }
+    }
+    return $grafo;
+}
+
+/**
+ * Imprime las etiquetas de buscadores y redes sociales del <head>.
+ *
+ * @param array<string, mixed> $seo Lo que devuelve datos_seo().
+ * @return void
+ */
+function pintar_meta_seo(array $seo): void
+{
+    $m = static fn (string $atr, string $clave, string $valor): string =>
+        $valor === '' ? '' : '  <meta ' . $atr . '="' . e($clave) . '" content="' . e($valor) . "\">\n";
+    echo $m('name', 'description', $seo['descripcion']);
+    echo $m('name', 'robots', $seo['indexar'] ? 'index, follow, max-image-preview:large' : 'noindex, follow');
+    if ($seo['canonica'] !== '') {
+        echo '  <link rel="canonical" href="' . e($seo['canonica']) . "\">\n";
+    }
+    if ($seo['favicon'] !== '') {
+        echo '  <link rel="icon" href="' . e(url_segura($seo['favicon'])) . "\">\n";
+    }
+    echo $m('property', 'og:type', $seo['id'] === 'index' ? 'website' : 'article');
+    echo $m('property', 'og:site_name', $seo['sitio']);
+    echo $m('property', 'og:title', $seo['titulo_corto']);
+    echo $m('property', 'og:description', $seo['descripcion']);
+    echo $m('property', 'og:url', $seo['canonica']);
+    echo $m('property', 'og:image', $seo['imagen']);
+    echo $m('property', 'og:locale', str_replace('-', '_', $seo['idioma']) === 'es' ? 'es_ES' : str_replace('-', '_', $seo['idioma']));
+    echo $m('name', 'twitter:card', $seo['imagen'] !== '' ? 'summary_large_image' : 'summary');
+    $ld = json_encode(['@context' => 'https://schema.org', '@graph' => $seo['ld']],
+        JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP);
+    if ($ld !== false) {
+        // JSON_HEX_TAG evita que un "</script>" de los datos cierre el bloque.
+        echo '  <script type="application/ld+json">' . $ld . "</script>\n";
+    }
+}
+
+/**
+ * robots.txt: permite todo, protege las carpetas privadas por si acaso y enlaza el mapa del sitio.
+ *
+ * @return void
+ */
+function pintar_robots(): void
+{
+    header('Content-Type: text/plain; charset=utf-8');
+    echo "User-agent: *\nAllow: /\nDisallow: /_privado/\n";
+    try {
+        $mapa = url_absoluta(config(), 'sitemap.xml');
+    } catch (RuntimeException) {
+        $mapa = '';
+    }
+    if ($mapa !== '') {
+        echo "\nSitemap: {$mapa}\n";
+    }
+}
+
+/**
+ * sitemap.xml con las páginas indexables de config/sitio.json. Necesita sitio.url.
+ *
+ * @return void
+ */
+function pintar_sitemap(): void
+{
+    try {
+        $cfg = config();
+    } catch (RuntimeException $e) {
+        error_log('generadorweb: ' . $e->getMessage());
+        http_response_code(500);
+        return;
+    }
+    header('Content-Type: application/xml; charset=utf-8');
+    $fecha = date('Y-m-d', (int) (filemtime(ruta_config()) ?: time()));
+    echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
+    echo '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
+    foreach (bloque($cfg, 'paginas') as $id => $p) {
+        $url = url_absoluta($cfg, ruta_pagina((string) $id));
+        if ($url === '' || !is_array($p) || ($p['indexar'] ?? true) === false) {
+            continue;
+        }
+        echo '  <url><loc>' . e($url) . '</loc><lastmod>' . $fecha . '</lastmod>'
+            . '<priority>' . ($id === 'index' ? '1.0' : '0.8') . "</priority></url>\n";
+    }
+    foreach (bloque($cfg, 'articulos') as $a) {
+        $url = is_array($a) && preg_match('/^[a-z0-9][a-z0-9-]{2,80}$/', txt($a, 'slug')) === 1
+            ? url_absoluta($cfg, 'articulo.php?a=' . $a['slug']) : '';
+        if ($url !== '') {
+            $f = preg_match('/^\d{4}-\d{2}-\d{2}$/', txt($a, 'fecha')) === 1 ? $a['fecha'] : $fecha;
+            echo '  <url><loc>' . e($url) . '</loc><lastmod>' . $f . "</lastmod><priority>0.6</priority></url>\n";
+        }
+    }
+    echo "</urlset>\n";
+}
+
+/**
+ * Pinta una página de config/sitio.json.
+ *
+ * @param string $id Clave de la página en "paginas" (index, contacto...).
+ * @return void
+ */
+function pintar_pagina(string $id, string $publico = '', ?array $pagina_fija = null, array $internos = [], string $ruta = ''): void
+{
+    try {
+        $cfg = config();
+    } catch (RuntimeException $e) {
+        error_log('generadorweb: ' . $e->getMessage());
+        http_response_code(500);
+        header('Content-Type: text/plain; charset=utf-8');
+        echo PHP_SAPI === 'cli' ? $e->getMessage() . "\n" : "La web no está bien configurada. Revisa config/sitio.json.\n";
+        return;
+    }
+    $pagina = $pagina_fija ?? ($cfg['paginas'][$id] ?? null);
+    if (!is_array($pagina)) {
+        http_response_code(404);
+        echo 'Página no encontrada.';
+        return;
+    }
+    pagina_actual($ruta !== '' ? $ruta : ruta_pagina($id));
+    $sitio = bloque($cfg, 'sitio');
+    $ap = bloque($cfg, 'apariencia');
+    $css = ($publico !== '' ? $publico : dirname(__DIR__) . '/public') . '/assets/css';
+    $estilo = txt($ap, 'estilo', 'base');
+    $gama = txt($ap, 'gama', 'marino');
+    // Solo nombres sencillos y que existan: nunca se arma una ruta arbitraria con el JSON.
+    $estilo = preg_match('/^[a-z]+$/', $estilo) === 1 && is_file("$css/estilos/$estilo.css") ? $estilo : '';
+    $gama = preg_match('/^[a-z]+$/', $gama) === 1 && is_file("$css/gamas/$gama.css") ? $gama : 'marino';
+    $modo = in_array(txt($ap, 'modo'), ['claro', 'oscuro'], true) ? $ap['modo'] : '';
+
+    [$piezas, $formularios] = preparar_secciones(lista($pagina, 'secciones'), $cfg, $internos);
+    iniciar_sesion_segura();
+    enviar_cabeceras_seguridad();
+    $estado = $formularios ? procesar_formularios($id, $formularios) : [];
+
+    // Antes de <main>: franjas y cabecera iniciales. Después: el pie final.
+    $inicio = 0;
+    while ($inicio < count($piezas) && ($piezas[$inicio][0] === 'cabecera'
+        || ($piezas[$inicio][0] === 'banner' && txt($piezas[$inicio][1], 'variante') === 'franja'))) {
+        $inicio++;
+    }
+    $fin = count($piezas);
+    while ($fin > $inicio && $piezas[$fin - 1][0] === 'pie') {
+        $fin--;
+    }
+    $tipos = array_column($piezas, 0);
+    $seo = datos_seo($id, $pagina, $cfg, $tipos, $ruta);
+    $titulo = $seo['titulo'];
+    $necesita_h1 = !in_array('portada', $tipos, true) && !in_array('articulo', $tipos, true);
+    ?>
+<!DOCTYPE html>
+<html lang="<?= e(txt($sitio, 'idioma', 'es')) ?>"<?= $modo !== '' ? ' data-modo="' . e($modo) . '"' : '' ?>>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><?= e($titulo) ?></title>
+<?php pintar_meta_seo($seo); ?>
+  <link rel="stylesheet" href="assets/css/base.css">
+<?php if ($estilo !== ''): ?>
+  <link rel="stylesheet" href="assets/css/estilos/<?= e($estilo) ?>.css">
+<?php endif; ?>
+<?php foreach (array_unique(array_intersect($tipos, componentes_propios())) as $propio): ?>
+<?php if (is_file("$css/propios/$propio.css")): ?>
+  <link rel="stylesheet" href="assets/css/propios/<?= e($propio) ?>.css">
+<?php endif; ?>
+<?php endforeach; ?>
+  <link rel="stylesheet" href="assets/css/gamas/<?= e($gama) ?>.css">
+</head>
+<body>
+<?php
+    foreach ($piezas as $i => [$tipo, $d]) {
+        if ($i === $inicio) {
+            echo "<main id=\"contenido\">\n";
+            if ($necesita_h1) {
+                // Una página sin portada ni artículo también necesita su h1 para los buscadores.
+                echo '<h1 class="ui-oculto">' . e(txt($pagina, 'titulo', $titulo)) . "</h1>\n";
+            }
+        }
+        if ($i === $fin) {
+            echo "</main>\n";
+        }
+        componente($tipo, $d, $estado);
+    }
+    if ($inicio >= count($piezas)) {
+        echo "<main id=\"contenido\"></main>\n";
+    } elseif ($fin === count($piezas)) {
+        echo "</main>\n";
+    }
+    if (in_array('galeria', $tipos, true)) {
+        echo "<script src=\"assets/js/galeria.js\" defer></script>\n";
+    }
+    if (in_array('presupuesto', $tipos, true)) {
+        echo "<script src=\"assets/js/presupuesto.js\" defer></script>\n";
+    }
+    echo "</body>\n</html>\n";
+}
+
+
+/**
+ * Etiquetas y atributos que admite el cuerpo de un artículo. Lo demás se quita (y su contenido, si es peligroso).
+ */
+const HTML_PERMITIDO = [
+    'p' => [], 'h2' => [], 'h3' => [], 'h4' => [], 'ul' => [], 'ol' => ['start'], 'li' => [],
+    'strong' => [], 'em' => [], 'b' => [], 'i' => [], 'mark' => [], 'small' => [], 'sub' => [], 'sup' => [],
+    'a' => ['href', 'title', 'class'], 'blockquote' => [], 'cite' => [], 'q' => [], 'figure' => [], 'figcaption' => [],
+    'img' => ['src', 'alt', 'width', 'height'], 'br' => [], 'hr' => [], 'code' => [], 'pre' => [],
+    'table' => [], 'caption' => [], 'thead' => [], 'tbody' => [], 'tr' => [], 'th' => ['colspan', 'rowspan', 'scope'],
+    'td' => ['colspan', 'rowspan'],
+];
+const HTML_FUERA_CON_CONTENIDO = ['script', 'style', 'iframe', 'object', 'embed', 'form', 'svg', 'math', 'template',
+    'noscript', 'select', 'textarea', 'video', 'audio', 'frame', 'frameset', 'head', 'title', 'meta', 'link', 'base'];
+const CLASES_ENLACE = ['destacado' => 'ui-enlace-destacado', 'boton' => 'ui-boton', 'boton-secundario' => 'ui-boton ui-boton--secundario'];
+
+/**
+ * Limpia el HTML de un artículo: deja solo HTML_PERMITIDO, URLs seguras y las clases de enlace conocidas.
+ * Aunque el fichero se revisa al darlo de alta, aquí se vuelve a limpiar por si se editó después.
+ *
+ * @param string $html Cuerpo del artículo.
+ * @return string HTML seguro.
+ */
+function html_seguro(string $html): string
+{
+    $doc = new DOMDocument();
+    $previo = libxml_use_internal_errors(true);
+    $doc->loadHTML('<?xml encoding="utf-8"?><div id="raiz">' . $html . '</div>', LIBXML_NONET | LIBXML_HTML_NODEFDTD | LIBXML_HTML_NOIMPLIED);
+    libxml_clear_errors();
+    libxml_use_internal_errors($previo);
+    $raiz = $doc->getElementById('raiz');
+    if ($raiz === null) {
+        return '';
+    }
+    limpiar_nodo($raiz);
+    $salida = '';
+    foreach ($raiz->childNodes as $hijo) {
+        $salida .= $doc->saveHTML($hijo);
+    }
+    return $salida;
+}
+
+/**
+ * Recorre los hijos de un nodo quitando lo no permitido.
+ *
+ * @param DOMNode $nodo Nodo.
+ * @return void
+ */
+function limpiar_nodo(DOMNode $nodo): void
+{
+    foreach (iterator_to_array($nodo->childNodes) as $hijo) {
+        if ($hijo instanceof DOMComment || $hijo instanceof DOMProcessingInstruction) {
+            $nodo->removeChild($hijo);
+            continue;
+        }
+        if (!$hijo instanceof DOMElement) {
+            continue;
+        }
+        $tag = strtolower($hijo->tagName);
+        if (in_array($tag, HTML_FUERA_CON_CONTENIDO, true)) {
+            $nodo->removeChild($hijo);
+            continue;
+        }
+        limpiar_nodo($hijo);
+        if (!isset(HTML_PERMITIDO[$tag])) {
+            // Etiqueta desconocida: se queda su contenido, no la etiqueta.
+            while ($hijo->firstChild !== null) {
+                $nodo->insertBefore($hijo->firstChild, $hijo);
+            }
+            $nodo->removeChild($hijo);
+            continue;
+        }
+        foreach (iterator_to_array($hijo->attributes) as $atr) {
+            if (!in_array(strtolower($atr->name), HTML_PERMITIDO[$tag], true)) {
+                $hijo->removeAttribute($atr->name);
+            }
+        }
+        if ($tag === 'a') {
+            $hijo->setAttribute('href', url_segura($hijo->getAttribute('href')));
+            $clase = $hijo->getAttribute('class');
+            $hijo->removeAttribute('class');
+            if (isset(CLASES_ENLACE[$clase])) {
+                $hijo->setAttribute('class', CLASES_ENLACE[$clase]);
+            }
+            if (preg_match('~^https?://~i', $hijo->getAttribute('href')) === 1) {
+                $hijo->setAttribute('rel', 'noopener noreferrer');
+            }
+        }
+        if ($tag === 'img') {
+            $hijo->setAttribute('src', url_segura($hijo->getAttribute('src')));
+            $hijo->setAttribute('loading', 'lazy');
+            if (!$hijo->hasAttribute('alt')) {
+                $hijo->setAttribute('alt', '');
+            }
+        }
+        if ($tag === 'blockquote') {
+            $hijo->setAttribute('class', 'ui-cita');
+        }
+        foreach (['width', 'height', 'colspan', 'rowspan', 'start'] as $num) {
+            if ($hijo->hasAttribute($num) && preg_match('/^\d{1,4}$/', $hijo->getAttribute($num)) !== 1) {
+                $hijo->removeAttribute($num);
+            }
+        }
+    }
+}
+
+/**
+ * Pinta un artículo de contenido/articulos/ (articulo.php?a=<slug>) dentro de la web:
+ * con la cabecera y el pie de la portada, y la sección "articulo" con sus datos y su cuerpo limpio.
+ *
+ * @param string $publico Carpeta pública (la de articulo.php).
+ * @return void
+ */
+function pintar_articulo(string $publico): void
+{
+    try {
+        $cfg = config();
+    } catch (RuntimeException $e) {
+        pintar_pagina('articulo', $publico);
+        return;
+    }
+    $slug = $_GET['a'] ?? '';
+    $art = null;
+    if (is_string($slug) && preg_match('/^[a-z0-9][a-z0-9-]{2,80}$/', $slug) === 1) {
+        foreach (bloque($cfg, 'articulos') as $a) {
+            if (is_array($a) && txt($a, 'slug') === $slug) {
+                $art = $a;
+                break;
+            }
+        }
+    }
+    // El fichero sale del slug validado y tiene que coincidir con el registrado en el JSON.
+    $archivo = dirname(__DIR__) . '/contenido/articulos/' . $slug . '.html';
+    if ($art === null || txt($art, 'archivo') !== 'contenido/articulos/' . $slug . '.html' || !is_file($archivo)) {
+        http_response_code(404);
+        pintar_pagina('articulo', $publico, ['titulo' => 'Artículo no encontrado', 'indexar' => false, 'secciones' => [
+            ['tipo' => 'cabecera'], ['tipo' => 'texto', 'titulo' => 'Artículo no encontrado',
+                'parrafos' => ['Puede que se haya movido o que la dirección no esté bien escrita.']], ['tipo' => 'pie'],
+        ]]);
+        return;
+    }
+    $texto = (string) file_get_contents($archivo);
+    $cuerpo = preg_replace('/^\s*<!--\s*articulo\b.*?-->/s', '', $texto, 1) ?? '';
+
+    // Cabecera y pie: los de la portada, para que el artículo se vea dentro de la web.
+    $portada = lista(bloque($cfg, 'paginas')['index'] ?? [], 'secciones');
+    $antes = array_values(array_filter($portada, static fn ($s) => is_array($s) && in_array($s['tipo'] ?? '', ['cabecera'], true)));
+    $despues = array_values(array_filter($portada, static fn ($s) => is_array($s) && ($s['tipo'] ?? '') === 'pie'));
+    $secciones = [...($antes ?: [['tipo' => 'cabecera']]), ['tipo' => 'articulo', 'parrafos' => []], ...($despues ?: [['tipo' => 'pie']])];
+    $n = count($antes ?: [1]);
+    $datos = ['titulo' => txt($art, 'titulo'), 'entradilla' => txt($art, 'resumen'), 'autor' => txt($art, 'autor'),
+        'fecha' => txt($art, 'fecha'), 'categoria' => txt($art, 'categoria'), 'imagen' => txt($art, 'imagen'),
+        'alt' => txt($art, 'alt'), '_cuerpo_html' => html_seguro($cuerpo)];
+    $secciones[$n] = ['tipo' => 'articulo', 'titulo' => $datos['titulo'], 'entradilla' => $datos['entradilla'],
+        'autor' => $datos['autor'], 'fecha' => $datos['fecha'], 'categoria' => $datos['categoria'],
+        'imagen' => $datos['imagen'], 'alt' => $datos['alt']];
+    $pagina = ['titulo' => txt($art, 'titulo'), 'descripcion' => txt($art, 'resumen'), 'imagen' => txt($art, 'imagen'),
+        'secciones' => $secciones];
+    pintar_pagina('articulo', $publico, $pagina, [$n => ['_cuerpo_html' => $datos['_cuerpo_html']]], 'articulo.php?a=' . $slug);
+}

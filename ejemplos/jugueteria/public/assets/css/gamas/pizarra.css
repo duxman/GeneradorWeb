@@ -1,0 +1,74 @@
+/* Gama «pizarra»: Gris pizarra con acento celeste. Tecnología, paneles.
+   Generada por herramientas/crear_gamas.py. Solo colores; los componentes están en base.css.
+   Modo: sigue al sistema; se fija con <html data-modo="claro"> o <html data-modo="oscuro">. */
+
+:root {
+  color-scheme: light;
+  --c-fondo: #fbfbfc;
+  --c-superficie: #ffffff;
+  --c-superficie-alt: #f3f4f5;
+  --c-texto: #14171d;
+  --c-texto-suave: #515866;
+  --c-borde: #d1d5db;
+  --c-primario: #334155;
+  --c-primario-hover: #2b3748;
+  --c-primario-suave: #e2e4e7;
+  --c-sobre-primario: #ffffff;
+  --c-acento: #0369a1;
+  --c-acento-suave: #dceaf2;
+  --c-sobre-acento: #ffffff;
+  --c-portada-1: #334155;
+  --c-portada-2: #0369a1;
+  --c-sobre-portada: #ffffff;
+  --c-sombra: rgb(15 18 30 / 0.10);
+  --c-error: #b91c1c;
+  --c-ok: #15803d;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-modo="claro"]) {
+    color-scheme: dark;
+    --c-fondo: #17191e;
+    --c-superficie: #242730;
+    --c-superficie-alt: #2e3242;
+    --c-texto: #eef0f6;
+    --c-texto-suave: #acb2c3;
+    --c-borde: #3f4655;
+    --c-primario: #cbd5e1;
+    --c-primario-hover: #d3dbe6;
+    --c-primario-suave: #3b3f49;
+    --c-sobre-primario: #0b0d12;
+    --c-acento: #7dd3fc;
+    --c-acento-suave: #303f4d;
+    --c-sobre-acento: #0b0d12;
+    --c-portada-1: #565b62;
+    --c-portada-2: #304856;
+    --c-sobre-portada: #ffffff;
+    --c-sombra: rgb(0 0 0 / 0.45);
+    --c-error: #fca5a5;
+    --c-ok: #86efac;
+  }
+}
+
+:root[data-modo="oscuro"] {
+  color-scheme: dark;
+  --c-fondo: #17191e;
+  --c-superficie: #242730;
+  --c-superficie-alt: #2e3242;
+  --c-texto: #eef0f6;
+  --c-texto-suave: #acb2c3;
+  --c-borde: #3f4655;
+  --c-primario: #cbd5e1;
+  --c-primario-hover: #d3dbe6;
+  --c-primario-suave: #3b3f49;
+  --c-sobre-primario: #0b0d12;
+  --c-acento: #7dd3fc;
+  --c-acento-suave: #303f4d;
+  --c-sobre-acento: #0b0d12;
+  --c-portada-1: #565b62;
+  --c-portada-2: #304856;
+  --c-sobre-portada: #ffffff;
+  --c-sombra: rgb(0 0 0 / 0.45);
+  --c-error: #fca5a5;
+  --c-ok: #86efac;
+}

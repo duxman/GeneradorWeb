@@ -268,8 +268,11 @@ def registrar_articulo(destino: str, slug: str) -> dict[str, Any]:
     articulos = [a for a in cfg.get("articulos", []) if a.get("slug") != slug] + [entrada]
     cfg["articulos"] = sorted(articulos, key=lambda a: a["fecha"], reverse=True)
     url = url_articulo(slug)
-    noticias = [n for n in cfg.get("noticias", []) if n.get("url") != url]
-    if meta.get("portada", "").lower() in ("si", "sí"):
+    portada = meta.get("portada", "").lower()
+    # portada: si → la noticia se crea (o rehace) desde el artículo; portada: no → se quita;
+    # sin indicar → se deja como esté la que hubiera escrito alguien a mano.
+    noticias = [n for n in cfg.get("noticias", []) if n.get("url") != url or portada not in ("si", "sí", "no")]
+    if portada in ("si", "sí"):
         noticia = {"titulo": meta["titulo"], "resumen": meta["resumen"], "fecha": meta["fecha"], "url": url}
         noticia.update({k: meta[k] for k in ("categoria", "imagen", "alt") if meta.get(k)})
         noticias.insert(0, noticia)

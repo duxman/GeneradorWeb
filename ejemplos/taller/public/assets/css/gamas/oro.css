@@ -1,0 +1,74 @@
+/* Gama «oro»: Dorado con acento azul noche. Lujo, inmobiliaria.
+   Generada por herramientas/crear_gamas.py. Solo colores; los componentes están en base.css.
+   Modo: sigue al sistema; se fija con <html data-modo="claro"> o <html data-modo="oscuro">. */
+
+:root {
+  color-scheme: light;
+  --c-fondo: #fdfcfa;
+  --c-superficie: #ffffff;
+  --c-superficie-alt: #f8f5f0;
+  --c-texto: #1b1916;
+  --c-texto-suave: #595a5e;
+  --c-borde: #dad7d3;
+  --c-primario: #8a5a00;
+  --c-primario-hover: #754c00;
+  --c-primario-suave: #efe8db;
+  --c-sobre-primario: #ffffff;
+  --c-acento: #1e3a8a;
+  --c-acento-suave: #e0e3ef;
+  --c-sobre-acento: #ffffff;
+  --c-portada-1: #8a5a00;
+  --c-portada-2: #1e3a8a;
+  --c-sobre-portada: #ffffff;
+  --c-sombra: rgb(15 18 30 / 0.10);
+  --c-error: #b91c1c;
+  --c-ok: #15803d;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-modo="claro"]) {
+    color-scheme: dark;
+    --c-fondo: #191916;
+    --c-superficie: #272725;
+    --c-superficie-alt: #323233;
+    --c-texto: #eef0f6;
+    --c-texto-suave: #b0b2b4;
+    --c-borde: #454543;
+    --c-primario: #fcd34d;
+    --c-primario-hover: #fcda68;
+    --c-primario-suave: #453f2b;
+    --c-sobre-primario: #0b0d12;
+    --c-acento: #a5b4fc;
+    --c-acento-suave: #393b43;
+    --c-sobre-acento: #0b0d12;
+    --c-portada-1: #685a29;
+    --c-portada-2: #3c4050;
+    --c-sobre-portada: #ffffff;
+    --c-sombra: rgb(0 0 0 / 0.45);
+    --c-error: #fca5a5;
+    --c-ok: #86efac;
+  }
+}
+
+:root[data-modo="oscuro"] {
+  color-scheme: dark;
+  --c-fondo: #191916;
+  --c-superficie: #272725;
+  --c-superficie-alt: #323233;
+  --c-texto: #eef0f6;
+  --c-texto-suave: #b0b2b4;
+  --c-borde: #454543;
+  --c-primario: #fcd34d;
+  --c-primario-hover: #fcda68;
+  --c-primario-suave: #453f2b;
+  --c-sobre-primario: #0b0d12;
+  --c-acento: #a5b4fc;
+  --c-acento-suave: #393b43;
+  --c-sobre-acento: #0b0d12;
+  --c-portada-1: #685a29;
+  --c-portada-2: #3c4050;
+  --c-sobre-portada: #ffffff;
+  --c-sombra: rgb(0 0 0 / 0.45);
+  --c-error: #fca5a5;
+  --c-ok: #86efac;
+}

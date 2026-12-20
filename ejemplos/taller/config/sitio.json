@@ -1,0 +1,347 @@
+{
+  "$schema": "./sitio.schema.json",
+  "version": 1,
+  "sitio": {
+    "nombre": "Taller Mecánico Ruedas",
+    "titulo": "Taller mecánico en Valladolid",
+    "descripcion": "Taller mecánico en Valladolid: revisiones, frenos, neumáticos y pre-ITV con precio cerrado y coche de sustitución. Pide cita online.",
+    "idioma": "es",
+    "logo": "",
+    "url": "https://tallerruedas.es",
+    "imagen_social": "",
+    "favicon": "",
+    "tipo": "AutomotiveBusiness",
+    "rango_precios": "€€"
+  },
+  "contacto": {
+    "telefono": "+34 983 000 444",
+    "correo": "citas@tallerruedas.es",
+    "direccion": "Polígono San Cristóbal, C/ Cobalto 8",
+    "localidad": "Valladolid",
+    "codigo_postal": "47012",
+    "provincia": "",
+    "pais": "ES",
+    "horario": [
+      {
+        "dias": "Lunes a viernes",
+        "horas": "8:30 a 13:30 y 15:30 a 19:00",
+        "schema": "Mo-Fr 08:30-13:30,15:30-19:00"
+      },
+      {
+        "dias": "Sábados",
+        "horas": "9:00 a 13:00",
+        "schema": "Sa 09:00-13:00"
+      }
+    ],
+    "imagen": "assets/img/ejemplo-marino-interior-1.svg"
+  },
+  "redes": [
+    {
+      "texto": "Google",
+      "url": "https://g.page/tallerruedas"
+    }
+  ],
+  "menu": [
+    {
+      "texto": "Inicio",
+      "url": "./"
+    },
+    {
+      "texto": "Precios",
+      "url": "precios.php"
+    },
+    {
+      "texto": "Cita previa",
+      "url": "cita.php"
+    }
+  ],
+  "apariencia": {
+    "estilo": "brutal",
+    "gama": "marino",
+    "modo": "auto"
+  },
+  "noticias": [
+    {
+      "titulo": "Cómo preparar el coche para pasar la ITV a la primera",
+      "resumen": "Las 7 comprobaciones que puedes hacer tú en casa.",
+      "fecha": "2026-12-01",
+      "categoria": "Consejos",
+      "url": "articulo.php?a=preparar-itv",
+      "imagen": "assets/img/ejemplo-marino-paisaje-4.svg"
+    }
+  ],
+  "galeria": [],
+  "paginas": {
+    "index": {
+      "titulo": "Taller mecánico en Valladolid con cita previa",
+      "descripcion": "Taller mecánico en Valladolid: revisiones, frenos, neumáticos y pre-ITV con precio cerrado y coche de sustitución. Pide cita online.",
+      "palabra_clave": "taller mecánico Valladolid",
+      "secciones": [
+        {
+          "tipo": "cabecera",
+          "boton": {
+            "texto": "Cita previa",
+            "url": "cita.php"
+          }
+        },
+        {
+          "tipo": "portada",
+          "variante": "centrada",
+          "antetitulo": "Desde 1995 en San Cristóbal",
+          "titulo": "Tu coche, en buenas manos",
+          "texto": "Revisiones, frenos, neumáticos y pre-ITV con precio cerrado antes de tocar nada.",
+          "botones": [
+            {
+              "texto": "Pide cita",
+              "url": "cita.php"
+            },
+            {
+              "texto": "Ver precios",
+              "url": "precios.php"
+            }
+          ]
+        },
+        {
+          "tipo": "tarjetas",
+          "variante": "imagen",
+          "titulo": "Servicios",
+          "elementos": [
+            {
+              "titulo": "Revisión completa",
+              "texto": "Aceite, filtros y 40 puntos de control.",
+              "alt": "Mecánico cambiando el aceite",
+              "imagen": "assets/img/ejemplo-marino-paisaje-1.svg"
+            },
+            {
+              "titulo": "Frenos",
+              "texto": "Pastillas, discos y líquido.",
+              "alt": "Disco de freno",
+              "imagen": "assets/img/ejemplo-marino-paisaje-2.svg"
+            },
+            {
+              "titulo": "Neumáticos",
+              "texto": "Montaje, equilibrado y alineación.",
+              "alt": "Neumáticos nuevos",
+              "imagen": "assets/img/ejemplo-marino-paisaje-3.svg"
+            }
+          ]
+        },
+        {
+          "tipo": "pasos",
+          "titulo": "Así de fácil",
+          "elementos": [
+            {
+              "titulo": "Pides cita",
+              "texto": "Online o por teléfono.",
+              "icono": "calendario"
+            },
+            {
+              "titulo": "Te damos presupuesto",
+              "texto": "Antes de empezar, por WhatsApp.",
+              "icono": "euro"
+            },
+            {
+              "titulo": "Recoges tu coche",
+              "texto": "Lavado y con informe.",
+              "icono": "check"
+            }
+          ]
+        },
+        {
+          "tipo": "cifras",
+          "fondo_alt": true,
+          "elementos": [
+            {
+              "valor": "30",
+              "texto": "años de oficio"
+            },
+            {
+              "valor": "4,8",
+              "texto": "en opiniones de Google"
+            },
+            {
+              "valor": "1 año",
+              "texto": "de garantía en reparaciones"
+            }
+          ]
+        },
+        {
+          "tipo": "testimonios",
+          "titulo": "Clientes",
+          "elementos": [
+            {
+              "texto": "Me dijeron el precio antes y no se movió ni un euro.",
+              "nombre": "Luis P.",
+              "cargo": "Seat León"
+            },
+            {
+              "texto": "Me dejaron coche de sustitución sin pedirlo.",
+              "nombre": "Rosa A.",
+              "cargo": "Toyota Yaris"
+            }
+          ]
+        },
+        {
+          "tipo": "logos",
+          "titulo": "Trabajamos con",
+          "elementos": [
+            {
+              "nombre": "Bosch Car Service"
+            },
+            {
+              "nombre": "Michelin"
+            },
+            {
+              "nombre": "Castrol"
+            },
+            {
+              "nombre": "Brembo"
+            }
+          ]
+        },
+        {
+          "tipo": "noticias",
+          "titulo": "Consejos",
+          "max": 3
+        },
+        {
+          "tipo": "pie"
+        }
+      ]
+    },
+    "precios": {
+      "titulo": "Precios de taller: revisión, frenos y neumáticos",
+      "descripcion": "Precios cerrados de nuestro taller en Valladolid: revisión, cambio de aceite, pastillas de freno, neumáticos y pre-ITV. IVA incluido.",
+      "palabra_clave": "precio revisión coche Valladolid",
+      "secciones": [
+        {
+          "tipo": "cabecera",
+          "boton": {
+            "texto": "Cita previa",
+            "url": "cita.php"
+          }
+        },
+        {
+          "tipo": "tabla",
+          "titulo": "Precios orientativos (IVA incluido)",
+          "intro": "Para turismos de gasolina o diésel. Te confirmamos el precio con la matrícula.",
+          "columnas": [
+            "Servicio",
+            "Tiempo",
+            "Precio"
+          ],
+          "filas": [
+            [
+              "Cambio de aceite y filtro",
+              "45 min",
+              "desde 79 €"
+            ],
+            [
+              "Revisión completa",
+              "2 h",
+              "desde 149 €"
+            ],
+            [
+              "Pastillas de freno delanteras",
+              "1 h",
+              "desde 95 €"
+            ],
+            [
+              "Pre-ITV",
+              "30 min",
+              "25 €"
+            ],
+            [
+              "Equilibrado y alineación",
+              "45 min",
+              "45 €"
+            ]
+          ]
+        },
+        {
+          "tipo": "llamada",
+          "titulo": "¿No ves tu caso?",
+          "texto": "Te damos precio con la matrícula en el día.",
+          "boton": {
+            "texto": "Pedir presupuesto",
+            "url": "cita.php"
+          }
+        },
+        {
+          "tipo": "pie"
+        }
+      ]
+    },
+    "cita": {
+      "titulo": "Cita previa en el taller",
+      "descripcion": "Pide cita en Taller Mecánico Ruedas, en el polígono San Cristóbal de Valladolid. Elige día, servicio y te confirmamos por teléfono.",
+      "palabra_clave": "cita taller Valladolid",
+      "secciones": [
+        {
+          "tipo": "cabecera"
+        },
+        {
+          "tipo": "formulario",
+          "titulo": "Pide cita",
+          "intro": "Te llamamos para confirmar la hora.",
+          "boton": "Pedir cita",
+          "campos": [
+            {
+              "nombre": "nombre",
+              "etiqueta": "Nombre",
+              "obligatorio": true
+            },
+            {
+              "nombre": "telefono",
+              "etiqueta": "Teléfono",
+              "tipo": "tel",
+              "obligatorio": true
+            },
+            {
+              "nombre": "matricula",
+              "etiqueta": "Matrícula",
+              "max": 10
+            },
+            {
+              "nombre": "servicio",
+              "etiqueta": "Servicio",
+              "tipo": "select",
+              "opciones": [
+                "Revisión",
+                "Frenos",
+                "Neumáticos",
+                "Pre-ITV",
+                "Avería"
+              ]
+            },
+            {
+              "nombre": "fecha",
+              "etiqueta": "Día preferido",
+              "tipo": "date"
+            }
+          ]
+        },
+        {
+          "tipo": "contacto",
+          "titulo": "Dónde estamos"
+        },
+        {
+          "tipo": "pie"
+        }
+      ]
+    }
+  },
+  "articulos": [
+    {
+      "slug": "preparar-itv",
+      "archivo": "contenido/articulos/preparar-itv.html",
+      "titulo": "Cómo preparar el coche para pasar la ITV a la primera",
+      "resumen": "Siete comprobaciones sencillas que puedes hacer tú mismo antes de ir a la ITV y que evitan la mayoría de los desfavorables.",
+      "fecha": "2026-12-01",
+      "autor": "Taller Ruedas",
+      "categoria": "Consejos",
+      "alt": "Coche en la línea de ITV",
+      "palabra_clave": "pasar la ITV"
+    }
+  ]
+}

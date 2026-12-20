@@ -1,0 +1,378 @@
+{
+  "$schema": "./sitio.schema.json",
+  "version": 1,
+  "sitio": {
+    "nombre": "Voltia Electricistas",
+    "titulo": "Electricistas en Valencia",
+    "descripcion": "Electricistas en Valencia: urgencias 24 horas, boletines, cuadros eléctricos y cargadores de coche. Presupuesto al momento y sin sorpresas.",
+    "idioma": "es",
+    "logo": "",
+    "url": "https://voltia.es",
+    "imagen_social": "",
+    "favicon": "",
+    "tipo": "HomeAndConstructionBusiness",
+    "rango_precios": "€€"
+  },
+  "contacto": {
+    "telefono": "+34 960 000 222",
+    "correo": "avisos@voltia.es",
+    "direccion": "C/ de Colón 45",
+    "localidad": "Valencia",
+    "codigo_postal": "46004",
+    "provincia": "",
+    "pais": "ES",
+    "horario": [
+      {
+        "dias": "Lunes a viernes",
+        "horas": "8:00 a 19:00",
+        "schema": "Mo-Fr 08:00-19:00"
+      },
+      {
+        "dias": "Urgencias",
+        "horas": "24 horas, todos los días"
+      }
+    ],
+    "imagen": "assets/img/ejemplo-oro-interior-1.svg"
+  },
+  "redes": [
+    {
+      "texto": "Facebook",
+      "url": "https://facebook.com/voltia"
+    },
+    {
+      "texto": "Instagram",
+      "url": "https://instagram.com/voltia"
+    }
+  ],
+  "menu": [
+    {
+      "texto": "Inicio",
+      "url": "./"
+    },
+    {
+      "texto": "Presupuesto",
+      "url": "presupuesto.php"
+    },
+    {
+      "texto": "Contacto",
+      "url": "contacto.php"
+    }
+  ],
+  "apariencia": {
+    "estilo": "comercial",
+    "gama": "oro",
+    "modo": "auto"
+  },
+  "noticias": [
+    {
+      "titulo": "Cargador para el coche eléctrico en casa",
+      "resumen": "Qué necesitas, cuánto cuesta y qué ayudas hay.",
+      "fecha": "2026-12-05",
+      "categoria": "Guías",
+      "url": "articulo.php?a=cargador-coche",
+      "imagen": "assets/img/ejemplo-oro-paisaje-6.svg"
+    }
+  ],
+  "galeria": [
+    {
+      "alt": "Cuadro eléctrico nuevo en una vivienda",
+      "src": "assets/img/ejemplo-oro-paisaje-2.svg"
+    },
+    {
+      "alt": "Iluminación LED en una cocina reformada",
+      "src": "assets/img/ejemplo-oro-paisaje-3.svg"
+    },
+    {
+      "alt": "Instalación de cargador en garaje",
+      "src": "assets/img/ejemplo-oro-paisaje-4.svg"
+    },
+    {
+      "alt": "Revisión de una comunidad de vecinos",
+      "src": "assets/img/ejemplo-oro-paisaje-5.svg"
+    }
+  ],
+  "paginas": {
+    "index": {
+      "titulo": "Electricistas en Valencia 24 horas",
+      "descripcion": "Electricistas en Valencia: urgencias 24 horas, boletines, cuadros eléctricos y cargadores de coche. Presupuesto al momento y sin sorpresas.",
+      "palabra_clave": "electricistas en Valencia",
+      "secciones": [
+        {
+          "tipo": "banner",
+          "variante": "franja",
+          "titulo": "Urgencias 24 h: llegamos en menos de una hora",
+          "boton": {
+            "texto": "Llamar ya",
+            "url": "tel:+34960000222"
+          }
+        },
+        {
+          "tipo": "cabecera",
+          "boton": {
+            "texto": "Presupuesto",
+            "url": "presupuesto.php"
+          }
+        },
+        {
+          "tipo": "portada",
+          "variante": "dividida",
+          "titulo": "Electricistas en Valencia, rápidos y sin sorpresas",
+          "texto": "Instalaciones nuevas, reformas, boletines y urgencias. Te damos el precio antes de empezar.",
+          "botones": [
+            {
+              "texto": "Calcula tu presupuesto",
+              "url": "presupuesto.php"
+            },
+            {
+              "texto": "Urgencias 24 h",
+              "url": "tel:+34960000222"
+            }
+          ],
+          "alt": "Electricista revisando un cuadro",
+          "imagen": "assets/img/ejemplo-oro-paisaje-1.svg"
+        },
+        {
+          "tipo": "tarjetas",
+          "variante": "icono",
+          "titulo": "Servicios",
+          "elementos": [
+            {
+              "titulo": "Urgencias",
+              "texto": "Sin luz, saltos de diferencial, averías.",
+              "icono": "rayo"
+            },
+            {
+              "titulo": "Boletines y certificados",
+              "texto": "Para dar de alta la luz o subir potencia.",
+              "icono": "documento"
+            },
+            {
+              "titulo": "Reformas eléctricas",
+              "texto": "Cocinas, baños y viviendas completas.",
+              "icono": "herramienta"
+            },
+            {
+              "titulo": "Cargadores de coche",
+              "texto": "Instalación y legalización.",
+              "icono": "camion"
+            }
+          ]
+        },
+        {
+          "tipo": "cifras",
+          "fondo_alt": true,
+          "elementos": [
+            {
+              "valor": "45 min",
+              "texto": "tiempo medio en urgencias"
+            },
+            {
+              "valor": "3.000+",
+              "texto": "avisos al año"
+            },
+            {
+              "valor": "2 años",
+              "texto": "de garantía"
+            }
+          ]
+        },
+        {
+          "tipo": "galeria",
+          "variante": "rejilla",
+          "titulo": "Trabajos recientes"
+        },
+        {
+          "tipo": "testimonios",
+          "titulo": "Opiniones",
+          "elementos": [
+            {
+              "texto": "Vinieron un domingo por la noche y en media hora tenía luz.",
+              "nombre": "Pilar M.",
+              "cargo": "Ruzafa"
+            },
+            {
+              "texto": "Presupuesto cerrado y lo cumplieron al euro.",
+              "nombre": "Óscar L.",
+              "cargo": "Benimaclet"
+            },
+            {
+              "texto": "Muy limpios trabajando, nos cambiaron todo el cuadro en una mañana.",
+              "nombre": "Comunidad Av. del Puerto 12",
+              "cargo": "Administrador"
+            }
+          ]
+        },
+        {
+          "tipo": "noticias",
+          "titulo": "Guías",
+          "max": 3
+        },
+        {
+          "tipo": "llamada",
+          "titulo": "¿Necesitas un electricista?",
+          "texto": "Calcula tu presupuesto en un minuto o llámanos.",
+          "boton": {
+            "texto": "Presupuesto",
+            "url": "presupuesto.php"
+          },
+          "boton2": {
+            "texto": "960 000 222",
+            "url": "tel:+34960000222"
+          }
+        },
+        {
+          "tipo": "pie"
+        }
+      ]
+    },
+    "presupuesto": {
+      "titulo": "Presupuesto de electricista al momento",
+      "descripcion": "Calcula el precio de tu trabajo eléctrico en Valencia: puntos de luz, enchufes, cuadro, boletín o cargador. Precio orientativo con IVA.",
+      "palabra_clave": "presupuesto electricista",
+      "secciones": [
+        {
+          "tipo": "cabecera",
+          "boton": {
+            "texto": "Urgencias",
+            "url": "tel:+34960000222"
+          }
+        },
+        {
+          "tipo": "presupuesto",
+          "titulo": "Calcula tu presupuesto",
+          "intro": "Marca lo que necesitas. Te confirmamos el precio tras ver la instalación.",
+          "moneda": "€",
+          "iva": 21,
+          "nota": "Precios orientativos para Valencia ciudad. Desplazamiento incluido.",
+          "boton": "Pedir este presupuesto",
+          "opciones": [
+            {
+              "campo": "punto_luz",
+              "nombre": "Punto de luz nuevo",
+              "precio": 45,
+              "unidad": "punto",
+              "tipo": "cantidad",
+              "max": 30
+            },
+            {
+              "campo": "enchufe",
+              "nombre": "Enchufe nuevo",
+              "precio": 38,
+              "unidad": "enchufe",
+              "tipo": "cantidad",
+              "max": 30
+            },
+            {
+              "campo": "cuadro",
+              "nombre": "Cuadro eléctrico nuevo",
+              "descripcion": "Con diferenciales y magnetotérmicos",
+              "precio": 420
+            },
+            {
+              "campo": "boletin",
+              "nombre": "Boletín (certificado de instalación)",
+              "precio": 120
+            },
+            {
+              "campo": "cargador",
+              "nombre": "Cargador de coche eléctrico",
+              "descripcion": "Instalación hasta 15 m del cuadro",
+              "precio": 690
+            }
+          ],
+          "campos": [
+            {
+              "nombre": "nombre",
+              "etiqueta": "Nombre",
+              "obligatorio": true
+            },
+            {
+              "nombre": "telefono",
+              "etiqueta": "Teléfono",
+              "tipo": "tel",
+              "obligatorio": true
+            },
+            {
+              "nombre": "direccion",
+              "etiqueta": "Dirección de la obra"
+            }
+          ]
+        },
+        {
+          "tipo": "faq",
+          "titulo": "Dudas habituales",
+          "elementos": [
+            {
+              "pregunta": "¿El precio incluye material?",
+              "respuesta": "Sí, salvo lámparas y mecanismos de diseño."
+            },
+            {
+              "pregunta": "¿Cuánto tarda un boletín?",
+              "respuesta": "Normalmente 48 horas desde la visita."
+            }
+          ]
+        },
+        {
+          "tipo": "pie"
+        }
+      ]
+    },
+    "contacto": {
+      "titulo": "Contacto y urgencias",
+      "descripcion": "Contacta con Voltia Electricistas en Valencia: urgencias 24 horas, teléfono, correo y dirección del taller en la calle Colón.",
+      "palabra_clave": "electricista urgente Valencia",
+      "secciones": [
+        {
+          "tipo": "cabecera"
+        },
+        {
+          "tipo": "contacto",
+          "titulo": "Estamos en el centro de Valencia",
+          "boton": {
+            "texto": "Llamar",
+            "url": "tel:+34960000222"
+          }
+        },
+        {
+          "tipo": "formulario",
+          "titulo": "Déjanos tu aviso",
+          "campos": [
+            {
+              "nombre": "nombre",
+              "etiqueta": "Nombre",
+              "obligatorio": true
+            },
+            {
+              "nombre": "telefono",
+              "etiqueta": "Teléfono",
+              "tipo": "tel",
+              "obligatorio": true
+            },
+            {
+              "nombre": "aviso",
+              "etiqueta": "Qué ocurre",
+              "tipo": "textarea",
+              "obligatorio": true
+            }
+          ]
+        },
+        {
+          "tipo": "pie"
+        }
+      ]
+    }
+  },
+  "articulos": [
+    {
+      "slug": "cargador-coche",
+      "archivo": "contenido/articulos/cargador-coche.html",
+      "titulo": "Cargador para el coche eléctrico en casa: guía rápida",
+      "resumen": "Qué necesitas para instalar un cargador en tu garaje, cuánto cuesta en Valencia y qué ayudas puedes pedir en 2026.",
+      "fecha": "2026-12-05",
+      "autor": "Equipo Voltia",
+      "categoria": "Guías",
+      "alt": "Cargador instalado en un garaje",
+      "palabra_clave": "instalar cargador coche eléctrico"
+    }
+  ]
+}

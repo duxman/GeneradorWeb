@@ -184,6 +184,11 @@ def construir_config(contexto: dict[str, Any], componentes: list[Any], gama: str
         ej = _Ejemplos(gama)
         secciones = _secciones(componentes, contexto, ej, propios or {})
         subir_datos_generales(cfg, secciones)
+        motivo = contexto.get("motivo") or "paisaje"
+        for lista, clave in (("galeria", "src"), ("noticias", "imagen")):  # listas generales sin imagen
+            for item in cfg.get(lista) or []:
+                if isinstance(item, dict) and not item.get(clave):
+                    item[clave] = ej.siguiente(motivo)
         cfg["paginas"][nombre] = {"titulo": titulo or cfg["sitio"].get("titulo") or contexto["sitio"], "descripcion": contexto["descripcion"],
                                   "palabra_clave": contexto.get("palabra_clave", ""), "secciones": secciones}
         validar_config(cfg, propios)

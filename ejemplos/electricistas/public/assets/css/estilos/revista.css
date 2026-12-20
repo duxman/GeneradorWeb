@@ -1,0 +1,20 @@
+/* Estilo «revista»: magacín moderno. Palo seco muy grueso, titulares enormes, fotos grandes y redondeadas. */
+:root { --f-titulos: "Helvetica Neue", Arial, system-ui, sans-serif; --f-texto: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --t-2xl: clamp(2.4rem, 1.4rem + 4.4vw, 4.6rem); --t-xl: clamp(1.7rem, 1.2rem + 1.8vw, 2.5rem); --r-md: 18px; --r-lg: 28px; }
+h1, h2, h3 { font-weight: 900; letter-spacing: -0.03em; line-height: 1.02; }
+.ui-logo { font-weight: 900; letter-spacing: -0.04em; font-size: 1.6rem; }
+.ui-portada { padding-block: clamp(64px, 10vw, 140px); }
+.ui-portada--imagen { min-height: 82vh; }
+.ui-tarjeta { border: 0; box-shadow: none; background: transparent; }
+.ui-tarjeta__imagen { border-radius: var(--r-md); }
+.ui-tarjeta__cuerpo { padding: var(--e4) 0; }
+.ui-tarjeta__cuerpo h3 { font-size: var(--t-xl); }
+.ui-noticias-destacada > :first-child { position: relative; border-radius: var(--r-lg); overflow: hidden; }
+.ui-noticias-destacada > :first-child .ui-tarjeta__imagen { border-radius: 0; height: 100%; aspect-ratio: auto; min-height: 420px; }
+.ui-noticias-destacada > :first-child .ui-tarjeta__cuerpo { position: absolute; inset: auto 0 0 0; padding: var(--e6) var(--e5) var(--e5); background: linear-gradient(to top, rgb(0 0 0 / .85), transparent); }
+.ui-noticias-destacada > :first-child :is(h3, a, p, time, .ui-noticia__meta) { color: #fff; }
+.ui-noticias-destacada > :first-child h3 { font-size: clamp(1.8rem, 1.2rem + 2.4vw, 3.2rem); }
+.ui-etiqueta { background: var(--c-acento); color: var(--c-sobre-acento); }
+.ui-seccion__cabeza h2 { font-size: var(--t-2xl); }
+.ui-boton { padding: var(--e4) var(--e6); font-size: var(--t-md); }
+.ui-cifra__valor { font-size: clamp(3rem, 2rem + 4vw, 5.5rem); font-weight: 900; }

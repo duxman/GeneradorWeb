@@ -1,0 +1,31 @@
+/* Estilo «elegante»: lujo discreto. Serifa de alto contraste, pesos finos, centrado, filetes finos y mucho espacio. */
+:root { --f-titulos: Didot, "Bodoni 72", "Bodoni MT", "Playfair Display", Georgia, serif; --f-texto: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --r-sm: 0; --r-md: 0; --r-lg: 0; --r-full: 0; --sombra-1: none; --sombra-2: 0 20px 60px var(--c-sombra); }
+h1, h2, h3 { font-weight: 400; }
+h1 { font-size: clamp(2.4rem, 1.4rem + 4vw, 4.8rem); line-height: 1.05; }
+.ui-logo { font-family: var(--f-titulos); font-weight: 400; letter-spacing: .25em; text-transform: uppercase; font-size: var(--t-md); }
+.ui-cabecera { border-bottom-color: transparent; }
+.ui-menu a:not(.ui-boton) { letter-spacing: .08em; font-weight: 400; }
+.ui-menu a:not(.ui-boton):hover, .ui-menu a[aria-current="page"] { background: none; color: var(--c-primario); }
+.ui-seccion { padding-block: clamp(64px, 9vw, 120px); }
+.ui-seccion__cabeza { flex-direction: column; align-items: center; text-align: center; }
+.ui-seccion__cabeza h2 { font-size: clamp(1.8rem, 1.3rem + 2vw, 2.8rem); }
+.ui-seccion__cabeza h2::after { content: ""; display: block; width: 48px; height: 1px; margin: var(--e4) auto 0; background: var(--c-primario); }
+.ui-seccion__intro { margin-inline: auto; }
+.ui-boton { background: transparent; color: var(--c-texto); border: 1px solid var(--c-texto); letter-spacing: .12em; text-transform: uppercase; font-weight: 500; font-size: var(--t-xs); padding: var(--e4) var(--e6); }
+.ui-boton:hover { background: var(--c-texto); color: var(--c-fondo); border-color: var(--c-texto); }
+.ui-boton--claro { color: #fff; border-color: #fff; background: transparent; }
+.ui-boton--claro:hover { background: #fff; color: #111; }
+.ui-portada:not(.ui-portada--imagen):not(.ui-portada--dividida) { background: var(--c-superficie-alt); color: var(--c-texto); }
+.ui-portada:not(.ui-portada--imagen):not(.ui-portada--dividida) :is(h1, p) { color: var(--c-texto); }
+.ui-portada:not(.ui-portada--imagen) .ui-boton--claro { color: var(--c-texto); border-color: var(--c-texto); }
+.ui-tarjeta, .ui-producto { border: 0; background: transparent; text-align: center; }
+.ui-tarjeta__cuerpo, .ui-producto__info { align-items: center; }
+.ui-producto__foto img { aspect-ratio: 3 / 4; }
+.ui-producto__boton { width: auto; }
+.ui-etiqueta { background: none; letter-spacing: .18em; color: var(--c-primario); font-weight: 500; }
+.ui-testimonio { border: 0; text-align: center; background: transparent; }
+.ui-testimonio blockquote { font-size: var(--t-lg); }
+.ui-testimonio figcaption { justify-content: center; }
+.ui-cifra__valor { font-weight: 400; }
+.ui-pie { text-align: center; }

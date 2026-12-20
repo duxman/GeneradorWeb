@@ -1,0 +1,2 @@
+# Carpeta privada: Apache no debe servirla nunca.
+Require all denied

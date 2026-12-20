@@ -1,0 +1,363 @@
+{
+  "$schema": "./sitio.schema.json",
+  "version": 1,
+  "sitio": {
+    "nombre": "La Peonza",
+    "titulo": "Juguetería en Logroño",
+    "descripcion": "La Peonza, juguetería en Logroño con juegos de mesa, juguete de madera y libros infantiles. Te aconsejamos y envolvemos gratis.",
+    "idioma": "es",
+    "logo": "",
+    "url": "https://lapeonza.es",
+    "imagen_social": "",
+    "favicon": "",
+    "tipo": "ToyStore",
+    "rango_precios": "€"
+  },
+  "contacto": {
+    "telefono": "+34 941 000 333",
+    "correo": "hola@lapeonza.es",
+    "direccion": "C/ Portales 30",
+    "localidad": "Logroño",
+    "codigo_postal": "26001",
+    "provincia": "",
+    "pais": "ES",
+    "horario": [
+      {
+        "dias": "Lunes a sábado",
+        "horas": "10:00 a 14:00 y 17:00 a 20:30",
+        "schema": "Mo-Sa 10:00-14:00,17:00-20:30"
+      }
+    ],
+    "imagen": "assets/img/ejemplo-coral-interior-1.svg"
+  },
+  "redes": [
+    {
+      "texto": "Instagram",
+      "url": "https://instagram.com/lapeonza"
+    }
+  ],
+  "menu": [
+    {
+      "texto": "Inicio",
+      "url": "./"
+    },
+    {
+      "texto": "Juguetes",
+      "url": "juguetes.php"
+    },
+    {
+      "texto": "Contacto",
+      "url": "contacto.php"
+    }
+  ],
+  "apariencia": {
+    "estilo": "amable",
+    "gama": "coral",
+    "modo": "auto"
+  },
+  "noticias": [
+    {
+      "titulo": "5 juegos de mesa para jugar en familia esta Navidad",
+      "resumen": "Nuestros favoritos de 4 a 99 años.",
+      "fecha": "2026-12-12",
+      "categoria": "Recomendaciones",
+      "url": "articulo.php?a=juegos-navidad",
+      "imagen": "assets/img/ejemplo-coral-paisaje-6.svg"
+    },
+    {
+      "titulo": "Taller de cuentacuentos los sábados",
+      "resumen": "Gratis, a las 12:00, para peques de 3 a 7 años.",
+      "fecha": "2026-11-28",
+      "categoria": "Actividades",
+      "imagen": "assets/img/ejemplo-coral-paisaje-1.svg"
+    },
+    {
+      "titulo": "Llegan los juguetes de madera de Haba",
+      "resumen": "Nueva colección de primera infancia.",
+      "fecha": "2026-11-10",
+      "categoria": "Novedades",
+      "imagen": "assets/img/ejemplo-coral-paisaje-2.svg"
+    }
+  ],
+  "galeria": [
+    {
+      "alt": "Escaparate navideño de la tienda",
+      "src": "assets/img/ejemplo-coral-paisaje-3.svg"
+    },
+    {
+      "alt": "Mesa de juego libre para los peques",
+      "src": "assets/img/ejemplo-coral-paisaje-4.svg"
+    },
+    {
+      "alt": "Estantería de juegos de mesa",
+      "src": "assets/img/ejemplo-coral-paisaje-5.svg"
+    }
+  ],
+  "paginas": {
+    "index": {
+      "titulo": "Juguetería en Logroño: juegos de mesa y madera",
+      "descripcion": "La Peonza, juguetería en Logroño con juegos de mesa, juguete de madera y libros infantiles. Te aconsejamos y envolvemos gratis.",
+      "palabra_clave": "juguetería en Logroño",
+      "secciones": [
+        {
+          "tipo": "cabecera",
+          "boton": {
+            "texto": "Ver juguetes",
+            "url": "juguetes.php"
+          }
+        },
+        {
+          "tipo": "portada",
+          "variante": "imagen",
+          "titulo": "Juguetes que duran más que una tarde",
+          "texto": "Juegos de mesa, madera y libros elegidos uno a uno en Logroño.",
+          "botones": [
+            {
+              "texto": "Ver juguetes",
+              "url": "juguetes.php"
+            },
+            {
+              "texto": "Cómo llegar",
+              "url": "contacto.php"
+            }
+          ],
+          "alt": "Interior de la juguetería",
+          "imagen": "assets/img/ejemplo-coral-paisaje-1.svg"
+        },
+        {
+          "tipo": "categorias",
+          "variante": "chips",
+          "titulo": "¿Qué buscas?",
+          "elementos": [
+            {
+              "nombre": "Juegos de mesa",
+              "url": "juguetes.php"
+            },
+            {
+              "nombre": "Madera",
+              "url": "juguetes.php"
+            },
+            {
+              "nombre": "Primera infancia",
+              "url": "juguetes.php"
+            },
+            {
+              "nombre": "Construcción",
+              "url": "juguetes.php"
+            },
+            {
+              "nombre": "Libros",
+              "url": "juguetes.php"
+            }
+          ]
+        },
+        {
+          "tipo": "productos",
+          "variante": "escaparate",
+          "titulo": "Los más vendidos",
+          "moneda": "€",
+          "ver_todo": {
+            "texto": "Ver todos",
+            "url": "juguetes.php"
+          },
+          "elementos": [
+            {
+              "nombre": "Dixit",
+              "descripcion": "Juego de cartas ilustradas, 3-8 jugadores",
+              "precio": 32.95,
+              "etiqueta": "Top ventas",
+              "valoracion": 4.8,
+              "opiniones": 124,
+              "imagen": "assets/img/ejemplo-coral-producto-1.svg"
+            },
+            {
+              "nombre": "Tren de madera",
+              "descripcion": "Circuito de 40 piezas",
+              "precio": 54.9,
+              "precio_anterior": 64.9,
+              "etiqueta": "Oferta",
+              "imagen": "assets/img/ejemplo-coral-producto-2.svg"
+            },
+            {
+              "nombre": "Bloques magnéticos",
+              "descripcion": "60 piezas de colores",
+              "precio": 39.5,
+              "valoracion": 4.6,
+              "opiniones": 58,
+              "imagen": "assets/img/ejemplo-coral-producto-3.svg"
+            },
+            {
+              "nombre": "Mi primer puzle",
+              "descripcion": "Animales de la granja, 3 piezas",
+              "precio": 12.5,
+              "imagen": "assets/img/ejemplo-coral-producto-4.svg"
+            }
+          ]
+        },
+        {
+          "tipo": "banner",
+          "variante": "promocional",
+          "titulo": "Envolvemos para regalo gratis",
+          "texto": "Y si no acierta, se cambia hasta el 31 de enero.",
+          "boton": {
+            "texto": "Ven a vernos",
+            "url": "contacto.php"
+          },
+          "alt": "Paquetes de regalo",
+          "imagen": "assets/img/ejemplo-coral-paisaje-2.svg"
+        },
+        {
+          "tipo": "noticias",
+          "variante": "destacada",
+          "titulo": "Novedades y actividades",
+          "max": 3
+        },
+        {
+          "tipo": "galeria",
+          "variante": "carrusel",
+          "titulo": "La tienda"
+        },
+        {
+          "tipo": "pie"
+        }
+      ]
+    },
+    "juguetes": {
+      "titulo": "Juguetes: juegos de mesa, madera y libros",
+      "descripcion": "Catálogo de La Peonza en Logroño: juegos de mesa, juguete de madera, construcción y libros infantiles. Precios y novedades.",
+      "palabra_clave": "juegos de mesa Logroño",
+      "secciones": [
+        {
+          "tipo": "cabecera",
+          "boton": {
+            "texto": "Contacto",
+            "url": "contacto.php"
+          }
+        },
+        {
+          "tipo": "categorias",
+          "variante": "imagen",
+          "titulo": "Secciones",
+          "elementos": [
+            {
+              "nombre": "Juegos de mesa",
+              "detalle": "Para todas las edades",
+              "alt": "Juegos de mesa",
+              "imagen": "assets/img/ejemplo-coral-paisaje-1.svg"
+            },
+            {
+              "nombre": "Madera",
+              "detalle": "Juguete sostenible",
+              "alt": "Juguetes de madera",
+              "imagen": "assets/img/ejemplo-coral-paisaje-2.svg"
+            },
+            {
+              "nombre": "Libros",
+              "detalle": "Álbumes ilustrados",
+              "alt": "Libros infantiles",
+              "imagen": "assets/img/ejemplo-coral-paisaje-3.svg"
+            }
+          ]
+        },
+        {
+          "tipo": "productos",
+          "variante": "rejilla",
+          "titulo": "Catálogo",
+          "moneda": "€",
+          "elementos": [
+            {
+              "nombre": "Catan",
+              "precio": 44.95,
+              "valoracion": 4.7,
+              "opiniones": 210,
+              "imagen": "assets/img/ejemplo-coral-producto-1.svg"
+            },
+            {
+              "nombre": "Ticket to Ride",
+              "precio": 42.5,
+              "imagen": "assets/img/ejemplo-coral-producto-2.svg"
+            },
+            {
+              "nombre": "Arca de Noé de madera",
+              "precio": 49.9,
+              "imagen": "assets/img/ejemplo-coral-producto-3.svg"
+            },
+            {
+              "nombre": "Lego Classic 500 piezas",
+              "precio": 34.99,
+              "precio_anterior": 39.99,
+              "etiqueta": "Oferta",
+              "imagen": "assets/img/ejemplo-coral-producto-4.svg"
+            },
+            {
+              "nombre": "El monstruo de colores",
+              "descripcion": "Libro pop-up",
+              "precio": 21.9,
+              "imagen": "assets/img/ejemplo-coral-producto-5.svg"
+            },
+            {
+              "nombre": "Cocinita de madera",
+              "precio": 119,
+              "imagen": "assets/img/ejemplo-coral-producto-6.svg"
+            }
+          ]
+        },
+        {
+          "tipo": "pie"
+        }
+      ]
+    },
+    "contacto": {
+      "titulo": "Dónde estamos: calle Portales, Logroño",
+      "descripcion": "La Peonza está en la calle Portales 30 de Logroño. Horario, teléfono y formulario para reservar juguetes o encargar un regalo.",
+      "palabra_clave": "juguetería Portales Logroño",
+      "secciones": [
+        {
+          "tipo": "cabecera"
+        },
+        {
+          "tipo": "contacto",
+          "titulo": "Ven a jugar"
+        },
+        {
+          "tipo": "formulario",
+          "titulo": "Reserva un juguete",
+          "campos": [
+            {
+              "nombre": "nombre",
+              "etiqueta": "Nombre",
+              "obligatorio": true
+            },
+            {
+              "nombre": "telefono",
+              "etiqueta": "Teléfono",
+              "tipo": "tel",
+              "obligatorio": true
+            },
+            {
+              "nombre": "juguete",
+              "etiqueta": "Qué quieres reservar",
+              "tipo": "textarea"
+            }
+          ]
+        },
+        {
+          "tipo": "pie"
+        }
+      ]
+    }
+  },
+  "articulos": [
+    {
+      "slug": "juegos-navidad",
+      "archivo": "contenido/articulos/juegos-navidad.html",
+      "titulo": "5 juegos de mesa para jugar en familia esta Navidad",
+      "resumen": "Nuestros cinco favoritos para jugar con niños y mayores estas fiestas: rápidos de aprender, divertidos y para todos los bolsillos.",
+      "fecha": "2026-12-12",
+      "autor": "Elena",
+      "categoria": "Recomendaciones",
+      "alt": "Familia jugando a un juego de mesa",
+      "palabra_clave": "juegos de mesa en familia"
+    }
+  ]
+}

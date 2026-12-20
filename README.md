@@ -36,6 +36,10 @@ Todo lo configurable está en **`config/sitio.json`**, fuera de `public/`: nombr
 
 El estándar (qué hay que aportar, dónde van las imágenes y un ejemplo completo) está en [`generador_php/ESTANDAR.md`](generador_php/ESTANDAR.md), que se copia a cada proyecto como `config/LEEME.md`. Junto al JSON va `sitio.schema.json`, para que VS Code avise y complete al editar. Comprobarlo: `python -m generador_php validar config/sitio.json`.
 
+## Webs de ejemplo
+
+En [`ejemplos/`](ejemplos/LEEME.md) hay cinco webs completas, cada una con su `encargo.json` y la web generada: panadería, abogados, electricistas, juguetería y taller de coches. Para probar una, `php -S localhost:8000 -t ejemplos/taller/public`.
+
 ## Encargo del diseñador
 
 [`editor-encargo.html`](editor-encargo.html) es el editor visual para el diseñador: se abre con doble clic en el navegador (no necesita internet ni servidor) y se rellena con clics: datos del negocio, contacto, estilo y gama eligiendo entre muestras, páginas y componentes desde una paleta, con un formulario para cada uno. Un contador avisa en todo momento de lo que falta y lo guarda solo en el navegador. «Rellenar lo que falta con ejemplos» pone lorem ipsum variado donde falte, para ver ya el formato y cambiarlo después; `generar_desde_encargo` con `rellenar_ejemplos` hace lo mismo al crear la web. Al terminar, «Descargar encargo.json» y dejarlo en la carpeta del proyecto. `crear_editor_encargo` (o `python -m generador_php editor-encargo /ruta/proyecto`) deja una copia en el proyecto. Ejemplo: [`ejemplos/encargo-panaderia.json`](ejemplos/encargo-panaderia.json), que se puede abrir con «Abrir encargo…».

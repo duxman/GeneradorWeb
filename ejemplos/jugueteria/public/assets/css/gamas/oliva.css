@@ -1,0 +1,74 @@
+/* Gama «oliva»: Verde oliva con acento ocre. Campo, turismo rural.
+   Generada por herramientas/crear_gamas.py. Solo colores; los componentes están en base.css.
+   Modo: sigue al sistema; se fija con <html data-modo="claro"> o <html data-modo="oscuro">. */
+
+:root {
+  color-scheme: light;
+  --c-fondo: #fbfcfa;
+  --c-superficie: #ffffff;
+  --c-superficie-alt: #f4f7f1;
+  --c-texto: #161b17;
+  --c-texto-suave: #535d5f;
+  --c-borde: #d4dad4;
+  --c-primario: #4d7c0f;
+  --c-primario-hover: #41690d;
+  --c-primario-suave: #e6eddd;
+  --c-sobre-primario: #ffffff;
+  --c-acento: #a16207;
+  --c-acento-suave: #f2e9dc;
+  --c-sobre-acento: #ffffff;
+  --c-portada-1: #4d7c0f;
+  --c-portada-2: #a16207;
+  --c-sobre-portada: #ffffff;
+  --c-sombra: rgb(15 18 30 / 0.10);
+  --c-error: #b91c1c;
+  --c-ok: #15803d;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-modo="claro"]) {
+    color-scheme: dark;
+    --c-fondo: #161b17;
+    --c-superficie: #232926;
+    --c-superficie-alt: #2c3535;
+    --c-texto: #eef0f6;
+    --c-texto-suave: #aab5b7;
+    --c-borde: #3e4946;
+    --c-primario: #bef264;
+    --c-primario-hover: #c8f47b;
+    --c-primario-suave: #39452f;
+    --c-sobre-primario: #0b0d12;
+    --c-acento: #fde68a;
+    --c-acento-suave: #424334;
+    --c-sobre-acento: #0b0d12;
+    --c-portada-1: #516632;
+    --c-portada-2: #504e34;
+    --c-sobre-portada: #ffffff;
+    --c-sombra: rgb(0 0 0 / 0.45);
+    --c-error: #fca5a5;
+    --c-ok: #86efac;
+  }
+}
+
+:root[data-modo="oscuro"] {
+  color-scheme: dark;
+  --c-fondo: #161b17;
+  --c-superficie: #232926;
+  --c-superficie-alt: #2c3535;
+  --c-texto: #eef0f6;
+  --c-texto-suave: #aab5b7;
+  --c-borde: #3e4946;
+  --c-primario: #bef264;
+  --c-primario-hover: #c8f47b;
+  --c-primario-suave: #39452f;
+  --c-sobre-primario: #0b0d12;
+  --c-acento: #fde68a;
+  --c-acento-suave: #424334;
+  --c-sobre-acento: #0b0d12;
+  --c-portada-1: #516632;
+  --c-portada-2: #504e34;
+  --c-sobre-portada: #ffffff;
+  --c-sombra: rgb(0 0 0 / 0.45);
+  --c-error: #fca5a5;
+  --c-ok: #86efac;
+}

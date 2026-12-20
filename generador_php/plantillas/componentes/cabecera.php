@@ -11,7 +11,7 @@ $boton = is_array($d['boton'] ?? null) ? $d['boton'] : null;
 $menu = static function () use ($enlaces, $boton): void { ?>
 <nav class="ui-menu" aria-label="Principal">
   <?php foreach ($enlaces as $i => $en): ?>
-    <a href="<?= e(url_segura($en['url'] ?? '')) ?>"<?= $i === 0 ? ' aria-current="page"' : '' ?>><?= e(txt($en, 'texto')) ?></a>
+    <a href="<?= e(url_segura($en['url'] ?? '')) ?>"<?= es_pagina_actual((string) ($en['url'] ?? '')) ? ' aria-current="page"' : '' ?>><?= e(txt($en, 'texto')) ?></a>
   <?php endforeach; ?>
   <?php if ($boton): ?>
     <a class="ui-boton" href="<?= e(url_segura($boton['url'] ?? '')) ?>"><?= e(txt($boton, 'texto')) ?></a>

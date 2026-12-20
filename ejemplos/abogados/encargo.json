@@ -1,0 +1,420 @@
+{
+  "version": 1,
+  "generado_por": "editor-encargo",
+  "sitio": {
+    "nombre": "Ortega & Vidal Abogados",
+    "titulo": "Abogados en Zaragoza",
+    "descripcion": "Despacho de abogados en Zaragoza especializado en derecho de familia, laboral y herencias. Primera consulta sin compromiso.",
+    "url": "https://ortegavidal.es",
+    "tipo": "LegalService",
+    "idioma": "es"
+  },
+  "contacto": {
+    "telefono": "+34 976 000 111",
+    "correo": "despacho@ortegavidal.es",
+    "direccion": "Paseo Independencia 20, 3.º",
+    "localidad": "Zaragoza",
+    "codigo_postal": "50004",
+    "pais": "ES",
+    "horario": [
+      {
+        "dias": "Lunes a jueves",
+        "horas": "9:00 a 14:00 y 16:00 a 19:00",
+        "schema": "Mo-Th 09:00-14:00,16:00-19:00"
+      },
+      {
+        "dias": "Viernes",
+        "horas": "9:00 a 14:00",
+        "schema": "Fr 09:00-14:00"
+      }
+    ]
+  },
+  "redes": [
+    {
+      "texto": "LinkedIn",
+      "url": "https://www.linkedin.com/company/ortegavidal"
+    }
+  ],
+  "menu": [
+    {
+      "texto": "Inicio",
+      "url": "./"
+    },
+    {
+      "texto": "Áreas",
+      "url": "areas.php"
+    },
+    {
+      "texto": "Blog",
+      "url": "articulo.php?a=custodia-compartida"
+    },
+    {
+      "texto": "Contacto",
+      "url": "contacto.php"
+    }
+  ],
+  "apariencia": {
+    "estilo": "elegante",
+    "gama": "pizarra",
+    "modo": "auto"
+  },
+  "noticias": [
+    {
+      "titulo": "Custodia compartida: lo que de verdad decide el juez",
+      "resumen": "Los criterios que más pesan en 2026 y cómo preparar tu caso.",
+      "fecha": "2026-12-10",
+      "categoria": "Familia",
+      "url": "articulo.php?a=custodia-compartida"
+    },
+    {
+      "titulo": "Nuevo plazo para reclamar horas extra",
+      "resumen": "Qué cambia con la última sentencia del Supremo.",
+      "fecha": "2026-11-22",
+      "categoria": "Laboral"
+    },
+    {
+      "titulo": "Herencias: aceptar a beneficio de inventario",
+      "resumen": "Cuándo conviene y cuánto cuesta.",
+      "fecha": "2026-10-30",
+      "categoria": "Herencias"
+    }
+  ],
+  "galeria": [],
+  "paginas": [
+    {
+      "nombre": "index",
+      "titulo": "Abogados en Zaragoza: familia, laboral y herencias",
+      "descripcion": "Despacho de abogados en Zaragoza: divorcios, despidos y herencias. Más de 20 años de experiencia. Primera consulta sin compromiso.",
+      "palabra_clave": "abogados en Zaragoza",
+      "componentes": [
+        {
+          "tipo": "cabecera",
+          "variante": "centrada",
+          "boton": {
+            "texto": "Pide cita",
+            "url": "contacto.php"
+          }
+        },
+        {
+          "tipo": "portada",
+          "variante": "izquierda",
+          "antetitulo": "Desde 2003",
+          "titulo": "Abogados en Zaragoza que te explican las cosas claras",
+          "texto": "Familia, laboral y herencias. Te decimos desde el primer día qué puedes esperar y cuánto te va a costar.",
+          "botones": [
+            {
+              "texto": "Primera consulta",
+              "url": "contacto.php"
+            },
+            {
+              "texto": "Áreas de práctica",
+              "url": "areas.php"
+            }
+          ]
+        },
+        {
+          "tipo": "tarjetas",
+          "variante": "icono",
+          "titulo": "Áreas de práctica",
+          "elementos": [
+            {
+              "titulo": "Familia",
+              "texto": "Divorcios, custodia, pensiones y modificaciones de medidas.",
+              "icono": "personas",
+              "url": "areas.php"
+            },
+            {
+              "titulo": "Laboral",
+              "texto": "Despidos, reclamaciones de cantidad y accidentes de trabajo.",
+              "icono": "documento",
+              "url": "areas.php"
+            },
+            {
+              "titulo": "Herencias",
+              "texto": "Testamentos, particiones y conflictos entre herederos.",
+              "icono": "casa",
+              "url": "areas.php"
+            }
+          ]
+        },
+        {
+          "tipo": "cifras",
+          "fondo_alt": true,
+          "elementos": [
+            {
+              "valor": "20+",
+              "texto": "años de ejercicio"
+            },
+            {
+              "valor": "1.800",
+              "texto": "casos resueltos"
+            },
+            {
+              "valor": "92 %",
+              "texto": "acuerdos sin juicio"
+            }
+          ]
+        },
+        {
+          "tipo": "pasos",
+          "titulo": "Cómo trabajamos",
+          "elementos": [
+            {
+              "titulo": "Nos cuentas tu caso",
+              "texto": "Primera reunión sin compromiso, presencial o por vídeo.",
+              "icono": "chat"
+            },
+            {
+              "titulo": "Te damos un plan y un precio",
+              "texto": "Por escrito, sin letra pequeña.",
+              "icono": "documento"
+            },
+            {
+              "titulo": "Lo llevamos hasta el final",
+              "texto": "Te informamos de cada paso.",
+              "icono": "check"
+            }
+          ]
+        },
+        {
+          "tipo": "testimonios",
+          "titulo": "Lo que dicen nuestros clientes",
+          "elementos": [
+            {
+              "texto": "Me explicaron todo con paciencia y llegamos a un acuerdo en dos meses.",
+              "nombre": "Marta G.",
+              "cargo": "Divorcio de mutuo acuerdo"
+            },
+            {
+              "texto": "Recuperé lo que me debían sin tener que ir a juicio.",
+              "nombre": "Javier R.",
+              "cargo": "Reclamación laboral"
+            }
+          ]
+        },
+        {
+          "tipo": "noticias",
+          "variante": "lista",
+          "titulo": "Del blog",
+          "max": 3
+        },
+        {
+          "tipo": "faq",
+          "titulo": "Preguntas frecuentes",
+          "elementos": [
+            {
+              "pregunta": "¿Cuánto cuesta la primera consulta?",
+              "respuesta": "Es gratuita y sin compromiso: dura unos 30 minutos."
+            },
+            {
+              "pregunta": "¿Trabajáis con justicia gratuita?",
+              "respuesta": "Sí, si cumples los requisitos te ayudamos a solicitarla."
+            },
+            {
+              "pregunta": "¿Puedo hacerlo todo a distancia?",
+              "respuesta": "Sí, firmamos y nos reunimos por vídeo si lo prefieres."
+            }
+          ]
+        },
+        {
+          "tipo": "llamada",
+          "titulo": "¿Hablamos de tu caso?",
+          "texto": "Te respondemos en menos de 24 horas laborables.",
+          "boton": {
+            "texto": "Pide cita",
+            "url": "contacto.php"
+          },
+          "boton2": {
+            "texto": "Llámanos",
+            "url": "tel:+34976000111"
+          }
+        },
+        {
+          "tipo": "pie",
+          "variante": "columnas",
+          "columnas": [
+            {
+              "titulo": "Despacho",
+              "enlaces": [
+                {
+                  "texto": "Áreas",
+                  "url": "areas.php"
+                },
+                {
+                  "texto": "Contacto",
+                  "url": "contacto.php"
+                }
+              ]
+            },
+            {
+              "titulo": "Legal",
+              "enlaces": [
+                {
+                  "texto": "Aviso legal",
+                  "url": "#"
+                },
+                {
+                  "texto": "Privacidad",
+                  "url": "#"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "nombre": "areas",
+      "titulo": "Áreas de práctica: familia, laboral y herencias",
+      "descripcion": "Qué casos llevamos en derecho de familia, laboral y herencias en Zaragoza y cómo los cobramos: tarifas claras desde el primer día.",
+      "palabra_clave": "abogado de familia Zaragoza",
+      "componentes": [
+        {
+          "tipo": "cabecera",
+          "variante": "centrada",
+          "boton": {
+            "texto": "Pide cita",
+            "url": "contacto.php"
+          }
+        },
+        {
+          "tipo": "portada",
+          "variante": "centrada",
+          "titulo": "Áreas de práctica",
+          "texto": "Tres especialidades, un mismo trato: claridad y precio cerrado."
+        },
+        {
+          "tipo": "tarjetas",
+          "variante": "precio",
+          "titulo": "Tarifas orientativas",
+          "elementos": [
+            {
+              "titulo": "Divorcio de mutuo acuerdo",
+              "precio": "desde 450 €",
+              "periodo": "+ IVA",
+              "ventajas": [
+                "Convenio regulador",
+                "Ratificación en juzgado",
+                "Seguimiento"
+              ],
+              "boton": {
+                "texto": "Consultar",
+                "url": "contacto.php"
+              }
+            },
+            {
+              "titulo": "Reclamación por despido",
+              "precio": "15 %",
+              "periodo": "de lo obtenido",
+              "ventajas": [
+                "Papeleta de conciliación",
+                "Demanda",
+                "Juicio si hace falta"
+              ],
+              "boton": {
+                "texto": "Consultar",
+                "url": "contacto.php"
+              },
+              "destacada": true
+            },
+            {
+              "titulo": "Herencia sin conflicto",
+              "precio": "desde 600 €",
+              "periodo": "+ IVA",
+              "ventajas": [
+                "Inventario",
+                "Partición",
+                "Impuestos"
+              ],
+              "boton": {
+                "texto": "Consultar",
+                "url": "contacto.php"
+              }
+            }
+          ]
+        },
+        {
+          "tipo": "texto",
+          "titulo": "Sobre el despacho",
+          "parrafos": [
+            "Somos un despacho pequeño a propósito: cada caso lo lleva un abogado del principio al fin.",
+            "Colaboramos con procuradores, peritos y notarios de confianza en toda Aragón."
+          ]
+        },
+        {
+          "tipo": "pie",
+          "variante": "columnas",
+          "columnas": [
+            {
+              "titulo": "Despacho",
+              "enlaces": [
+                {
+                  "texto": "Inicio",
+                  "url": "./"
+                },
+                {
+                  "texto": "Contacto",
+                  "url": "contacto.php"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "nombre": "contacto",
+      "titulo": "Contacto y cita previa",
+      "descripcion": "Pide cita con Ortega & Vidal Abogados en Zaragoza: teléfono, dirección en Paseo Independencia y formulario de consulta.",
+      "palabra_clave": "cita abogado Zaragoza",
+      "componentes": [
+        {
+          "tipo": "cabecera",
+          "variante": "centrada"
+        },
+        {
+          "tipo": "contacto",
+          "titulo": "Dónde estamos"
+        },
+        {
+          "tipo": "formulario",
+          "titulo": "Cuéntanos tu caso",
+          "intro": "Lo lee un abogado, no un comercial.",
+          "boton": "Enviar consulta",
+          "campos": [
+            {
+              "nombre": "nombre",
+              "etiqueta": "Nombre",
+              "obligatorio": true
+            },
+            {
+              "nombre": "telefono",
+              "etiqueta": "Teléfono",
+              "tipo": "tel",
+              "obligatorio": true
+            },
+            {
+              "nombre": "area",
+              "etiqueta": "Área",
+              "tipo": "select",
+              "opciones": [
+                "Familia",
+                "Laboral",
+                "Herencias",
+                "Otra"
+              ]
+            },
+            {
+              "nombre": "caso",
+              "etiqueta": "Tu caso en pocas líneas",
+              "tipo": "textarea"
+            }
+          ]
+        },
+        {
+          "tipo": "pie"
+        }
+      ]
+    }
+  ]
+}

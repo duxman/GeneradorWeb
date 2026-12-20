@@ -1,0 +1,74 @@
+/* Gama «menta»: Verde menta con acento mandarina. Educación, infancia.
+   Generada por herramientas/crear_gamas.py. Solo colores; los componentes están en base.css.
+   Modo: sigue al sistema; se fija con <html data-modo="claro"> o <html data-modo="oscuro">. */
+
+:root {
+  color-scheme: light;
+  --c-fondo: #fafcfc;
+  --c-superficie: #ffffff;
+  --c-superficie-alt: #f1f7f6;
+  --c-texto: #111b1f;
+  --c-texto-suave: #4d5d69;
+  --c-borde: #cedade;
+  --c-primario: #0f766e;
+  --c-primario-hover: #0d645e;
+  --c-primario-suave: #ddeceb;
+  --c-sobre-primario: #ffffff;
+  --c-acento: #c2410c;
+  --c-acento-suave: #f6e4dd;
+  --c-sobre-acento: #ffffff;
+  --c-portada-1: #0f766e;
+  --c-portada-2: #c2410c;
+  --c-sobre-portada: #ffffff;
+  --c-sombra: rgb(15 18 30 / 0.10);
+  --c-error: #b91c1c;
+  --c-ok: #15803d;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-modo="claro"]) {
+    color-scheme: dark;
+    --c-fondo: #101a1e;
+    --c-superficie: #1b292f;
+    --c-superficie-alt: #233440;
+    --c-texto: #eef0f6;
+    --c-texto-suave: #a1b4c2;
+    --c-borde: #324854;
+    --c-primario: #5eead4;
+    --c-primario-hover: #76edda;
+    --c-primario-suave: #244446;
+    --c-sobre-primario: #0b0d12;
+    --c-acento: #fdba74;
+    --c-acento-suave: #3b3d39;
+    --c-sobre-acento: #0b0d12;
+    --c-portada-1: #2b635e;
+    --c-portada-2: #4b4234;
+    --c-sobre-portada: #ffffff;
+    --c-sombra: rgb(0 0 0 / 0.45);
+    --c-error: #fca5a5;
+    --c-ok: #86efac;
+  }
+}
+
+:root[data-modo="oscuro"] {
+  color-scheme: dark;
+  --c-fondo: #101a1e;
+  --c-superficie: #1b292f;
+  --c-superficie-alt: #233440;
+  --c-texto: #eef0f6;
+  --c-texto-suave: #a1b4c2;
+  --c-borde: #324854;
+  --c-primario: #5eead4;
+  --c-primario-hover: #76edda;
+  --c-primario-suave: #244446;
+  --c-sobre-primario: #0b0d12;
+  --c-acento: #fdba74;
+  --c-acento-suave: #3b3d39;
+  --c-sobre-acento: #0b0d12;
+  --c-portada-1: #2b635e;
+  --c-portada-2: #4b4234;
+  --c-sobre-portada: #ffffff;
+  --c-sombra: rgb(0 0 0 / 0.45);
+  --c-error: #fca5a5;
+  --c-ok: #86efac;
+}

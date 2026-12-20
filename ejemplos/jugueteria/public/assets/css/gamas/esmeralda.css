@@ -1,0 +1,74 @@
+/* Gama «esmeralda»: Verde esmeralda con acento violeta. Salud, sostenibilidad.
+   Generada por herramientas/crear_gamas.py. Solo colores; los componentes están en base.css.
+   Modo: sigue al sistema; se fija con <html data-modo="claro"> o <html data-modo="oscuro">. */
+
+:root {
+  color-scheme: light;
+  --c-fondo: #fafcfc;
+  --c-superficie: #ffffff;
+  --c-superficie-alt: #f0f7f5;
+  --c-texto: #101b1d;
+  --c-texto-suave: #4c5d66;
+  --c-borde: #cddadb;
+  --c-primario: #047857;
+  --c-primario-hover: #03664a;
+  --c-primario-suave: #dcece7;
+  --c-sobre-primario: #ffffff;
+  --c-acento: #7c3aed;
+  --c-acento-suave: #ede3fc;
+  --c-sobre-acento: #ffffff;
+  --c-portada-1: #047857;
+  --c-portada-2: #7c3aed;
+  --c-sobre-portada: #ffffff;
+  --c-sombra: rgb(15 18 30 / 0.10);
+  --c-error: #b91c1c;
+  --c-ok: #15803d;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-modo="claro"]) {
+    color-scheme: dark;
+    --c-fondo: #111a1c;
+    --c-superficie: #1c292d;
+    --c-superficie-alt: #24343e;
+    --c-texto: #eef0f6;
+    --c-texto-suave: #a2b4bf;
+    --c-borde: #344850;
+    --c-primario: #6ee7b7;
+    --c-primario-hover: #84ebc2;
+    --c-primario-suave: #274440;
+    --c-sobre-primario: #0b0d12;
+    --c-acento: #c4b5fd;
+    --c-acento-suave: #343d4a;
+    --c-sobre-acento: #0b0d12;
+    --c-portada-1: #326252;
+    --c-portada-2: #3e4154;
+    --c-sobre-portada: #ffffff;
+    --c-sombra: rgb(0 0 0 / 0.45);
+    --c-error: #fca5a5;
+    --c-ok: #86efac;
+  }
+}
+
+:root[data-modo="oscuro"] {
+  color-scheme: dark;
+  --c-fondo: #111a1c;
+  --c-superficie: #1c292d;
+  --c-superficie-alt: #24343e;
+  --c-texto: #eef0f6;
+  --c-texto-suave: #a2b4bf;
+  --c-borde: #344850;
+  --c-primario: #6ee7b7;
+  --c-primario-hover: #84ebc2;
+  --c-primario-suave: #274440;
+  --c-sobre-primario: #0b0d12;
+  --c-acento: #c4b5fd;
+  --c-acento-suave: #343d4a;
+  --c-sobre-acento: #0b0d12;
+  --c-portada-1: #326252;
+  --c-portada-2: #3e4154;
+  --c-sobre-portada: #ffffff;
+  --c-sombra: rgb(0 0 0 / 0.45);
+  --c-error: #fca5a5;
+  --c-ok: #86efac;
+}

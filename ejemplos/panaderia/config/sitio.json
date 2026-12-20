@@ -1,0 +1,208 @@
+{
+  "$schema": "./sitio.schema.json",
+  "version": 1,
+  "sitio": {
+    "nombre": "Panadería Lola",
+    "titulo": "Panadería en Huesca",
+    "descripcion": "Panadería en Huesca: pan de masa madre, bollería artesana y tartas por encargo. Ven a vernos a la calle Mayor.",
+    "idioma": "es",
+    "logo": "",
+    "url": "https://panaderialola.es",
+    "imagen_social": "",
+    "favicon": "",
+    "tipo": "Bakery"
+  },
+  "contacto": {
+    "telefono": "+34 974 000 000",
+    "correo": "hola@panaderialola.es",
+    "direccion": "C/ Mayor 1",
+    "localidad": "Huesca",
+    "codigo_postal": "22001",
+    "provincia": "",
+    "pais": "ES",
+    "horario": [
+      {
+        "dias": "Lunes a sábado",
+        "horas": "7:30 a 14:00",
+        "schema": "Mo-Sa 07:30-14:00"
+      }
+    ],
+    "imagen": "assets/img/ejemplo-terracota-interior-1.svg"
+  },
+  "redes": [
+    {
+      "texto": "Instagram",
+      "url": "https://instagram.com/panaderialola"
+    }
+  ],
+  "menu": [
+    {
+      "texto": "Inicio",
+      "url": "./"
+    },
+    {
+      "texto": "Contacto",
+      "url": "contacto.php"
+    }
+  ],
+  "apariencia": {
+    "estilo": "amable",
+    "gama": "terracota",
+    "modo": "auto"
+  },
+  "noticias": [
+    {
+      "titulo": "Abrimos los domingos",
+      "resumen": "Desde enero, pan recién hecho también el domingo.",
+      "fecha": "2026-12-20",
+      "alt": "Escaparate en domingo",
+      "imagen": "assets/img/ejemplo-terracota-paisaje-5.svg"
+    },
+    {
+      "titulo": "Por qué hacemos pan de masa madre",
+      "resumen": "Fermentamos 24 horas cada hogaza: te contamos por qué se nota en el sabor y en la digestión.",
+      "fecha": "2026-12-18",
+      "categoria": "Obrador",
+      "url": "articulo.php?a=masa-madre",
+      "imagen": "assets/img/ejemplo-terracota-paisaje-4.svg"
+    }
+  ],
+  "galeria": [
+    {
+      "alt": "Hogaza de masa madre recién horneada",
+      "src": "assets/img/ejemplo-terracota-paisaje-2.svg"
+    },
+    {
+      "alt": "El obrador por la mañana",
+      "pie": "Amasamos cada noche",
+      "src": "assets/img/ejemplo-terracota-paisaje-3.svg"
+    }
+  ],
+  "paginas": {
+    "index": {
+      "titulo": "Panadería en Huesca con masa madre",
+      "descripcion": "Panadería en Huesca: pan de masa madre, bollería artesana y tartas por encargo. Ven a vernos a la calle Mayor.",
+      "palabra_clave": "panadería en Huesca",
+      "secciones": [
+        {
+          "tipo": "cabecera"
+        },
+        {
+          "tipo": "portada",
+          "variante": "dividida",
+          "titulo": "Panadería en Huesca con masa madre",
+          "texto": "Pan hecho despacio, cada noche, como siempre.",
+          "alt": "Mostrador con pan recién hecho",
+          "botones": [
+            {
+              "texto": "Haz tu pedido",
+              "url": "contacto.php"
+            }
+          ],
+          "imagen": "assets/img/ejemplo-terracota-paisaje-1.svg"
+        },
+        {
+          "tipo": "tarjetas",
+          "variante": "icono",
+          "titulo": "Lo que hacemos",
+          "elementos": [
+            {
+              "titulo": "Pan de masa madre",
+              "texto": "Fermentación lenta de 24 horas.",
+              "icono": "hoja"
+            },
+            {
+              "titulo": "Bollería",
+              "texto": "Croissants y ensaimadas cada mañana.",
+              "icono": "estrella"
+            },
+            {
+              "titulo": "Tartas por encargo",
+              "texto": "Para cumpleaños y celebraciones.",
+              "icono": "corazon"
+            }
+          ]
+        },
+        {
+          "tipo": "noticias",
+          "titulo": "Novedades",
+          "max": 3
+        },
+        {
+          "tipo": "galeria",
+          "variante": "mosaico",
+          "titulo": "El obrador"
+        },
+        {
+          "tipo": "faq",
+          "titulo": "Preguntas frecuentes",
+          "elementos": [
+            {
+              "pregunta": "¿Hacéis pan sin gluten?",
+              "respuesta": "Sí, por encargo con 24 horas de antelación."
+            },
+            {
+              "pregunta": "¿Se puede reservar?",
+              "respuesta": "Sí, por teléfono o desde la página de contacto."
+            }
+          ]
+        },
+        {
+          "tipo": "pie"
+        }
+      ]
+    },
+    "contacto": {
+      "titulo": "Contacto y horario",
+      "descripcion": "Teléfono, dirección y horario de Panadería Lola en Huesca. Haz tu pedido o reserva de tartas por encargo.",
+      "palabra_clave": "panadería Huesca horario",
+      "secciones": [
+        {
+          "tipo": "cabecera"
+        },
+        {
+          "tipo": "contacto",
+          "titulo": "Ven a vernos"
+        },
+        {
+          "tipo": "formulario",
+          "titulo": "Haz tu pedido",
+          "campos": [
+            {
+              "nombre": "nombre",
+              "etiqueta": "Tu nombre",
+              "obligatorio": true
+            },
+            {
+              "nombre": "telefono",
+              "etiqueta": "Teléfono",
+              "tipo": "tel",
+              "obligatorio": true
+            },
+            {
+              "nombre": "pedido",
+              "etiqueta": "Qué quieres",
+              "tipo": "textarea"
+            }
+          ]
+        },
+        {
+          "tipo": "pie"
+        }
+      ]
+    }
+  },
+  "articulos": [
+    {
+      "slug": "masa-madre",
+      "archivo": "contenido/articulos/masa-madre.html",
+      "titulo": "Por qué hacemos pan de masa madre",
+      "resumen": "Fermentamos 24 horas cada hogaza: te contamos por qué se nota en el sabor y en la digestión.",
+      "fecha": "2026-12-18",
+      "autor": "Lola",
+      "categoria": "Obrador",
+      "alt": "Masa madre en un tarro",
+      "palabra_clave": "pan de masa madre"
+    }
+  ]
+}

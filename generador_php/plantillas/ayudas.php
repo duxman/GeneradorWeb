@@ -59,6 +59,32 @@ const ICONOS = [
 ];
 
 /**
+ * Ruta de la página que se está pintando ('' para la portada, 'contacto.php', 'articulo.php?a=slug').
+ * Con argumento la fija (lo hace pintar_pagina); sin argumento la devuelve.
+ */
+function pagina_actual(?string $ruta = null): string
+{
+    static $actual = '';
+    if ($ruta !== null) {
+        $actual = $ruta;
+    }
+    return $actual;
+}
+
+/**
+ * ¿Lleva este enlace del menú a la página actual? Compara rutas locales: './', '/', 'index.php' son la portada.
+ */
+function es_pagina_actual(string $url): bool
+{
+    if (preg_match('#^[a-z][a-z0-9+.-]*:|^//|^\##i', $url) === 1) {
+        return false;
+    }
+    $limpia = ltrim(preg_replace('#^\./#', '', $url) ?? '', '/');
+    $limpia = $limpia === 'index.php' ? '' : $limpia;
+    return $limpia === pagina_actual();
+}
+
+/**
  * Imprime un icono de ICONOS como SVG en línea (decorativo, aria-hidden).
  *
  * @param string $nombre Nombre del icono.

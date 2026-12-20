@@ -1,0 +1,18 @@
+/* Estilo «amable»: cercano y alegre. Letra redondeada, esquinas muy redondas, sombras suaves y fondos de color suave. */
+:root { --f-titulos: ui-rounded, "SF Pro Rounded", "Nunito", "Varela Round", "Trebuchet MS", system-ui, sans-serif; --f-texto: ui-rounded, "Nunito", "Trebuchet MS", system-ui, sans-serif;
+  --r-sm: 14px; --r-md: 24px; --r-lg: 36px; --sombra-1: 0 8px 24px var(--c-sombra); --sombra-2: 0 18px 40px var(--c-sombra); }
+h1, h2, h3 { font-weight: 800; letter-spacing: -0.01em; }
+.ui-cabecera { margin: var(--e3); border: 1px solid var(--c-borde); border-radius: var(--r-full); top: var(--e3); }
+.ui-portada:not(.ui-portada--imagen) { background: var(--c-primario-suave); color: var(--c-texto); margin: 0 var(--e3); border-radius: var(--r-lg); }
+.ui-portada:not(.ui-portada--imagen) :is(h1, p) { color: var(--c-texto); }
+.ui-portada:not(.ui-portada--imagen) .ui-boton--claro { background: var(--c-primario); border-color: var(--c-primario); color: var(--c-sobre-primario); }
+.ui-portada:not(.ui-portada--imagen) .ui-boton--borde.ui-boton--claro { background: var(--c-superficie); color: var(--c-primario); border-color: var(--c-superficie); }
+.ui-portada--imagen { margin: 0 var(--e3); border-radius: var(--r-lg); overflow: hidden; }
+.ui-seccion--alt { background: var(--c-acento-suave); margin-inline: var(--e3); border-radius: var(--r-lg); }
+.ui-tarjeta, .ui-producto { border: 0; }
+.ui-tarjeta__icono, .ui-paso__marca { border-radius: 50%; width: 60px; height: 60px; background: var(--c-acento-suave); color: var(--c-acento); }
+.ui-paso__marca { background: var(--c-acento); color: var(--c-sobre-acento); }
+.ui-boton { padding: var(--e3) var(--e6); font-weight: 800; }
+.ui-galeria figure, .ui-categoria { border-radius: var(--r-md); }
+.ui-pie { border-top: 0; margin: var(--e3); border-radius: var(--r-lg); }
+@media (max-width: 760px) { .ui-cabecera { border-radius: var(--r-md); } }

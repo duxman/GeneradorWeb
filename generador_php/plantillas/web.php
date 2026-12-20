@@ -441,6 +441,7 @@ function pintar_pagina(string $id, string $publico = '', ?array $pagina_fija = n
         echo 'Página no encontrada.';
         return;
     }
+    pagina_actual($ruta !== '' ? $ruta : ruta_pagina($id));
     $sitio = bloque($cfg, 'sitio');
     $ap = bloque($cfg, 'apariencia');
     $css = ($publico !== '' ? $publico : dirname(__DIR__) . '/public') . '/assets/css';
