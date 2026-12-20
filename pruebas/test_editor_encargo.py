@@ -12,7 +12,7 @@ RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ))
 
 from generador_php.encargo import ErrorEncargo, generar_desde_encargo, revisar_encargo  # noqa: E402
-from generador_php.encargo_visual import crear_editor, datos_editor, editor_html  # noqa: E402
+from generador_php.encargo_visual import crear_editor, datos_editor, editor_html, iniciar_encargo  # noqa: E402
 from generador_php.recetas import ESTILOS, GAMAS  # noqa: E402
 
 EJEMPLO = RAIZ / "ejemplos/encargo-panaderia.json"
@@ -48,6 +48,26 @@ class Editor(unittest.TestCase):
             r = crear_editor(t)
             self.assertEqual(Path(r["editor"]), Path(t) / "editor-encargo.html")
             self.assertFalse((Path(t) / "public").exists())
+
+    def test_primera_vez_crea_encargo_vacio_y_editor(self):
+        with tempfile.TemporaryDirectory() as t:
+            r = iniciar_encargo(t)
+            self.assertTrue(r["encargo_nuevo"])
+            enc = json.loads((Path(t) / "encargo.json").read_text(encoding="utf-8"))
+            self.assertEqual(enc["version"], 1)
+            html = (Path(t) / "editor-encargo.html").read_text(encoding="utf-8")
+            self.assertNotIn("/*__ENCARGO__*/null", html)
+            self.assertIn(json.dumps(t)[1:-1], html)  # el borrador del navegador va por proyecto
+            self.assertGreaterEqual(len(r["como_actualizarlo"]), 4)
+            rev = revisar_encargo(enc, t)
+            self.assertTrue(rev["vacio"])
+            self.assertFalse(rev["listo"])
+            # Nunca pisa un encargo que ya exista
+            (Path(t) / "encargo.json").write_text(EJEMPLO.read_text(encoding="utf-8"), encoding="utf-8")
+            self.assertFalse(iniciar_encargo(t)["encargo_nuevo"])
+            self.assertEqual((Path(t) / "encargo.json").read_text(encoding="utf-8"), EJEMPLO.read_text(encoding="utf-8"))
+            self.assertIn("Panader", (Path(t) / "editor-encargo.html").read_text(encoding="utf-8").split("const INICIAL", 1)[1][:3000])
+        self.assertFalse(revisar_encargo(EJEMPLO.read_text(encoding="utf-8"))["vacio"])
 
     @unittest.skipUnless(shutil.which("node"), "sin node")
     def test_javascript_valido(self):

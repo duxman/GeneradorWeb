@@ -25,7 +25,7 @@ from .generador import ErrorPagina, construir_config, generar_pagina, listar_com
 from .contenido import FORMATO, ErrorContenido, anadir_imagen, anadir_noticia, crear_articulo, registrar_articulo, revisar_articulo, revisar_contenido
 from .despliegue import ErrorDespliegue, preparar_despliegue
 from .encargo import ErrorEncargo, buscar_encargo, crear_plantilla, generar_desde_encargo, revisar_encargo
-from .encargo_visual import crear_editor
+from .encargo_visual import crear_editor, iniciar_encargo
 from .contenido_ia import ErrorContenidoIA, editar_imagen, generar_imagenes, plan as plan_contenido
 from .ia import ErrorIA
 from .muestrario import crear_muestrario
@@ -37,11 +37,16 @@ from .recetas import proponer
 INSTRUCCIONES = """Genera webs PHP para un servidor LAMP a partir de un contexto y una lista de componentes.
 Todo lo configurable (datos del negocio, contacto, menú, redes, noticias, galería, estilo, gama y secciones) queda en
 config/sitio.json, fuera de public/: para cambiar la web solo se edita ese JSON (estándar en esquema_config).
+PRIMERA VEZ en un proyecto (no hay config/sitio.json, encargo.json ni ENCARGO.md): llama a iniciar_encargo. Crea
+   encargo.json en blanco y editor-encargo.html cargado con él. Dile al usuario dónde están los dos archivos y dale,
+   paso a paso, como_actualizarlo. Dile también que, si lo prefiere, puede seguir hablando contigo sin el editor.
+   Si revisar_encargo devuelve vacio=true, el encargo sigue en blanco: no sueltes la lista de lo que falta; recuérdale
+   como_actualizarlo (crear_editor_encargo lo devuelve) o sigue con él por el chat (AL EMPEZAR sin encargo).
 0. Si el proyecto tiene un encargo del diseñador (encargo.json del editor visual, o ENCARGO.md): revisar_encargo.
    Si faltan datos, NO generes: di exactamente qué falta y qué imágenes hay que entregar, y ofrece crearla ya con texto
    de ejemplo (generar_desde_encargo con rellenar_ejemplos=true) para ver el formato. Si está listo, generar_desde_encargo.
    Si el usuario quiere que el diseñador lo rellene, crear_editor_encargo (página visual que se rellena con clics y
-   descarga encargo.json); crear_plantilla_encargo solo si prefiere el Markdown.
+   guarda encargo.json); crear_plantilla_encargo solo si prefiere el Markdown.
    Tras generar_desde_encargo, si 'siguiente' lo pide: plan_de_contenido. Escribe tú cada sección pedida solo con
    una descripción (rellenar_seccion, con su 'encargo' y 'esquema') y cada artículo pendiente con crear_articulo
    (siguiendo su 'encargo' y el formato). No pidas al usuario los datos de esas secciones: la descripción basta. Para las imágenes con IA, di al usuario cuántas son y que
@@ -243,11 +248,23 @@ def _crear_plantilla_encargo(destino: str, sobrescribir: bool = False) -> dict[s
         raise ToolError(str(err)) from err
 
 
+@mcp.tool(name="iniciar_encargo")
+def _iniciar_encargo(destino: str) -> dict[str, Any]:
+    """Primera vez en un proyecto: deja encargo.json en blanco (nunca pisa uno que exista) y editor-encargo.html ya
+    cargado con él. Devuelve las rutas y como_actualizarlo: los pasos que hay que darle al usuario."""
+    try:
+        _comprobar_raiz(destino)
+        return iniciar_encargo(destino)
+    except (ValueError, ErrorPagina) as err:
+        raise ToolError(str(err)) from err
+
+
 @mcp.tool(name="crear_editor_encargo")
 def _crear_editor_encargo(destino: str) -> dict[str, Any]:
     """Deja editor-encargo.html en el proyecto (no en public/): una página que el diseñador abre en el navegador y
     rellena con clics (negocio, contacto, estilo y gama con muestras, páginas y componentes) y que dice qué falta.
-    Descarga encargo.json, que luego leen revisar_encargo y generar_desde_encargo."""
+    Si hay encargo.json, se abre cargado con él (vuelve a crearlo tras cambiar encargo.json). Guarda encargo.json,
+    que luego leen revisar_encargo y generar_desde_encargo."""
     try:
         _comprobar_raiz(destino)
         return crear_editor(destino)

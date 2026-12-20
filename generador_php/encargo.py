@@ -480,7 +480,10 @@ def revisar_encargo(texto: Any, destino: str | None = None) -> dict[str, Any]:
     return {"listo": not faltan, "faltan": faltan, "conviene": conviene,
             "imagenes_a_entregar": sorted(set(entregar)),
             "resumen": {p["nombre"]: [c["tipo"] for c in p["componentes"]] for p in e["paginas"]},
-            "estilo": estilo, "gama": gama, "contenido_con_ia": resumen_ia}
+            "estilo": estilo, "gama": gama, "contenido_con_ia": resumen_ia,
+            # Sin rellenar todavía (el que deja iniciar_encargo): no hay que soltar la lista entera, sino explicar cómo se rellena.
+            "vacio": not (e["sitio"] or e["contacto"] or estilo or gama or e["noticias"] or e["galeria"]
+                          or any(k != "tipo" and not k.startswith("_") for p in e["paginas"] for c in p["componentes"] for k in c))}
 
 
 def _imagenes_que_faltan(tipo: str, d: dict[str, Any]) -> list[str]:

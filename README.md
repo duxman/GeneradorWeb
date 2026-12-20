@@ -46,35 +46,45 @@ Solo se hace una vez.
 
 ## 3. Crear tu primera web
 
-Hay dos formas. Elige la que te resulte más cómoda.
-
-### Forma A: hablando con el asistente
-
 1. Crea una carpeta vacía para tu web, por ejemplo `Documentos\Web-Panaderia`.
 2. Abre esa carpeta en tu asistente.
 3. Escribe el comando con una frase sobre tu negocio:
    - **Claude Code y VS Code:** `/GeneradorWeb web para mi panadería artesana de Huesca`
    - **Codex:** `$generadorweb web para mi panadería artesana de Huesca`
-4. El asistente te enseña los estilos, los colores y las secciones posibles, y **te pregunta qué prefieres**. No crea nada hasta que elijas.
-5. Contesta a lo que te pregunte (teléfono, dirección, horario…). Lo que no sepas, déjalo: se puede cambiar después.
 
-### Forma B: rellenando el editor visual
+**La primera vez**, el asistente deja en tu carpeta dos archivos y te dice dónde están:
 
-Es útil si un diseñador o un cliente prepara la web, o si prefieres hacer clic a escribir.
+- **`encargo.json`**: la ficha de tu web, de momento en blanco. Ahí se apunta todo lo que tendrá la web.
+- **`editor-encargo.html`**: una página para rellenar esa ficha con clics.
 
-1. En la carpeta de GeneradorWeb, abre **`editor-encargo.html`** con doble clic. Se abre en tu navegador y no necesita internet.
+A partir de ahí puedes seguir de dos formas.
+
+### Forma A: rellenar el encargo con el editor
+
+1. Abre **`editor-encargo.html`** con doble clic. Se abre en tu navegador, ya cargado con tu encargo, y no necesita internet.
 2. Rellénalo con clics:
    - los datos del negocio y del contacto;
    - el estilo y los colores, viendo cómo queda cada uno;
    - las páginas y sus secciones, que se añaden desde una paleta.
 
-   Un contador te dice en todo momento lo que falta. Lo que escribas se guarda solo en tu navegador.
+   Un contador te dice en todo momento lo que falta. Lo que escribes se va guardando en tu navegador, así que puedes cerrarlo y seguir otro día.
 3. ¿Usas IA? En cada sección hay un botón **«Generar con IA desde una descripción»**. Escribes una sola frase, por ejemplo «portada con el obrador al amanecer», y la IA hace el resto.
 4. ¿Quieres verlo ya? El botón **«Rellenar lo que falta con ejemplos»** pone textos de relleno para ver el formato.
-5. Pulsa **«Descargar encargo.json»** y mueve ese archivo a la carpeta de tu web.
-6. Abre la carpeta en tu asistente y escribe: `/GeneradorWeb crea la web con el encargo`.
+5. Pulsa **«Guardar encargo.json»** y guárdalo **en la carpeta de tu web, sustituyendo el que hay**.
+   - En **Chrome** y **Edge** se abre una ventana para elegir dónde guardarlo. Las siguientes veces se guarda solo en el mismo sitio.
+   - En otros navegadores se descarga en la carpeta **Descargas**: muévelo tú a la carpeta de tu web.
+6. Vuelve al asistente y escribe: `/GeneradorWeb revisa el encargo`. Si falta algo, te dice exactamente qué y qué fotos tienes que darle. Si está completo, crea la web.
 
-El asistente revisa el encargo. Si falta algo, te dice exactamente qué y qué fotos tienes que darle. Si está completo, crea la web.
+**Para cambiar el encargo más adelante**, repite los pasos 1, 5 y 6: abre el editor, cambia lo que quieras, guarda `encargo.json` y pide que lo revise. Si es el asistente quien cambia `encargo.json`, pídele «actualiza el editor del encargo» para que el editor se abra con esos cambios.
+
+Es la forma más cómoda si un diseñador o un cliente prepara la web.
+
+### Forma B: hablando con el asistente
+
+Si no quieres usar el editor, díselo al asistente y sigue hablando con él:
+
+1. Te enseña los estilos, los colores y las secciones posibles, y **te pregunta qué prefieres**. No crea nada hasta que elijas.
+2. Contesta a lo que te pregunte (teléfono, dirección, horario…). Lo que no sepas, déjalo: se puede cambiar después.
 
 ---
 
@@ -145,6 +155,7 @@ Te pide el texto o la foto, te dice dónde dejarla y la añade a la web.
 |---|---|
 | «py no se reconoce» o «python no se reconoce» | Python no está instalado o falta la casilla «Add python.exe to PATH». Vuelve a instalar Python y márcala. |
 | «Permission denied» o «está siendo usado por otro proceso» al actualizar | Cierra Claude Code, VS Code y Codex y vuelve a ejecutar el instalador. |
+| Abro el editor y no salen mis datos | Comprueba que guardaste `encargo.json` en la carpeta de la web y pide al asistente «actualiza el editor del encargo». |
 | El asistente no conoce `/GeneradorWeb` | Cierra el asistente del todo y vuelve a abrirlo. Si sigue igual, repite la instalación. |
 | Las fotos salen de ejemplo aunque pedí IA | Falta la clave. Activa la IA (apartado 8) y reinicia el asistente. |
 | La web no se ve en el navegador | Falta PHP (apartado 5). |
@@ -155,7 +166,7 @@ Te pide el texto o la foto, te dice dónde dejarla y la añade a la web.
 ## 10. Palabras que pueden salir
 
 - **Asistente:** el programa de IA con el que hablas (Claude Code, Copilot o Codex).
-- **Encargo:** la ficha con todo lo que tendrá la web (el archivo `encargo.json`).
+- **Encargo:** la ficha con todo lo que tendrá la web (el archivo `encargo.json`). Se rellena con `editor-encargo.html`.
 - **Estilo:** la forma de la web: letras, bordes, espaciado. Hay 12.
 - **Gama:** los colores de la web. Hay 12, cada una con modo claro y oscuro.
 - **Componente o sección:** cada bloque de la página: portada, noticias, galería, preguntas frecuentes, contacto con mapa…

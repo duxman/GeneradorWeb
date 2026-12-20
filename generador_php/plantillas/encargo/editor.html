@@ -103,7 +103,7 @@ ul.problemas a{color:inherit}
     <button class="estado" id="estado" type="button"></button>
     <button class="btn" type="button" id="ejemplos" title="Pone texto de ejemplo (lorem ipsum) donde falte, para ver el formato. Luego se cambia por el real.">Rellenar lo que falta con ejemplos</button>
     <button class="btn" type="button" id="importar">Abrir encargo…</button>
-    <button class="btn pri" type="button" id="exportar">Descargar encargo.json</button>
+    <button class="btn pri" type="button" id="exportar">Guardar encargo.json</button>
     <input class="oculto" type="file" id="archivo" accept="application/json,.json">
   </div>
   <nav class="pasos" id="pasos" aria-label="Pasos"></nav>
@@ -115,13 +115,19 @@ const D = /*__DATOS__*/null;
 const PASOS = [["negocio","Negocio"],["contacto","Contacto"],["apariencia","Estilo y color"],["listas","Noticias y galería"],["ia","Artículos e IA"],["paginas","Páginas"],["revisar","Revisar y descargar"]];
 const LARGOS = new Set(["texto","resumen","intro","respuesta","entradilla","descripcion","nota","mensaje_ok"]);
 const ICONOS = {ventajas:"✓",zonas:"⌖",cabecera:"▔",portada:"▣",banner:"▭",noticias:"☰",articulo:"¶",tarjetas:"▦",galeria:"▩",testimonios:"❝",cifras:"#",faq:"?",llamada:"➜",texto:"T",formulario:"✎",tabla:"▤",productos:"🛍",categorias:"◫",presupuesto:"€",pasos:"①",contacto:"☎",logos:"◎",pie:"▁"};
-const CLAVE = "generadorweb-encargo";
+const INICIAL = /*__ENCARGO__*/null;   // el encargo.json del proyecto, si lo hay al crear esta página
+const PROYECTO = /*__PROYECTO__*/"";
+const CLAVE = "generadorweb-encargo" + (PROYECTO ? ":" + PROYECTO : "");
 let paso = "negocio", paginaActual = 0;
 let E = cargar();
 
 function vacio(){return {version:1,sitio:{},contacto:{},redes:[],menu:[],apariencia:{modo:"auto"},noticias:[],galeria:[],ia:{},articulos:[],
   paginas:[{nombre:"index",titulo:"",descripcion:"",palabra_clave:"",componentes:[{tipo:"cabecera",datos:{}},{tipo:"portada",datos:{}},{tipo:"pie",datos:{}}]}]};}
-function cargar(){try{const g=JSON.parse(localStorage.getItem(CLAVE));if(g&&g.version===1){g.ia=g.ia||{};g.articulos=g.articulos||[];return g;}}catch(e){}return vacio();}
+function marca(x){const t=JSON.stringify(x);let h=5381;for(let i=0;i<t.length;i++)h=(h*33+t.charCodeAt(i))|0;return t.length+"-"+(h>>>0).toString(36);}
+// Si encargo.json cambió desde la última vez (lo cambió el asistente u otra persona), manda el archivo; si no, el borrador del navegador.
+function cargar(){if(INICIAL){const m=marca(INICIAL);let antes=null;try{antes=localStorage.getItem(CLAVE+":marca");}catch(e){}
+    if(antes!==m){const x=desdeEncargo(INICIAL);if(x){try{localStorage.setItem(CLAVE+":marca",m);localStorage.setItem(CLAVE,JSON.stringify(x));}catch(e){}return x;}}}
+  try{const g=JSON.parse(localStorage.getItem(CLAVE));if(g&&g.version===1){g.ia=g.ia||{};g.articulos=g.articulos||[];return g;}}catch(e){}return vacio();}
 function guardar(){try{localStorage.setItem(CLAVE,JSON.stringify(E));}catch(e){if(!guardar.aviso){guardar.aviso=1;toast("Las fotos ya no caben en la memoria del navegador: descarga encargo.json para no perderlas");}}pintarEstado();}
 function h(tag,attrs={},...hijos){const el=document.createElement(tag);for(const[k,v]of Object.entries(attrs||{})){
   if(k==="on")for(const[ev,fn]of Object.entries(v))el.addEventListener(ev,fn);else if(k==="class")el.className=v;else if(v===true)el.setAttribute(k,"");else if(v!==false&&v!=null)el.setAttribute(k,v);}
@@ -368,7 +374,7 @@ paginas(){if(paginaActual>=E.paginas.length)paginaActual=0;const p=E.paginas[pag
     h("div",{class:"paginas"},pags,h("div",{},cab,h("h3",{},"Componentes de la página"),secs,vista(p)),paleta),siguiente());},
 revisar(){const r=revisar();const enlace=f=>h("a",{href:"#",on:{click:e=>{e.preventDefault();ir(f[0],f[2]);}}},f[1]);
   return h("section",{},h("h2",{},r.faltan.length?"Faltan datos":"Listo para crear la web"),
-    h("p",{class:"sub"},r.faltan.length?"Completa lo que falta (pulsa en cada línea para ir). GeneradorWeb volverá a revisarlo al leer el encargo.":"Descarga encargo.json y déjalo en la carpeta del proyecto. Luego pide /GeneradorWeb que cree la web desde el encargo."),
+    h("p",{class:"sub"},r.faltan.length?"Completa lo que falta (pulsa en cada línea para ir). GeneradorWeb volverá a revisarlo al leer el encargo.":"Pulsa «Guardar encargo.json» y guárdalo en la carpeta del proyecto, en lugar del que hay. Luego pide a /GeneradorWeb que revise el encargo."),
     h("div",{class:"avisos"},
       h("div",{class:"tarjeta"},h("h3",{},`Falta (${r.faltan.length})`),r.faltan.length?h("ul",{class:"problemas"},...r.faltan.map(f=>h("li",{},enlace(f)))):h("p",{},"Nada. ✓")),
       h("div",{class:"tarjeta"},h("h3",{},`Conviene (${r.conviene.length})`),r.conviene.length?h("ul",{class:"problemas"},...r.conviene.map(f=>h("li",{},enlace(f)))):h("p",{},"Nada.")),
@@ -381,7 +387,7 @@ revisar(){const r=revisar();const enlace=f=>h("a",{href:"#",on:{click:e=>{e.prev
         h("p",{class:"sub",style:"margin:8px 0 0"},"Los artículos los escribe el asistente. Las imágenes necesitan una clave de OpenAI, Gemini u OpenRouter en GeneradorWeb, cuestan dinero y te dirá cuántas son antes de crearlas.")):null),
     r.faltan.length?h("div",{class:"tarjeta",style:"margin-top:12px"},h("p",{style:"margin:0 0 8px"},"¿Quieres ver ya cómo queda? Rellena lo que falta con texto de ejemplo (lorem ipsum) y cámbialo luego por el real."),
       h("button",{type:"button",class:"btn",on:{click:rellenarEjemplos}},"Rellenar lo que falta con ejemplos")):null,
-    h("div",{class:"pie-acc"},h("button",{type:"button",class:"btn pri",on:{click:exportar}},"Descargar encargo.json"),
+    h("div",{class:"pie-acc"},h("button",{type:"button",class:"btn pri",on:{click:exportar}},"Guardar encargo.json"),
       h("button",{type:"button",class:"btn",on:{click:copiar}},"Copiar al portapapeles"),
       h("button",{type:"button",class:"btn x",on:{click:()=>{if(confirm("¿Empezar un encargo en blanco? Se pierde lo que no hayas descargado.")){E=vacio();guardar();ir("negocio");}}}},"Empezar de nuevo")));}
 };
@@ -460,14 +466,21 @@ function limpiar(v){if(Array.isArray(v)){const a=v.map(limpiar).filter(x=>!vacio
 function paraExportar(){return limpiar({version:1,generado_por:"editor-encargo",sitio:E.sitio,contacto:E.contacto,redes:E.redes,menu:E.menu,apariencia:E.apariencia,
   noticias:E.noticias,galeria:E.galeria,ia:E.ia,articulos:E.articulos,paginas:E.paginas.map(p=>({nombre:p.nombre,titulo:p.titulo,descripcion:p.descripcion,palabra_clave:p.palabra_clave,
     componentes:p.componentes.map(c=>({tipo:c.tipo,...c.datos}))}))});}
-function exportar(){const b=new Blob([JSON.stringify(paraExportar(),null,2)],{type:"application/json"});const a=h("a",{href:URL.createObjectURL(b),download:"encargo.json"});
-  document.body.append(a);a.click();a.remove();toast("Descargado encargo.json");}
+let archivoEncargo=null;   // tras el primer «Guardar», se guarda en el mismo archivo sin volver a preguntar
+async function exportar(){const t=JSON.stringify(paraExportar(),null,2)+"\n";
+  if(window.showSaveFilePicker){try{
+      if(!archivoEncargo)archivoEncargo=await window.showSaveFilePicker({suggestedName:"encargo.json",types:[{description:"Encargo de GeneradorWeb",accept:{"application/json":[".json"]}}]});
+      const w=await archivoEncargo.createWritable();await w.write(t);await w.close();toast("Guardado "+archivoEncargo.name);return;}
+    catch(e){archivoEncargo=null;if(e&&e.name==="AbortError")return;}}
+  const a=h("a",{href:URL.createObjectURL(new Blob([t],{type:"application/json"})),download:"encargo.json"});
+  document.body.append(a);a.click();a.remove();toast("Descargado encargo.json: muévelo de Descargas a la carpeta del proyecto");}
 function copiar(){navigator.clipboard.writeText(JSON.stringify(paraExportar(),null,2)).then(()=>toast("Copiado"),()=>toast("No se pudo copiar"));}
-function importar(texto){try{const x=JSON.parse(texto);if(x.version!==1||!Array.isArray(x.paginas))throw 0;
-  E={version:1,sitio:x.sitio||{},contacto:x.contacto||{},redes:x.redes||[],menu:x.menu||[],apariencia:x.apariencia||{modo:"auto"},noticias:x.noticias||[],galeria:x.galeria||[],ia:x.ia&&typeof x.ia==="object"?x.ia:{},articulos:Array.isArray(x.articulos)?x.articulos:[],
+function desdeEncargo(x){if(!x||x.version!==1||!Array.isArray(x.paginas))return null;
+  return {version:1,sitio:x.sitio||{},contacto:x.contacto||{},redes:x.redes||[],menu:x.menu||[],apariencia:x.apariencia||{modo:"auto"},noticias:x.noticias||[],galeria:x.galeria||[],ia:x.ia&&typeof x.ia==="object"?x.ia:{},articulos:Array.isArray(x.articulos)?x.articulos:[],
     paginas:x.paginas.map(p=>({nombre:p.nombre,titulo:p.titulo||"",descripcion:p.descripcion||"",palabra_clave:p.palabra_clave||"",
-      componentes:(p.componentes||[]).filter(c=>D.componentes[c.tipo]).map(({tipo,...datos})=>({tipo,datos}))}))};guardar();ir("negocio");toast("Encargo abierto");}
-  catch(e){toast("Ese archivo no es un encargo.json válido");}}
+      componentes:(p.componentes||[]).filter(c=>D.componentes[c.tipo]).map(({tipo,...datos})=>({tipo,datos}))}))};}
+function importar(texto){let x=null;try{x=desdeEncargo(JSON.parse(texto));}catch(e){}
+  if(!x){toast("Ese archivo no es un encargo.json válido");return;}E=x;guardar();ir("negocio");toast("Encargo abierto");}
 document.getElementById("exportar").addEventListener("click",exportar);
 document.getElementById("importar").addEventListener("click",()=>document.getElementById("archivo").click());
 document.getElementById("archivo").addEventListener("change",e=>{const f=e.target.files[0];if(f)f.text().then(importar);e.target.value="";});

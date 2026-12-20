@@ -4,6 +4,7 @@
   python -m generador_php proponer "descripción de la página"
   python -m generador_php validar /ruta/proyecto/config/sitio.json
   python -m generador_php encargo > ENCARGO.md         plantilla en blanco para el diseñador
+  python -m generador_php iniciar /ruta/proyecto         primera vez: encargo.json en blanco y su editor
   python -m generador_php editor-encargo /ruta/proyecto  editor visual (editor-encargo.html) para el diseñador
   python -m generador_php revisar-encargo encargo.json  qué falta y qué imágenes hay que entregar (o ENCARGO.md)
   python -m generador_php revisar-contenido /ruta/proyecto   artículos y galería
@@ -44,6 +45,10 @@ elif len(sys.argv) > 2 and sys.argv[1] == "validar":
 elif len(sys.argv) > 1 and sys.argv[1] == "encargo":
     from .encargo import plantilla_encargo
     sys.stdout.write(plantilla_encargo())
+elif len(sys.argv) > 2 and sys.argv[1] == "iniciar":
+    from pathlib import Path
+    from .encargo_visual import iniciar_encargo
+    print(json.dumps(iniciar_encargo(str(Path(sys.argv[2]).resolve())), ensure_ascii=False, indent=2))
 elif len(sys.argv) > 2 and sys.argv[1] == "editor-encargo":
     from pathlib import Path
     from .encargo_visual import crear_editor
