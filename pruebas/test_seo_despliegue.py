@@ -1,6 +1,7 @@
 """SEO en todas las páginas, carpetas de contenido y despliegue al hosting (simulado con una carpeta)."""
 
 import json
+import os
 import re
 import subprocess
 import sys
@@ -191,6 +192,15 @@ class PruebasSeo(unittest.TestCase):
         for c in ("logo", "portada", "galeria", "noticias", "productos"):
             self.assertTrue((self.base / f"public/assets/img/{c}").is_dir(), c)
         self.assertIn("public/assets/img/galeria/", self.res["carpetas_de_contenido"])
+
+    def test_lanzadores_para_ver_la_web(self) -> None:
+        cmd = (self.base / "ver-web.cmd").read_bytes()
+        self.assertIn(b"\r\n", cmd)  # el .cmd con saltos de línea de Windows
+        self.assertIn(b"-S localhost:8000 -t public", cmd)
+        self.assertIn(b"C:\\xampp\\php\\php.exe", cmd)
+        mac = self.base / "ver-web.command"
+        self.assertTrue(os.access(mac, os.X_OK))
+        self.assertNotIn(b"\r", mac.read_bytes())
 
 
 class PruebasDespliegue(unittest.TestCase):

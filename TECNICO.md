@@ -178,6 +178,7 @@ marino, esmeralda, terracota, lavanda, coral, oliva, pizarra, oro, ciruela, ment
 ## Qué genera
 
 ```
+ver-web.cmd, ver-web.command   lanzadores de php -S localhost:8000 -t public (Windows; macOS y Linux)
 config/sitio.json          LO ÚNICO QUE SE EDITA: datos, contacto, menú, noticias, galería, apariencia y páginas
 config/sitio.schema.json   esquema para el editor;  config/LEEME.md  el estándar
 public/index.php           tres líneas: pinta paginas.index del JSON (una por página)
@@ -191,6 +192,10 @@ datos/                     envíos de formularios
 ```
 
 `config/`, `src/` y `datos/` llevan un `.htaccess` que impide servirlos; el `DocumentRoot` es `public/`. Otra ubicación del JSON: variable `GENERADORWEB_CONFIG`.
+
+## PHP en local
+
+Las webs necesitan PHP 8.1 o superior con `mbstring`. Instalación paso a paso en el [README](README.md#5-ver-tu-web-en-el-ordenador): `winget install PHP.PHP.8.4` o XAMPP en Windows, `brew install php` en macOS y `apt install php-cli php-mbstring` en Debian y Ubuntu. `ver-web.cmd` busca `php` en el PATH y después en `C:\xampp\php\php.exe`. Si a ese PHP le falta `mbstring` (el ZIP oficial y winget no traen `php.ini`), lo arranca con `-d extension_dir=<carpeta de php>\ext -d extension=mbstring`, así que no hace falta tocar `php.ini`. A mano: `php -S localhost:8000 -t public`.
 
 ## Ver la muestra sin servidor
 

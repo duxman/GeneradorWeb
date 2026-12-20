@@ -16,4 +16,4 @@ generador-php-mcp = "generador_php.servidor:main"
 packages = ["generador_php"]
 
 [tool.setuptools.package-data]
-generador_php = ["ESTANDAR.md", "plantillas/*.php", "plantillas/componentes/*.php", "plantillas/css/*.css", "plantillas/css/gamas/*.css", "plantillas/css/estilos/*.css", "plantillas/js/*.js", "plantillas/despliegue/*", "plantillas/encargo/*.html"]
+generador_php = ["ESTANDAR.md", "plantillas/*.php", "plantillas/componentes/*.php", "plantillas/css/*.css", "plantillas/css/gamas/*.css", "plantillas/css/estilos/*.css", "plantillas/js/*.js", "plantillas/despliegue/*", "plantillas/local/*", "plantillas/encargo/*.html"]

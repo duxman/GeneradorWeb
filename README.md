@@ -98,14 +98,69 @@ También puede **retocar una foto tuya**: dile, por ejemplo, «retoca la foto de
 
 ## 5. Ver tu web en el ordenador
 
-Las webs que crea GeneradorWeb usan PHP, el lenguaje que tienen casi todos los hostings. Para verla en tu ordenador antes de subirla:
+Las webs que crea GeneradorWeb usan **PHP**, el lenguaje que tienen casi todos los hostings. Para verlas en tu ordenador antes de subirlas, hay que instalar PHP **una sola vez**. Hace falta la versión 8.1 o más nueva.
 
-- **Lo más fácil:** pídeselo al asistente: «arranca la web para verla». Después abre en tu navegador la dirección que te dé, normalmente http://localhost:8000.
-- Si te dice que falta PHP:
-  - **Windows:** instala [XAMPP](https://www.apachefriends.org), que trae PHP, y vuelve a pedírselo.
-  - **Mac:** pídele al asistente que te ayude a instalar PHP.
+### Instalar PHP en Windows
 
-Para ver ejemplos ya hechos, abre la carpeta `ejemplos`. Hay cinco webs de prueba: panadería, abogados, electricistas, juguetería y taller. El archivo [ejemplos/LEEME.md](ejemplos/LEEME.md) explica cómo abrirlas.
+Elige **una** de estas dos formas.
+
+**Forma 1: con winget (recomendada, sin instalar nada más)**
+
+1. Pulsa la tecla Windows, escribe `cmd` y abre **Símbolo del sistema**.
+2. Escribe esto y pulsa Intro:
+   ```
+   winget install PHP.PHP.8.4
+   ```
+   Si te pregunta si aceptas las condiciones, escribe `Y` y pulsa Intro.
+3. **Cierra esa ventana** y abre otra nueva (si no, no encontrará PHP).
+4. Para comprobarlo, escribe `php -v` y pulsa Intro. Debe salir algo como «PHP 8.4…».
+
+Si sale «winget no se reconoce», tu Windows no lo trae: usa la forma 2.
+
+**Forma 2: con XAMPP (un instalador con ventanas)**
+
+1. Descarga XAMPP para Windows de [apachefriends.org](https://www.apachefriends.org).
+2. Instálalo con las opciones que vienen marcadas, **en la carpeta que propone (`C:\xampp`)**.
+3. No hace falta abrir el panel de XAMPP ni arrancar nada: GeneradorWeb solo usa su PHP.
+
+### Instalar PHP en Mac
+
+1. Instala **Homebrew**, el instalador de programas más usado en Mac. Entra en [brew.sh](https://brew.sh), copia la línea que aparece en la página, pégala en la app **Terminal** y pulsa Intro. Te pedirá la contraseña de tu Mac: al escribirla no se ve, es normal.
+2. Cuando acabe, escribe en la Terminal:
+   ```
+   brew install php
+   ```
+3. Para comprobarlo, escribe `php -v`. Debe salir algo como «PHP 8…».
+
+### Instalar PHP en Linux (Ubuntu, Debian)
+
+```
+sudo apt install php-cli php-mbstring
+```
+
+### Ver la web
+
+En la carpeta de cada web, GeneradorWeb deja un archivo que la abre:
+
+- **Windows:** doble clic en **`ver-web.cmd`**.
+- **Mac:** doble clic en **`ver-web.command`**. La primera vez, si el Mac no te deja abrirlo, haz clic derecho sobre el archivo, elige **Abrir** y confírmalo.
+- **Linux:** en la carpeta de la web, escribe `sh ver-web.command`.
+
+Se abre una ventana negra y, a los dos segundos, tu navegador con la web en **http://localhost:8000**. Mientras esa ventana esté abierta, la web funciona: cambia algo, recarga el navegador y lo verás. Para pararla, **cierra la ventana negra**.
+
+También puedes pedírselo al asistente: «arranca la web para verla».
+
+Para ver los ejemplos ya hechos, entra en la carpeta `ejemplos`. Hay cinco webs de prueba: panadería, abogados, electricistas, juguetería y taller. Cada una tiene su `ver-web.cmd` y su `ver-web.command`. Más detalles en [ejemplos/LEEME.md](ejemplos/LEEME.md).
+
+### Si la web no se ve
+
+| Qué ves | Qué hacer |
+|---|---|
+| «No encuentro PHP en este ordenador» | Instala PHP como se explica arriba. Si usaste winget, cierra todas las ventanas y vuelve a probar. |
+| «Le falta la extensión mbstring» | En Linux: `sudo apt install php-mbstring`. En Windows, instala con XAMPP (forma 2). |
+| «Address already in use» o «Failed to listen» | Ya tienes otra web abierta. Cierra la otra ventana negra y vuelve a probar. |
+| El navegador dice que no puede conectar | Espera unos segundos y recarga. Si sigue igual, mira qué pone la ventana negra. |
+| Windows pregunta si permites el acceso a la red | Pulsa **Permitir**. La web solo se ve desde tu ordenador. |
 
 ---
 
@@ -158,7 +213,7 @@ Te pide el texto o la foto, te dice dónde dejarla y la añade a la web.
 | Abro el editor y no salen mis datos | Comprueba que guardaste `encargo.json` en la carpeta de la web y pide al asistente «actualiza el editor del encargo». |
 | El asistente no conoce `/GeneradorWeb` | Cierra el asistente del todo y vuelve a abrirlo. Si sigue igual, repite la instalación. |
 | Las fotos salen de ejemplo aunque pedí IA | Falta la clave. Activa la IA (apartado 8) y reinicia el asistente. |
-| La web no se ve en el navegador | Falta PHP (apartado 5). |
+| La web no se ve en el navegador | Mira «Si la web no se ve» en el apartado 5. |
 | Algo de la web no te gusta | Díselo al asistente con tus palabras: «la portada es muy sosa», «quiero el menú centrado»… |
 
 ---
@@ -170,5 +225,7 @@ Te pide el texto o la foto, te dice dónde dejarla y la añade a la web.
 - **Estilo:** la forma de la web: letras, bordes, espaciado. Hay 12.
 - **Gama:** los colores de la web. Hay 12, cada una con modo claro y oscuro.
 - **Componente o sección:** cada bloque de la página: portada, noticias, galería, preguntas frecuentes, contacto con mapa…
+- **PHP:** el lenguaje en el que están hechas las webs. Lo tienen casi todos los hostings; en tu ordenador se instala una vez para verlas.
+- **localhost:** la dirección de tu propio ordenador. http://localhost:8000 solo funciona en tu ordenador, mientras la ventana negra esté abierta.
 - **Hosting:** la empresa donde se aloja tu web para que se vea en internet.
 - **Clave (API key):** la contraseña que te da OpenRouter para crear fotos con IA. Es personal: no la compartas ni la pegues en el chat.

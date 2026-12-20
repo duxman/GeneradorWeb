@@ -313,6 +313,9 @@ def generar_pagina(
     for privada in ("src", "datos", "config", "contenido"):
         w.texto(HTACCESS_PRIVADO, f"{privada}/.htaccess")
     w.copiar(Path(__file__).parent / "ESTANDAR.md", "config/LEEME.md", siempre=True)
+    for f in ("ver-web.cmd", "ver-web.command"):  # doble clic (Windows, macOS) para ver la web con php -S
+        w.copiar(PLANTILLAS / "local" / f, f, siempre=True)
+    (base / "ver-web.command").chmod(0o755)
     for c in CARPETAS_CONTENIDO:
         w.texto("", f"public/assets/img/{c}/.gitkeep")
     w.texto("", "public/assets/docs/.gitkeep")
@@ -338,6 +341,7 @@ def generar_pagina(
         "avisos": avisos,
         "seo": seo,
         "carpetas_de_contenido": [f"public/assets/img/{c}/" for c in CARPETAS_CONTENIDO] + ["public/assets/docs/"],
-        "probar": f"php -S localhost:8000 -t {base / 'public'}  y abre http://localhost:8000/{nombre}.php",
+        "probar": f"Doble clic en ver-web.cmd (Windows) o ver-web.command (macOS; en Linux sh ver-web.command); o php -S localhost:8000 -t {base / 'public'}"
+                  f" y abre http://localhost:8000/{nombre}.php",
         "apache": f"DocumentRoot debe apuntar a {base / 'public'}; config/, src/ y datos/ quedan fuera.",
     }

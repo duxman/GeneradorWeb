@@ -29,7 +29,7 @@ Petición del usuario: $ARGUMENTS
 6. Rellena los datos de cada componente con textos acordes al contexto (`listar_componentes` con `destino` da los esquemas). Sin imágenes reales, el generador pone unas de ejemplo.
 7. SEO y posicionamiento: pasa `contexto.palabra_clave` y da a cada página un título de hasta 60 caracteres y una descripción de 70 a 160. Pregunta a quién va dirigida la web (`datos.sitio.alcance`: nivel local, comarcal, provincial, regional, nacional o internacional, y la zona) y ajusta títulos, descripciones y palabras clave a ese alcance: con la zona si es local o provincial, sin limitarse a una ciudad si es nacional.
 8. Llama a `generar_pagina` con `destino` = la raíz del proyecto (ruta absoluta), el `estilo` y la `gama` elegidos. No uses `sobrescribir` sin preguntar. Para otra página del mismo sitio, usa otro `nombre`: se añade al mismo JSON. Corrige lo que salga en `seo`.
-9. Di qué se escribió, el estilo y la gama, cómo probarla (`php -S localhost:8000 -t public`) y recuerda tres cosas:
+9. Di qué se escribió, el estilo y la gama, cómo verla: doble clic en `ver-web.cmd` (Windows) o `ver-web.command` (Mac); si no tiene PHP, que siga el apartado 5 del README de GeneradorWeb (o arráncala tú con `php -S localhost:8000 -t public`) y recuerda tres cosas:
    - para cambiar la web solo se edita `config/sitio.json` (estándar en `config/LEEME.md`);
    - las imágenes van en las carpetas de `public/assets/img/`;
    - los componentes propios están en `src/componentes_propios/`.
