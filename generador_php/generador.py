@@ -12,18 +12,45 @@ from typing import Any
 
 from .componentes import CATALOGO, ErrorComponente, catalogo_publico, validar
 from .config import ErrorConfig, esquema_json, nueva_config, subir_datos_generales, validar_config
+from .seo import revisar_seo
 from .imagenes import MOTIVOS, N_POR_MOTIVO, escribir as escribir_imagenes
 from .recetas import ESTILOS, GAMAS
 
 PLANTILLAS = Path(__file__).parent / "plantillas"
 _NOMBRE = re.compile(r"^[a-z0-9][a-z0-9-]{0,60}$")
 
-HTACCESS_PUBLICO = """# Generado por generador-php
+HTACCESS_PUBLICO = """# Generado por GeneradorWeb
 Options -Indexes
 <FilesMatch "^\\.">
     Require all denied
 </FilesMatch>
+
+# robots.txt y sitemap.xml salen de config/sitio.json
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^robots\\.txt$ robots.php [L]
+    RewriteRule ^sitemap\\.xml$ sitemap.php [L]
+</IfModule>
+
+# Caché del navegador para estilos, scripts e imágenes (velocidad, que también cuenta para el posicionamiento)
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType text/css "access plus 1 month"
+    ExpiresByType application/javascript "access plus 1 month"
+    ExpiresByType text/javascript "access plus 1 month"
+    ExpiresByType image/svg+xml "access plus 1 month"
+    ExpiresByType image/jpeg "access plus 1 month"
+    ExpiresByType image/png "access plus 1 month"
+    ExpiresByType image/webp "access plus 1 month"
+</IfModule>
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/css application/javascript text/javascript image/svg+xml application/xml text/plain
+</IfModule>
 """
+CARPETAS_CONTENIDO = ("logo", "portada", "galeria", "noticias", "productos", "equipo")
+REQUIERE = ("require is_file(__DIR__ . '/../src/web.php')\n"
+            "    ? __DIR__ . '/../src/web.php'\n"
+            "    : __DIR__ . '/_privado/src/web.php'; // hosting sin carpetas fuera de public_html\n")
 HTACCESS_PRIVADO = "# Carpeta privada: Apache no debe servirla nunca.\nRequire all denied\n"
 
 CONTEXTO_ESQUEMA = {
@@ -34,6 +61,7 @@ CONTEXTO_ESQUEMA = {
         "publico": {"type": "string", "description": "a quién va dirigida (opcional)"},
         "tono": {"type": "string", "description": "cercano, formal, juvenil... (opcional)"},
         "idioma": {"type": "string", "description": "código de idioma, por defecto es"},
+        "palabra_clave": {"type": "string", "description": "lo que buscaría un cliente para llegar a esta página (SEO)"},
         "motivo": {"type": "string", "enum": list(MOTIVOS),
                    "description": "dibujo de las imágenes de ejemplo; cada componente puede llevar el suyo con 'motivo'"},
     },
@@ -145,8 +173,8 @@ def construir_config(contexto: dict[str, Any], componentes: list[Any], gama: str
         ej = _Ejemplos(gama)
         secciones = _secciones(componentes, contexto, ej)
         subir_datos_generales(cfg, secciones)
-        cfg["paginas"][nombre] = {"titulo": titulo or contexto["sitio"], "descripcion": contexto["descripcion"],
-                                  "secciones": secciones}
+        cfg["paginas"][nombre] = {"titulo": titulo or cfg["sitio"].get("titulo") or contexto["sitio"], "descripcion": contexto["descripcion"],
+                                  "palabra_clave": contexto.get("palabra_clave", ""), "secciones": secciones}
         validar_config(cfg)
     except ErrorConfig as err:
         raise ErrorPagina(str(err)) from err
@@ -162,9 +190,14 @@ def stub_php(nombre: str) -> str:
         "<?php\n\ndeclare(strict_types=1);\n\n"
         f"// Página \"{nombre}\". Su contenido está en config/sitio.json, en paginas.{nombre}:\n"
         "// para cambiar la web se edita ese JSON, no este archivo.\n"
-        "require __DIR__ . '/../src/web.php';\n\n"
-        f"pintar_pagina('{nombre}');\n"
+        + REQUIERE + "\n"
+        f"pintar_pagina('{nombre}', __DIR__);\n"
     )
+
+
+def stub_especial(funcion: str, que: str) -> str:
+    return ("<?php\n\ndeclare(strict_types=1);\n\n"
+            f"// {que}, generado desde config/sitio.json.\n" + REQUIERE + f"\n{funcion}();\n")
 
 
 # ---------------------------------------------------------------- escritura
@@ -257,6 +290,11 @@ def generar_pagina(
     for privada in ("src", "datos", "config"):
         w.texto(HTACCESS_PRIVADO, f"{privada}/.htaccess")
     w.copiar(Path(__file__).parent / "ESTANDAR.md", "config/LEEME.md", siempre=True)
+    for c in CARPETAS_CONTENIDO:
+        w.texto("", f"public/assets/img/{c}/.gitkeep")
+    w.texto("", "public/assets/docs/.gitkeep")
+    w.escribir(stub_especial("pintar_robots", "robots.txt"), "public/robots.php")
+    w.escribir(stub_especial("pintar_sitemap", "sitemap.xml"), "public/sitemap.php")
     w.escribir(json_bonito(esquema_json()), "config/sitio.schema.json")
     w.escribir(json_bonito(cfg), "config/sitio.json")
     pagina = base / "public" / f"{nombre}.php"
@@ -265,6 +303,7 @@ def generar_pagina(
     avisos = ["Para cambiar la web edita config/sitio.json (ver config/LEEME.md). Las páginas PHP no se tocan."]
     if motivos:
         avisos.append("Hay imágenes de ejemplo (assets/img/ejemplo-*.svg): cámbialas en el JSON por las reales.")
+    seo = revisar_seo(cfg)
     if actual is not None:
         avisos.append("La página se añadió a la configuración que ya había; se mantuvieron sus datos y su apariencia.")
     return {
@@ -272,6 +311,8 @@ def generar_pagina(
         "config": str(ruta_cfg),
         "archivos_escritos": w.escritos,
         "avisos": avisos,
+        "seo": seo,
+        "carpetas_de_contenido": [f"public/assets/img/{c}/" for c in CARPETAS_CONTENIDO] + ["public/assets/docs/"],
         "probar": f"php -S localhost:8000 -t {base / 'public'}  y abre http://localhost:8000/{nombre}.php",
         "apache": f"DocumentRoot debe apuntar a {base / 'public'}; config/, src/ y datos/ quedan fuera.",
     }

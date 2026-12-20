@@ -16,6 +16,11 @@ from .componentes import CATALOGO, ENLACE, IMAGEN, LISTA, OBJ, T, ErrorComponent
 from .recetas import ESTILOS, GAMAS
 
 VERSION = 1
+TIPOS_NEGOCIO = ["Organization", "LocalBusiness", "Store", "OnlineStore", "Restaurant", "Bakery", "CafeOrCoffeeShop",
+                 "BeautySalon", "HairSalon", "BookStore", "JewelryStore", "ToyStore", "HardwareStore", "ClothingStore",
+                 "ProfessionalService", "AccountingService", "LegalService", "HomeAndConstructionBusiness",
+                 "FoodEstablishment", "NewsMediaOrganization", "EducationalOrganization", "MedicalBusiness",
+                 "LodgingBusiness", "SportsActivityLocation", "AutomotiveBusiness", "TravelAgency"]
 NOMBRE_PAGINA = re.compile(r"^[a-z0-9][a-z0-9-]{0,60}$")
 NOMBRE_CAMPO = re.compile(r"^[a-z][a-z0-9_]{0,40}$")
 
@@ -42,9 +47,16 @@ BLOQUES: dict[str, Any] = {
         "descripcion": T("de qué va el proyecto; sale en la portada y en buscadores"),
         "idioma": T("código de idioma, por defecto es"),
         "logo": IMAGEN,
+        "url": T("dirección pública de la web, https://midominio.es (para canónicas, sitemap y redes)",
+                 pattern=r"^(https?://[^\s\"<>]+)?$"),
+        "imagen_social": T("imagen al compartir en redes, 1200x630 (assets/img/social.jpg)"),
+        "favicon": T("icono de la pestaña (assets/img/logo/favicon.png)"),
+        "tipo": {"type": "string", "enum": TIPOS_NEGOCIO, "description": "tipo schema.org del negocio, para buscadores"},
+        "rango_precios": T("para la ficha del negocio en buscadores: €, €€, €€€"),
     }, ["nombre"]),
     "contacto": OBJ({
-        "telefono": T(), "correo": T(), "direccion": T(), "horario": HORARIO,
+        "telefono": T(), "correo": T(), "direccion": T("calle y número"), "localidad": T(), "codigo_postal": T(),
+        "provincia": T(), "pais": T("código de país, por defecto ES"), "horario": HORARIO,
         "imagen": T("foto del local o plano (opcional)"),
     }),
     "redes": LISTA(ENLACE),
@@ -59,7 +71,14 @@ BLOQUES: dict[str, Any] = {
     "paginas": {"type": "object", "description": "clave = nombre del archivo en public/ (index, contacto...)"},
 }
 OBLIGATORIOS = ["version", "sitio", "paginas"]
-PAGINA = OBJ({"titulo": T(), "descripcion": T(), "secciones": LISTA({"type": "object"}, 1)}, ["secciones"])
+PAGINA = OBJ({
+    "titulo": T("título para buscadores, hasta 60 caracteres"),
+    "descripcion": T("resumen para buscadores, entre 70 y 160 caracteres"),
+    "palabra_clave": T("lo que buscaría un cliente para llegar aquí, p. ej. 'panadería en Huesca'"),
+    "imagen": T("imagen al compartir esta página en redes"),
+    "indexar": {"type": "boolean", "description": "false para que los buscadores no la muestren (aviso legal, gracias...)"},
+    "secciones": LISTA({"type": "object"}, 1),
+}, ["secciones"])
 
 
 class ErrorConfig(ValueError):
@@ -178,13 +197,15 @@ def nueva_config(contexto: dict[str, Any], estilo: str, gama: str, datos: dict[s
     """Esqueleto de config/sitio.json a partir del contexto y de los datos generales que se tengan."""
     datos = copy.deepcopy(datos or {})
     sitio = {"nombre": contexto["sitio"], "titulo": contexto["sitio"], "descripcion": contexto["descripcion"],
-             "idioma": contexto.get("idioma") or "es", "logo": ""}
+             "idioma": contexto.get("idioma") or "es", "logo": "", "url": "", "imagen_social": "", "favicon": "",
+             "tipo": "Organization"}
     sitio.update(datos.pop("sitio", {}) or {})
     cfg: dict[str, Any] = {
         "$schema": "./sitio.schema.json",
         "version": VERSION,
         "sitio": sitio,
-        "contacto": {"telefono": "", "correo": "", "direccion": "", "horario": []},
+        "contacto": {"telefono": "", "correo": "", "direccion": "", "localidad": "", "codigo_postal": "",
+                     "provincia": "", "pais": "ES", "horario": []},
         "redes": [],
         "menu": [],
         "apariencia": {"estilo": estilo, "gama": gama, "modo": "auto"},

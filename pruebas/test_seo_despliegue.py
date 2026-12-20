@@ -1,0 +1,166 @@
+"""SEO en todas las páginas, carpetas de contenido y despliegue al hosting (simulado con una carpeta)."""
+
+import json
+import re
+import subprocess
+import sys
+import tempfile
+import unittest
+import urllib.request
+from pathlib import Path
+
+RAIZ = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(RAIZ))
+sys.path.insert(0, str(RAIZ / "pruebas"))
+
+from generador_php.despliegue import ErrorDespliegue, preparar_despliegue  # noqa: E402
+from generador_php.generador import generar_pagina  # noqa: E402
+from generador_php.seo import revisar_seo  # noqa: E402
+from test_config import puerto_libre  # noqa: E402
+
+CTX = {"sitio": "Panadería Lola", "descripcion": "Panadería en Huesca: pan de masa madre, bollería artesana y tartas por encargo en el centro.",
+       "palabra_clave": "panadería en Huesca"}
+DATOS = {
+    "sitio": {"url": "https://panaderialola.es", "tipo": "Bakery", "titulo": "Panadería en Huesca", "logo": "assets/img/logo/logo.svg"},
+    "contacto": {"telefono": "+34 974 000 000", "direccion": "C/ Mayor 1", "localidad": "Huesca", "codigo_postal": "22001",
+                 "horario": [{"dias": "Lunes a sábado", "horas": "7:30 a 14:00", "schema": "Mo-Sa 07:30-14:00"}]},
+    "redes": [{"texto": "Instagram", "url": "https://instagram.com/lola"}],
+}
+SECCIONES = [
+    {"tipo": "cabecera"},
+    {"tipo": "portada", "titulo": "Panadería en Huesca con masa madre"},
+    {"tipo": "faq", "titulo": "Preguntas", "elementos": [{"pregunta": "¿Hacéis pan sin gluten? </script>", "respuesta": "Sí, por encargo."}]},
+    {"tipo": "pie"},
+]
+
+
+def php(base: Path, archivo: str) -> str:
+    r = subprocess.run(["php", f"public/{archivo}"], capture_output=True, text=True, cwd=base)
+    assert r.returncode == 0, r.stderr
+    return r.stdout
+
+
+def ld(html: str) -> list:
+    bloques = re.findall(r'<script type="application/ld\+json">(.*?)</script>', html, re.S)
+    assert len(bloques) == 1, bloques
+    return json.loads(bloques[0])["@graph"]
+
+
+class PruebasSeo(unittest.TestCase):
+    def setUp(self) -> None:
+        self.base = Path(tempfile.mkdtemp())
+        self.res = generar_pagina(CTX, SECCIONES, str(self.base), "terracota", estilo="amable", datos=DATOS)
+
+    def test_cabecera_seo_completa(self) -> None:
+        html = php(self.base, "index.php")
+        self.assertIn('<link rel="canonical" href="https://panaderialola.es/">', html)
+        self.assertIn('<meta property="og:title" content="Panadería en Huesca">', html)
+        self.assertIn('<meta property="og:image" content="https://panaderialola.es/assets/img/logo/logo.svg">', html)
+        self.assertIn('<meta name="robots" content="index, follow', html)
+        self.assertIn('<meta property="og:locale" content="es_ES">', html)
+        self.assertEqual(html.count("<h1"), 1)
+        grafo = ld(html)
+        negocio = grafo[0]
+        self.assertEqual(negocio["@type"], "Bakery")
+        self.assertEqual(negocio["address"]["postalCode"], "22001")
+        self.assertEqual(negocio["openingHours"], ["Mo-Sa 07:30-14:00"])
+        self.assertEqual(negocio["sameAs"], ["https://instagram.com/lola"])
+        self.assertIn("FAQPage", [g["@type"] for g in grafo])
+        self.assertNotIn("</script>", re.search(r'ld\+json">(.*?)</script>', html, re.S).group(1))
+
+    def test_pagina_sin_portada_tiene_h1_y_noindex(self) -> None:
+        generar_pagina({"sitio": "x", "descripcion": "Aviso legal"}, [{"tipo": "texto", "parrafos": ["Texto legal."]}],
+                       str(self.base), nombre="aviso-legal", titulo="Aviso legal")
+        cfg = json.loads((self.base / "config/sitio.json").read_text())
+        cfg["paginas"]["aviso-legal"]["indexar"] = False
+        (self.base / "config/sitio.json").write_text(json.dumps(cfg, ensure_ascii=False))
+        html = php(self.base, "aviso-legal.php")
+        self.assertIn('<h1 class="ui-oculto">Aviso legal</h1>', html)
+        self.assertIn('content="noindex, follow"', html)
+        self.assertIn("https://panaderialola.es/aviso-legal.php", html)
+        mapa = php(self.base, "sitemap.php")
+        self.assertIn("<loc>https://panaderialola.es/</loc>", mapa)
+        self.assertNotIn("aviso-legal", mapa)
+        self.assertIn("Sitemap: https://panaderialola.es/sitemap.xml", php(self.base, "robots.php"))
+
+    def test_revision_de_posicionamiento(self) -> None:
+        avisos = " ".join(self.res["seo"])
+        self.assertNotIn("sitio.url", avisos)
+        self.assertNotIn("palabra clave «panadería en Huesca» no aparece en", avisos)
+        sin_nada = generar_pagina({"sitio": "Lola", "descripcion": "Pan"}, [{"tipo": "portada"}], tempfile.mkdtemp())["seo"]
+        texto = " ".join(sin_nada)
+        for esperado in ("sitio.url", "palabra_clave", "descripcion: tiene", "poco texto", "redes"):
+            self.assertIn(esperado, texto)
+
+    def test_carpetas_de_contenido(self) -> None:
+        for c in ("logo", "portada", "galeria", "noticias", "productos"):
+            self.assertTrue((self.base / f"public/assets/img/{c}").is_dir(), c)
+        self.assertIn("public/assets/img/galeria/", self.res["carpetas_de_contenido"])
+
+
+class PruebasDespliegue(unittest.TestCase):
+    def setUp(self) -> None:
+        self.base = Path(tempfile.mkdtemp())
+        generar_pagina(CTX, SECCIONES + [{"tipo": "formulario", "campos": [{"nombre": "nombre", "etiqueta": "Nombre"}]}],
+                       str(self.base), "terracota", datos=DATOS)
+        (self.base / "datos/index-formulario-1.jsonl").write_text('{"privado": 1}\n')
+        self.hosting = Path(tempfile.mkdtemp())
+
+    def desplegar(self, *args: str) -> subprocess.CompletedProcess:
+        return subprocess.run([sys.executable, "desplegar.py", *args], capture_output=True, text=True, cwd=self.base)
+
+    def servir(self, publica: Path) -> str:
+        puerto = puerto_libre()
+        srv = subprocess.Popen(["php", "-S", f"127.0.0.1:{puerto}", "-t", str(publica)],
+                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        try:
+            for _ in range(50):
+                try:
+                    return urllib.request.urlopen(f"http://127.0.0.1:{puerto}/index.php").read().decode()
+                except OSError:
+                    import time
+                    time.sleep(0.1)
+            raise AssertionError("php -S no responde")
+        finally:
+            srv.terminate()
+            srv.wait()
+
+    def test_no_prepara_sin_datos_o_con_json_roto(self) -> None:
+        with self.assertRaises(ErrorDespliegue):
+            preparar_despliegue(str(self.base), "ftp.x.es", "")
+        with self.assertRaises(ErrorDespliegue):
+            preparar_despliegue(str(self.base), "ftp.x.es\nmal", "u")
+        (self.base / "config/sitio.json").write_text("{")
+        with self.assertRaises(ErrorDespliegue):
+            preparar_despliegue(str(self.base), "ftp.x.es", "u")
+
+    def test_modo_fuera(self) -> None:
+        res = preparar_despliegue(str(self.base), str(self.hosting), protocolo="carpeta")
+        for f in ("desplegar.py", "desplegar.cmd", "desplegar.sh", "despliegue.ini"):
+            self.assertTrue((self.base / f).exists(), f)
+        self.assertIn("despliegue.ini", (self.base / ".gitignore").read_text())
+        self.assertIn("No se ha subido nada", res["nota"])
+        sim = self.desplegar("--simular")
+        self.assertEqual(sim.returncode, 0, sim.stderr)
+        self.assertIn("public/index.php -> public_html/index.php", sim.stdout)
+        self.assertIn("config/sitio.json -> config/sitio.json", sim.stdout)
+        self.assertFalse((self.hosting / "public_html").exists())
+        r = self.desplegar("--si")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertTrue((self.hosting / "config/sitio.json").exists())
+        self.assertFalse((self.hosting / "public_html/config").exists())
+        self.assertFalse((self.hosting / "datos/index-formulario-1.jsonl").exists())
+        self.assertTrue((self.hosting / "datos/.htaccess").exists())
+        self.assertIn("Panadería en Huesca con masa madre", self.servir(self.hosting / "public_html"))
+
+    def test_modo_dentro(self) -> None:
+        preparar_despliegue(str(self.base), str(self.hosting), protocolo="carpeta", carpeta_publica="www", modo="dentro")
+        r = self.desplegar("--si")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertTrue((self.hosting / "www/_privado/config/sitio.json").exists())
+        self.assertIn("Require all denied", (self.hosting / "www/_privado/.htaccess").read_text())
+        self.assertIn("Panadería en Huesca con masa madre", self.servir(self.hosting / "www"))
+
+
+if __name__ == "__main__":
+    unittest.main()

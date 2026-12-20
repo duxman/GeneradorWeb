@@ -1,4 +1,4 @@
-# GeneradorWeb · generador-php (prototipo 0.4)
+# GeneradorWeb · generador-php (prototipo 0.5)
 
 Servidor MCP que recibe el **contexto de la página** (de qué va, para quién) y la **lista de componentes** elegidos, y escribe una página PHP lista para un servidor LAMP. Funciona con Claude Code, GitHub Copilot (VS Code) y OpenAI Codex: los tres lanzan el servidor por stdio.
 
@@ -35,6 +35,12 @@ Todo lo configurable está en **`config/sitio.json`**, fuera de `public/`: nombr
 
 El estándar (qué hay que aportar, dónde van las imágenes y un ejemplo completo) está en [`generador_php/ESTANDAR.md`](generador_php/ESTANDAR.md), que se copia a cada proyecto como `config/LEEME.md`. Junto al JSON va `sitio.schema.json`, para que VS Code avise y complete al editar. Comprobarlo: `python -m generador_php validar config/sitio.json`.
 
+## SEO, carpetas y despliegue
+
+- **SEO en todas las páginas**: canónica, Open Graph, un solo `h1`, schema.org del negocio (SEO local), FAQ y artículos, `robots.txt` y `sitemap.xml` desde el JSON, caché y compresión. `revisar_seo` (o `validar`) avisa de lo que falta para posicionar: URL, títulos, descripciones, palabra clave por página, datos del negocio local, texto e imágenes.
+- **Carpetas de contenido** creadas al iniciar: `public/assets/img/{logo,portada,galeria,noticias,productos,equipo}` y `public/assets/docs`.
+- **Despliegue**: `preparar_despliegue` crea `desplegar.cmd`, `desplegar.sh`, `desplegar.py` y `despliegue.ini` (sftp, ftps, ftp; sin guardar la contraseña). Lo lanza la persona; `--simular` enseña qué subiría. Modo `fuera` (config/src/datos fuera de `public_html`) o `dentro` (`public_html/_privado`).
+
 ## Herramientas MCP
 
 | Herramienta | Qué hace |
@@ -47,6 +53,8 @@ El estándar (qué hay que aportar, dónde van las imágenes y un ejemplo comple
 | `vista_previa` | Devuelve el `config/sitio.json` que se escribiría, sin escribir nada |
 | `esquema_config` | JSON Schema del estándar de `config/sitio.json` |
 | `validar_config(config)` | Comprueba un `sitio.json` editado a mano |
+| `revisar_seo(config)` | Avisos de SEO y posicionamiento |
+| `preparar_despliegue(destino, servidor, usuario, protocolo, ...)` | Crea los scripts para subir la web al hosting (no sube nada) |
 | `generar_pagina(contexto, componentes, destino, gama, estilo, datos, nombre, ...)` | Escribe la web en el proyecto; con otro `nombre` añade una página al mismo JSON |
 
 `contexto` = `{"sitio", "descripcion", "publico", "tono", "idioma"}` (los dos primeros obligatorios).

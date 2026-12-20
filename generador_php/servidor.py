@@ -21,7 +21,9 @@ except ImportError:  # SDK de MCP 1.x
 
 from .config import ErrorConfig, esquema_json, validar_config
 from .generador import ErrorPagina, construir_config, generar_pagina, listar_componentes, listar_estilos, listar_gamas
+from .despliegue import ErrorDespliegue, preparar_despliegue
 from .propuestas import listar_propuestas
+from .seo import revisar_seo
 from .recetas import proponer
 
 INSTRUCCIONES = """Genera webs PHP para un servidor LAMP a partir de un contexto y una lista de componentes.
@@ -33,6 +35,11 @@ config/sitio.json, fuera de public/: para cambiar la web solo se edita ese JSON 
 4. Pide al usuario los datos generales que falten (teléfono, correo, dirección, horario, redes) y pásalos en 'datos'.
 5. Llama a generar_pagina con destino = la carpeta del proyecto (ruta absoluta). No uses sobrescribir sin preguntar.
    Para otra página del mismo sitio, vuelve a llamarla con otro 'nombre': se añade al mismo JSON.
+6. SEO y posicionamiento: da a cada página titulo, descripcion (70-160 caracteres) y palabra_clave (contexto.palabra_clave),
+   pide la URL pública (datos.sitio.url) y, si es un negocio local, datos.sitio.tipo y la dirección completa.
+   Corrige lo que diga 'seo' en la respuesta o revisar_seo.
+7. Cuando el usuario dé la web por terminada, pídele los datos del hosting y llama a preparar_despliegue.
+   No despliegues tú: subir a producción lo lanza el usuario con desplegar.cmd o desplegar.sh.
 Si la petición necesita algo que ningún componente cubre, dilo en vez de inventarlo."""
 
 mcp = _Servidor("generador-php", instructions=INSTRUCCIONES)
@@ -99,6 +106,34 @@ def _validar_config(config: dict[str, Any]) -> str:
     except ErrorConfig as err:
         raise ToolError(str(err)) from err
     return "correcto"
+
+
+@mcp.tool(name="revisar_seo")
+def _revisar_seo(config: dict[str, Any]) -> list[str]:
+    """Avisos de SEO y posicionamiento de un config/sitio.json (URL, títulos, descripciones, palabra clave, SEO local, imágenes)."""
+    try:
+        validar_config(config)
+    except ErrorConfig as err:
+        raise ToolError(str(err)) from err
+    return revisar_seo(config) or ["Sin avisos."]
+
+
+@mcp.tool(name="preparar_despliegue")
+def _preparar_despliegue(destino: str, servidor: str, usuario: str = "", protocolo: str = "sftp", puerto: int | None = None,
+                         carpeta_publica: str = "public_html", carpeta_privada: str = "", modo: str = "fuera",
+                         sobrescribir: bool = False) -> dict[str, Any]:
+    """Crea desplegar.cmd (Windows), desplegar.sh y desplegar.py con despliegue.ini para subir la web al hosting. No sube nada.
+
+    servidor: host del hosting (ftp.midominio.es). protocolo: sftp (recomendado), ftps, ftp o carpeta (copia local).
+    carpeta_publica: la del hosting que sirve la web (public_html, www, httpdocs...).
+    modo: fuera (config/, src/ y datos/ fuera de la carpeta pública, recomendado) o dentro (en carpeta_publica/_privado
+    protegida, para hostings que no dejan subir nada fuera). La contraseña nunca se guarda: se pide al desplegar.
+    """
+    try:
+        _comprobar_raiz(destino)
+        return preparar_despliegue(destino, servidor, usuario, protocolo, puerto, carpeta_publica, carpeta_privada, modo, sobrescribir)
+    except (ErrorDespliegue, ErrorPagina) as err:
+        raise ToolError(str(err)) from err
 
 
 @mcp.tool(name="vista_previa")

@@ -183,12 +183,233 @@ function preparar_secciones(array $secciones, array $cfg): array
 }
 
 /**
+ * URL absoluta del sitio para una ruta relativa (o '' si no se configuró sitio.url).
+ *
+ * @param array<string, mixed> $cfg Configuración.
+ * @param string $ruta Ruta relativa (assets/img/x.jpg, contacto.php...) o URL https.
+ * @return string
+ */
+function url_absoluta(array $cfg, string $ruta): string
+{
+    if (preg_match('~^https?://~i', $ruta) === 1) {
+        return $ruta;
+    }
+    $base = txt(bloque($cfg, 'sitio'), 'url');
+    if (preg_match('~^https?://[^\s"<>]+$~i', $base) !== 1) {
+        return '';
+    }
+    return rtrim($base, '/') . '/' . ltrim($ruta, '/');
+}
+
+/**
+ * Dirección de una página: index -> raíz del sitio, otra -> otra.php.
+ *
+ * @param string $id Página.
+ * @return string
+ */
+function ruta_pagina(string $id): string
+{
+    return $id === 'index' ? '' : $id . '.php';
+}
+
+/**
+ * Título, descripción, canónica, imagen e indexación de una página.
+ *
+ * @param string $id Página.
+ * @param array<string, mixed> $pagina Datos de la página.
+ * @param array<string, mixed> $cfg Configuración.
+ * @param array<int, string> $tipos Tipos de sección de la página.
+ * @return array<string, mixed>
+ */
+function datos_seo(string $id, array $pagina, array $cfg, array $tipos): array
+{
+    $sitio = bloque($cfg, 'sitio');
+    $nombre = txt($sitio, 'nombre');
+    $t = txt($pagina, 'titulo', txt($sitio, 'titulo', $nombre));
+    $titulo = ($nombre === '' || str_contains(mb_strtolower($t), mb_strtolower($nombre))) ? $t : $t . ' · ' . $nombre;
+    $imagen = txt($pagina, 'imagen', txt($sitio, 'imagen_social', txt($sitio, 'logo')));
+    return [
+        'id' => $id,
+        'titulo' => $titulo,
+        'titulo_corto' => $t,
+        'descripcion' => txt($pagina, 'descripcion', txt($sitio, 'descripcion')),
+        'canonica' => url_absoluta($cfg, ruta_pagina($id)),
+        'imagen' => $imagen !== '' ? url_absoluta($cfg, $imagen) : '',
+        'indexar' => ($pagina['indexar'] ?? true) !== false,
+        'idioma' => txt($sitio, 'idioma', 'es'),
+        'sitio' => $nombre,
+        'favicon' => txt($sitio, 'favicon'),
+        'ld' => datos_estructurados($id, $pagina, $cfg, $tipos),
+    ];
+}
+
+/**
+ * Datos estructurados schema.org (JSON-LD) de la página: el negocio, la web y, según las secciones,
+ * preguntas frecuentes y artículos. Es lo que usan los buscadores para fichas y resultados enriquecidos.
+ *
+ * @param string $id Página.
+ * @param array<string, mixed> $pagina Datos de la página.
+ * @param array<string, mixed> $cfg Configuración.
+ * @param array<int, string> $tipos Tipos de sección.
+ * @return array<int, array<string, mixed>>
+ */
+function datos_estructurados(string $id, array $pagina, array $cfg, array $tipos): array
+{
+    $sitio = bloque($cfg, 'sitio');
+    $c = bloque($cfg, 'contacto');
+    $url = url_absoluta($cfg, '');
+    $negocio = array_filter([
+        '@type' => preg_match('/^[A-Za-z]+$/', txt($sitio, 'tipo')) === 1 ? $sitio['tipo'] : 'Organization',
+        'name' => txt($sitio, 'nombre'),
+        'description' => txt($sitio, 'descripcion'),
+        'url' => $url,
+        'logo' => txt($sitio, 'logo') !== '' ? url_absoluta($cfg, $sitio['logo']) : '',
+        'image' => txt($sitio, 'imagen_social') !== '' ? url_absoluta($cfg, $sitio['imagen_social']) : '',
+        'telephone' => txt($c, 'telefono'),
+        'email' => txt($c, 'correo'),
+        'priceRange' => txt($sitio, 'rango_precios'),
+        'sameAs' => array_values(array_filter(array_map(
+            static fn ($r) => is_array($r) && preg_match('~^https://~', txt($r, 'url')) === 1 ? $r['url'] : '',
+            bloque($cfg, 'redes')
+        ))),
+        'address' => txt($c, 'direccion') === '' ? [] : array_filter([
+            '@type' => 'PostalAddress',
+            'streetAddress' => txt($c, 'direccion'),
+            'addressLocality' => txt($c, 'localidad'),
+            'postalCode' => txt($c, 'codigo_postal'),
+            'addressRegion' => txt($c, 'provincia'),
+            'addressCountry' => txt($c, 'pais', 'ES'),
+        ]),
+        'openingHours' => array_values(array_filter(array_map(
+            static fn ($h) => is_array($h) ? txt($h, 'schema') : '',
+            lista($c, 'horario')
+        ))),
+    ], static fn ($v) => $v !== '' && $v !== []);
+    $grafo = [$negocio];
+    if ($id === 'index' && $url !== '') {
+        $grafo[] = ['@type' => 'WebSite', 'name' => txt($sitio, 'nombre'), 'url' => $url,
+            'inLanguage' => txt($sitio, 'idioma', 'es')];
+    }
+    foreach (lista($pagina, 'secciones') as $s) {
+        if (!is_array($s)) {
+            continue;
+        }
+        if (($s['tipo'] ?? '') === 'faq') {
+            $preguntas = [];
+            foreach (lista($s, 'elementos') as $q) {
+                if (is_array($q) && txt($q, 'pregunta') !== '') {
+                    $preguntas[] = ['@type' => 'Question', 'name' => $q['pregunta'],
+                        'acceptedAnswer' => ['@type' => 'Answer', 'text' => txt($q, 'respuesta')]];
+                }
+            }
+            if ($preguntas) {
+                $grafo[] = ['@type' => 'FAQPage', 'mainEntity' => $preguntas];
+            }
+        }
+        if (($s['tipo'] ?? '') === 'articulo' && txt($s, 'titulo') !== '') {
+            $grafo[] = array_filter([
+                '@type' => 'Article',
+                'headline' => $s['titulo'],
+                'description' => txt($s, 'entradilla'),
+                'datePublished' => txt($s, 'fecha'),
+                'author' => txt($s, 'autor') !== '' ? ['@type' => 'Person', 'name' => $s['autor']] : [],
+                'image' => txt($s, 'imagen') !== '' ? url_absoluta($cfg, $s['imagen']) : '',
+                'publisher' => ['@type' => 'Organization', 'name' => txt($sitio, 'nombre')],
+            ], static fn ($v) => $v !== '' && $v !== []);
+        }
+    }
+    return $grafo;
+}
+
+/**
+ * Imprime las etiquetas de buscadores y redes sociales del <head>.
+ *
+ * @param array<string, mixed> $seo Lo que devuelve datos_seo().
+ * @return void
+ */
+function pintar_meta_seo(array $seo): void
+{
+    $m = static fn (string $atr, string $clave, string $valor): string =>
+        $valor === '' ? '' : '  <meta ' . $atr . '="' . e($clave) . '" content="' . e($valor) . "\">\n";
+    echo $m('name', 'description', $seo['descripcion']);
+    echo $m('name', 'robots', $seo['indexar'] ? 'index, follow, max-image-preview:large' : 'noindex, follow');
+    if ($seo['canonica'] !== '') {
+        echo '  <link rel="canonical" href="' . e($seo['canonica']) . "\">\n";
+    }
+    if ($seo['favicon'] !== '') {
+        echo '  <link rel="icon" href="' . e(url_segura($seo['favicon'])) . "\">\n";
+    }
+    echo $m('property', 'og:type', $seo['id'] === 'index' ? 'website' : 'article');
+    echo $m('property', 'og:site_name', $seo['sitio']);
+    echo $m('property', 'og:title', $seo['titulo_corto']);
+    echo $m('property', 'og:description', $seo['descripcion']);
+    echo $m('property', 'og:url', $seo['canonica']);
+    echo $m('property', 'og:image', $seo['imagen']);
+    echo $m('property', 'og:locale', str_replace('-', '_', $seo['idioma']) === 'es' ? 'es_ES' : str_replace('-', '_', $seo['idioma']));
+    echo $m('name', 'twitter:card', $seo['imagen'] !== '' ? 'summary_large_image' : 'summary');
+    $ld = json_encode(['@context' => 'https://schema.org', '@graph' => $seo['ld']],
+        JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP);
+    if ($ld !== false) {
+        // JSON_HEX_TAG evita que un "</script>" de los datos cierre el bloque.
+        echo '  <script type="application/ld+json">' . $ld . "</script>\n";
+    }
+}
+
+/**
+ * robots.txt: permite todo, protege las carpetas privadas por si acaso y enlaza el mapa del sitio.
+ *
+ * @return void
+ */
+function pintar_robots(): void
+{
+    header('Content-Type: text/plain; charset=utf-8');
+    echo "User-agent: *\nAllow: /\nDisallow: /_privado/\n";
+    try {
+        $mapa = url_absoluta(config(), 'sitemap.xml');
+    } catch (RuntimeException) {
+        $mapa = '';
+    }
+    if ($mapa !== '') {
+        echo "\nSitemap: {$mapa}\n";
+    }
+}
+
+/**
+ * sitemap.xml con las páginas indexables de config/sitio.json. Necesita sitio.url.
+ *
+ * @return void
+ */
+function pintar_sitemap(): void
+{
+    try {
+        $cfg = config();
+    } catch (RuntimeException $e) {
+        error_log('generadorweb: ' . $e->getMessage());
+        http_response_code(500);
+        return;
+    }
+    header('Content-Type: application/xml; charset=utf-8');
+    $fecha = date('Y-m-d', (int) (filemtime(ruta_config()) ?: time()));
+    echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
+    echo '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
+    foreach (bloque($cfg, 'paginas') as $id => $p) {
+        $url = url_absoluta($cfg, ruta_pagina((string) $id));
+        if ($url === '' || !is_array($p) || ($p['indexar'] ?? true) === false) {
+            continue;
+        }
+        echo '  <url><loc>' . e($url) . '</loc><lastmod>' . $fecha . '</lastmod>'
+            . '<priority>' . ($id === 'index' ? '1.0' : '0.8') . "</priority></url>\n";
+    }
+    echo "</urlset>\n";
+}
+
+/**
  * Pinta una página de config/sitio.json.
  *
  * @param string $id Clave de la página en "paginas" (index, contacto...).
  * @return void
  */
-function pintar_pagina(string $id): void
+function pintar_pagina(string $id, string $publico = ''): void
 {
     try {
         $cfg = config();
@@ -207,7 +428,7 @@ function pintar_pagina(string $id): void
     }
     $sitio = bloque($cfg, 'sitio');
     $ap = bloque($cfg, 'apariencia');
-    $css = __DIR__ . '/../public/assets/css';
+    $css = ($publico !== '' ? $publico : dirname(__DIR__) . '/public') . '/assets/css';
     $estilo = txt($ap, 'estilo', 'base');
     $gama = txt($ap, 'gama', 'marino');
     // Solo nombres sencillos y que existan: nunca se arma una ruta arbitraria con el JSON.
@@ -231,8 +452,9 @@ function pintar_pagina(string $id): void
         $fin--;
     }
     $tipos = array_column($piezas, 0);
-    $titulo = txt($pagina, 'titulo', txt($sitio, 'titulo', txt($sitio, 'nombre')));
-    $descripcion = txt($pagina, 'descripcion', txt($sitio, 'descripcion'));
+    $seo = datos_seo($id, $pagina, $cfg, $tipos);
+    $titulo = $seo['titulo'];
+    $necesita_h1 = !in_array('portada', $tipos, true) && !in_array('articulo', $tipos, true);
     ?>
 <!DOCTYPE html>
 <html lang="<?= e(txt($sitio, 'idioma', 'es')) ?>"<?= $modo !== '' ? ' data-modo="' . e($modo) . '"' : '' ?>>
@@ -240,7 +462,7 @@ function pintar_pagina(string $id): void
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title><?= e($titulo) ?></title>
-  <meta name="description" content="<?= e($descripcion) ?>">
+<?php pintar_meta_seo($seo); ?>
   <link rel="stylesheet" href="assets/css/base.css">
 <?php if ($estilo !== ''): ?>
   <link rel="stylesheet" href="assets/css/estilos/<?= e($estilo) ?>.css">
@@ -252,6 +474,10 @@ function pintar_pagina(string $id): void
     foreach ($piezas as $i => [$tipo, $d]) {
         if ($i === $inicio) {
             echo "<main id=\"contenido\">\n";
+            if ($necesita_h1) {
+                // Una página sin portada ni artículo también necesita su h1 para los buscadores.
+                echo '<h1 class="ui-oculto">' . e(txt($pagina, 'titulo', $titulo)) . "</h1>\n";
+            }
         }
         if ($i === $fin) {
             echo "</main>\n";

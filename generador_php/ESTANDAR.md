@@ -11,9 +11,13 @@ Si el editor es VS Code, el JSON enlaza `sitio.schema.json` y avisa de errores y
 | Nombre del negocio o de la web | `sitio.nombre` | sí |
 | Título (pestaña y titular de la portada) | `sitio.titulo` | no, usa el nombre |
 | Descripción del proyecto | `sitio.descripcion` | recomendado: sale en la portada y en buscadores |
-| Logo | `sitio.logo` → `assets/img/logo.svg` | no |
-| Teléfono, correo, dirección | `contacto.telefono`, `contacto.correo`, `contacto.direccion` | recomendado: salen en el pie y en la sección de contacto |
-| Horario | `contacto.horario`: `[{"dias": "Lunes a viernes", "horas": "9:00 a 14:00"}]` | no |
+| Logo | `sitio.logo` → `assets/img/logo/logo.svg` | no |
+| Dirección pública de la web | `sitio.url`: `https://midominio.es` | **sí para publicar**: canónicas, sitemap y redes |
+| Tipo de negocio (buscadores) | `sitio.tipo`: `LocalBusiness`, `Bakery`, `Store`, `Restaurant`... | recomendado si hay local |
+| Imagen al compartir en redes | `sitio.imagen_social` (1200×630) | recomendado |
+| Teléfono, correo, dirección | `contacto.telefono`, `contacto.correo`, `contacto.direccion`, `localidad`, `codigo_postal`, `provincia` | recomendado: salen en el pie, en contacto y en la ficha para buscadores |
+| Horario | `contacto.horario`: `[{"dias": "Lunes a viernes", "horas": "9:00 a 14:00", "schema": "Mo-Fr 09:00-14:00"}]` | no |
+| Por cada página: título, descripción y palabra clave | `paginas.<p>.titulo` (≤ 60), `descripcion` (70-160), `palabra_clave` | recomendado: es lo que sale en Google |
 | Redes sociales | `redes`: `[{"texto": "Instagram", "url": "https://..."}]` | no |
 | Menú | `menu`: `[{"texto": "Inicio", "url": "./"}]` | no |
 | Banner principal | la sección `portada` de la página (titular, texto, imagen, botones) | recomendado |
@@ -21,16 +25,21 @@ Si el editor es VS Code, el JSON enlaza `sitio.schema.json` y avisa de errores y
 | Imágenes de la galería | `galeria`: lista de `{src, alt, pie}` | si la página tiene galería |
 | Estilo, gama de color y modo | `apariencia`: `{"estilo": "elegante", "gama": "oro", "modo": "auto"}` | no |
 
-## Imágenes
+## Carpetas donde dejar el contenido
 
-Se suben a `public/assets/img/` y en el JSON se ponen con ruta relativa:
+Se crean al iniciar el proyecto. Las imágenes se dejan ahí y en el JSON se ponen con ruta relativa:
 
 ```
-public/assets/img/logo.svg
-public/assets/img/portada/principal.jpg
-public/assets/img/galeria/01.jpg, 02.jpg...
-public/assets/img/noticias/2026-12-20-apertura.jpg
+public/assets/img/logo/        logo.svg, favicon.png
+public/assets/img/portada/     banner principal: principal.jpg
+public/assets/img/galeria/     fotos de la galería: obrador-01.jpg...
+public/assets/img/noticias/    una por noticia: 2026-12-20-apertura.jpg
+public/assets/img/productos/   fotos de productos
+public/assets/img/equipo/      fotos de personas
+public/assets/docs/            PDF y otros documentos para descargar
 ```
+
+Nombres en minúsculas, sin espacios y descriptivos (`pan-masa-madre.jpg`, no `IMG_0042.jpg`): también cuentan para buscadores. Mejor en `.webp` o `.jpg` comprimido.
 
 También valen direcciones `https://`. Cada imagen lleva su texto alternativo (`alt`), que describe lo que se ve. Tamaños orientativos: portada 1600×900, galería y noticias 1200×800, logo de 40 px de alto. Mientras no haya imágenes reales, el generador pone unas de ejemplo (`assets/img/ejemplo-*.svg`).
 
@@ -63,6 +72,22 @@ También valen direcciones `https://`. Cada imagen lleva su texto alternativo (`
   }
 }
 ```
+
+## SEO y posicionamiento
+
+La web pone sola en cada página: título y descripción, URL canónica, etiquetas para redes (Open Graph), un solo `h1`, datos estructurados schema.org del negocio (con dirección, teléfono, horario y redes), preguntas frecuentes (`faq`) y artículos, `robots.txt` y `sitemap.xml` (salen del JSON; las páginas con `"indexar": false` quedan fuera), caché y compresión en Apache.
+
+Lo que depende de ti, y que revisa `python -m generador_php validar config/sitio.json` (líneas «SEO:»):
+
+1. `sitio.url` con `https://`.
+2. Cada página con su `titulo`, `descripcion` y `palabra_clave` propios, sin repetir entre páginas. La palabra clave debe aparecer en el título, la descripción y el titular de la portada.
+3. Texto propio y útil (al menos 150 palabras por página) y fotos reales con su `alt`.
+4. Negocio local: `sitio.tipo` concreto y nombre, dirección y teléfono idénticos aquí, en Google Business Profile y en directorios.
+5. Tras publicar: alta en Google Search Console y Bing Webmaster Tools y envío de `https://tudominio/sitemap.xml`.
+
+## Publicar en el hosting
+
+Cuando la web esté terminada, `/GeneradorWeb` crea `desplegar.cmd` (Windows), `desplegar.sh` (Linux y macOS) y `despliegue.ini` con los datos del hosting (sin contraseña). Primero `desplegar.cmd --simular` para ver qué se sube y adónde; luego `desplegar.cmd`. Sube `public/` a `public_html` y `config/`, `src/` y `datos/` fuera de ella (o a `public_html/_privado`, protegida, si el hosting no deja otra cosa). Nunca borra nada ni pisa los envíos de formularios. Necesita PHP 8.1 o superior en el hosting.
 
 ## Reglas
 

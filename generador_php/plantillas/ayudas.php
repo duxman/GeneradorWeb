@@ -125,7 +125,7 @@ function url_segura(mixed $url): string
 }
 
 /**
- * Valor de texto de un array, o $defecto si falta o no es texto/número.
+ * Valor de texto de un array, o $defecto si falta, está vacío o no es texto/número.
  *
  * @param array<string, mixed> $d Datos.
  * @param string $clave Clave.
@@ -135,7 +135,8 @@ function url_segura(mixed $url): string
 function txt(array $d, string $clave, string $defecto = ''): string
 {
     $v = $d[$clave] ?? $defecto;
-    return is_string($v) || is_int($v) || is_float($v) ? (string) $v : $defecto;
+    // Un texto vacío cuenta como que falta: el JSON trae huecos "" para rellenar.
+    return (is_string($v) && $v !== '') || is_int($v) || is_float($v) ? (string) $v : $defecto;
 }
 
 /**
