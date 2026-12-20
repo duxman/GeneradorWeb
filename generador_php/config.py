@@ -44,6 +44,26 @@ FOTO = CATALOGO["galeria"]["esquema"]["properties"]["imagenes"]["items"]
 HORARIO = CATALOGO["contacto"]["esquema"]["properties"]["horario"]
 FECHA_ART = NOTICIA["properties"]["fecha"]
 
+# SEO geográfico: a quién va dirigida la web. Cambia la ficha schema.org (areaServed, geo), las etiquetas geo
+# y los avisos de revisar_seo (palabras clave con la zona, ficha de negocio local...).
+NIVELES_ALCANCE = ["local", "comarcal", "provincial", "regional", "nacional", "internacional"]
+NIVELES_ALCANCE_ES = {"local": "Local (una ciudad o pueblo)", "comarcal": "Comarcal (varios pueblos cercanos)",
+                      "provincial": "Provincial", "regional": "Regional (comunidad autónoma)",
+                      "nacional": "Nacional (todo el país)", "internacional": "Internacional (varios países)"}
+ALCANCE = OBJ({
+    "nivel": {"type": "string", "enum": NIVELES_ALCANCE, "x-etiquetas": NIVELES_ALCANCE_ES,
+              "description": "hasta dónde quieres salir en Google: cambia la ficha para buscadores y los consejos de SEO"},
+    "zona": T("el sitio principal: la ciudad, la comarca, la provincia, la comunidad o el país (p. ej. Huesca)"),
+    "zonas": LISTA(T(), ),
+    "paises": LISTA(T()),
+    "codigo_region": T("código ISO de la provincia o comunidad, p. ej. ES-HU (Huesca) o ES-AR (Aragón); opcional",
+                       pattern=r"^([A-Z]{2}(-[A-Z0-9]{1,3})?)?$"),
+    "latitud": {"type": "number", "minimum": -90, "maximum": 90, "description": "del local, para mapas (opcional)"},
+    "longitud": {"type": "number", "minimum": -180, "maximum": 180, "description": "del local, para mapas (opcional)"},
+})
+ALCANCE["properties"]["zonas"]["description"] = "otras localidades o zonas a las que das servicio"
+ALCANCE["properties"]["paises"]["description"] = "países a los que te diriges (internacional)"
+
 # Datos de una sección que, si faltan, salen de los datos generales del sitio.
 DEFECTOS: dict[str, tuple[str, ...]] = {
     "cabecera": ("sitio", "logo", "enlaces"),
@@ -69,6 +89,7 @@ BLOQUES: dict[str, Any] = {
         "favicon": T("icono de la pestaña (assets/img/logo/favicon.png)"),
         "tipo": {"type": "string", "enum": TIPOS_NEGOCIO, "description": "tipo schema.org del negocio, para buscadores"},
         "rango_precios": T("para la ficha del negocio en buscadores: €, €€, €€€"),
+        "alcance": ALCANCE,
     }, ["nombre"]),
     "contacto": OBJ({
         "telefono": T(), "correo": T(), "direccion": T("calle y número"), "localidad": T(), "codigo_postal": T(),

@@ -84,6 +84,67 @@
         "rango_precios": {
           "type": "string",
           "description": "para la ficha del negocio en buscadores: €, €€, €€€"
+        },
+        "alcance": {
+          "type": "object",
+          "properties": {
+            "nivel": {
+              "type": "string",
+              "enum": [
+                "local",
+                "comarcal",
+                "provincial",
+                "regional",
+                "nacional",
+                "internacional"
+              ],
+              "x-etiquetas": {
+                "local": "Local (una ciudad o pueblo)",
+                "comarcal": "Comarcal (varios pueblos cercanos)",
+                "provincial": "Provincial",
+                "regional": "Regional (comunidad autónoma)",
+                "nacional": "Nacional (todo el país)",
+                "internacional": "Internacional (varios países)"
+              },
+              "description": "hasta dónde quieres salir en Google: cambia la ficha para buscadores y los consejos de SEO"
+            },
+            "zona": {
+              "type": "string",
+              "description": "el sitio principal: la ciudad, la comarca, la provincia, la comunidad o el país (p. ej. Huesca)"
+            },
+            "zonas": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "otras localidades o zonas a las que das servicio"
+            },
+            "paises": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "países a los que te diriges (internacional)"
+            },
+            "codigo_region": {
+              "type": "string",
+              "description": "código ISO de la provincia o comunidad, p. ej. ES-HU (Huesca) o ES-AR (Aragón); opcional",
+              "pattern": "^([A-Z]{2}(-[A-Z0-9]{1,3})?)?$"
+            },
+            "latitud": {
+              "type": "number",
+              "minimum": -90,
+              "maximum": 90,
+              "description": "del local, para mapas (opcional)"
+            },
+            "longitud": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180,
+              "description": "del local, para mapas (opcional)"
+            }
+          },
+          "required": []
         }
       },
       "required": [

@@ -553,7 +553,7 @@ def generar_desde_encargo(destino: str, archivo: str | None = None, sobrescribir
     if not rev["listo"]:
         raise ErrorEncargo("Faltan datos para crear la web:\n- " + "\n- ".join(rev["faltan"]) +
                            ("" if rellenar_ejemplos else "\n(o créala con rellenar_ejemplos=true para verla ya con texto de ejemplo)"))
-    from .contenido_ia import articulos_pendientes, guardar_pendiente, preparar
+    from .contenido_ia import articulos_pendientes, guardar_pendiente, preparar, secciones_pendientes
 
     imagenes_ia = preparar(e, base)  # fotos subidas a su carpeta; lo que genera la IA, con imagen provisional
     articulos_ia = articulos_pendientes(e, imagenes_ia)
@@ -567,7 +567,8 @@ def generar_desde_encargo(destino: str, archivo: str | None = None, sobrescribir
                                          sobrescribir, rev["estilo"], _datos(e) if i == 0 else None))
     from .generador import PLANTILLAS
     css_gama = (PLANTILLAS / "css" / "gamas" / f"{rev['gama']}.css").read_text(encoding="utf-8")
-    pendiente = guardar_pendiente(base, imagenes_ia, articulos_ia, css_gama)
+    pendiente = guardar_pendiente(base, imagenes_ia, articulos_ia, css_gama, secciones_pendientes(e),
+                                  (e.get("ia") or {}).get("opciones"))
     modo = e["apariencia"].get("modo")
     if modo in ("claro", "oscuro"):
         f = base / "config/sitio.json"
@@ -577,5 +578,5 @@ def generar_desde_encargo(destino: str, archivo: str | None = None, sobrescribir
     return {"paginas": [r["pagina"] for r in resultados], "config": resultados[0]["config"],
             "seo": resultados[-1]["seo"], "conviene": rev["conviene"], "imagenes_a_entregar": rev["imagenes_a_entregar"],
             "de_ejemplo": de_ejemplo, "contenido_pendiente": pendiente,
-            "siguiente": ("plan_de_contenido: escribir los artículos y generar las imágenes con IA"
+            "siguiente": ("plan_de_contenido: escribir las secciones y los artículos pedidos y generar las imágenes con IA"
                           if any(pendiente.values()) else "")}

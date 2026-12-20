@@ -92,6 +92,30 @@ class PruebasSeo(unittest.TestCase):
         for esperado in ("sitio.url", "palabra_clave", "descripcion: tiene", "poco texto", "redes"):
             self.assertIn(esperado, texto)
 
+    def test_alcance_geografico(self) -> None:
+        cfg = json.loads((self.base / "config/sitio.json").read_text())
+        self.assertIn("sitio.alcance.nivel", " ".join(revisar_seo(cfg)))
+        cfg["sitio"]["alcance"] = {"nivel": "provincial", "zona": "Huesca", "zonas": ["Jaca", "Barbastro"],
+                                   "codigo_region": "ES-HU", "latitud": 42.14, "longitud": -0.41}
+        (self.base / "config/sitio.json").write_text(json.dumps(cfg, ensure_ascii=False))
+        avisos = " ".join(revisar_seo(cfg))
+        self.assertNotIn("sitio.alcance", avisos)
+        html = php(self.base, "index.php")
+        self.assertIn('<meta name="geo.region" content="ES-HU">', html)
+        self.assertIn('<meta name="geo.placename" content="Huesca">', html)
+        self.assertIn('<meta name="ICBM" content="42.14, -0.41">', html)
+        negocio = ld(html)[0]
+        self.assertEqual(negocio["areaServed"][0], {"@type": "AdministrativeArea", "name": "Huesca"})
+        self.assertEqual([z["name"] for z in negocio["areaServed"]], ["Huesca", "Jaca", "Barbastro"])
+        cfg["sitio"]["alcance"] = {"nivel": "nacional"}
+        (self.base / "config/sitio.json").write_text(json.dumps(cfg, ensure_ascii=False))
+        html = php(self.base, "index.php")
+        self.assertNotIn("geo.region", html)
+        self.assertIn("articulos: a nivel nacional", " ".join(revisar_seo(cfg)))
+        cfg["sitio"]["alcance"] = {"nivel": "local"}
+        cfg["contacto"].pop("localidad")  # sin zona ni localidad
+        self.assertIn("sitio.alcance.zona", " ".join(revisar_seo(cfg)))
+
     def test_carpetas_de_contenido(self) -> None:
         for c in ("logo", "portada", "galeria", "noticias", "productos"):
             self.assertTrue((self.base / f"public/assets/img/{c}").is_dir(), c)

@@ -148,6 +148,52 @@ class ContenidoIA(unittest.TestCase):
         self.assertEqual((self.base / "public" / arts[0]["imagen"]).read_bytes(), PNG)
         self.assertEqual(arts[1]["imagen"], "assets/img/noticias/mia.jpg")  # con ruta propia no se genera
 
+    def test_secciones_desde_una_descripcion(self):
+        from generador_php.contenido_ia import rellenar_seccion
+
+        e = encargo()
+        e.pop("ia")
+        index = e["paginas"][0]["componentes"]
+        portada = next(c for c in index if c["tipo"] == "portada")
+        for k in [k for k in portada if k not in ("tipo", "variante")]:
+            del portada[k]
+        portada["generar"] = "Portada para una panadería artesana de Huesca, obrador al amanecer"
+        index.insert(2, {"tipo": "tarjetas", "generar": "Tres servicios: pan, bollería y encargos"})
+        e["noticias"].append({"generar": "Roscón de Reyes sin gluten"})
+        e["galeria"].append({"generar": "Horno de leña de noche"})
+        e["articulos"] = [{"idea": "Por qué el pan de masa madre se digiere mejor"}]
+        r = revisar_encargo(e)
+        self.assertTrue(r["listo"], r["faltan"])
+        self.assertEqual(r["contenido_con_ia"]["secciones_a_escribir"], 3)
+        (self.base / "encargo.json").write_text(json.dumps(e, ensure_ascii=False), encoding="utf-8")
+        with self.entorno():
+            g = generar_desde_encargo(str(self.base))
+        self.assertEqual(g["contenido_pendiente"]["secciones_pendientes"], 3)
+        p = plan(str(self.base))
+        ids = {s["tipo"]: s["id"] for s in p["secciones"]}
+        self.assertIn("esquema", p["secciones"][0])
+        self.assertIn("ponle tú un título", p["articulos"][0]["encargo"])
+        self.assertTrue(any(i["donde"].startswith("Galería") and "Horno de leña" in i["texto"] for i in p["imagenes"]))
+        r = rellenar_seccion(str(self.base), ids["tarjetas"], {"titulo": "Lo que hacemos", "elementos": [
+            {"titulo": "Pan de masa madre", "texto": "24 horas de fermentación."},
+            {"titulo": "Bollería", "texto": "Recién hecha cada mañana."}]})
+        self.assertEqual(len(r["imagenes_pendientes"]), 2)  # las tres provisionales se quedan en dos
+        self.assertIn("Pan de masa madre", r["imagenes_pendientes"][0]["texto"])
+        rellenar_seccion(str(self.base), ids["portada"], {"titulo": "Pan de verdad en Huesca", "texto": "Masa madre y leña."})
+        r = rellenar_seccion(str(self.base), ids["noticias"], {"titulo": "Roscón sin gluten", "resumen": "Apto para celíacos.",
+                                                               "fecha": "2026-12-20"})
+        self.assertEqual(r["quedan_secciones"], 0)
+        with self.assertRaises(Exception):
+            rellenar_seccion(str(self.base), ids["noticias"], {"resumen": "sin título"})
+        cfg = json.loads((self.base / "config/sitio.json").read_text(encoding="utf-8"))
+        tarjetas = cfg["paginas"]["index"]["secciones"][2]
+        self.assertEqual([t["titulo"] for t in tarjetas["elementos"]], ["Pan de masa madre", "Bollería"])
+        self.assertTrue(all((self.base / "public" / t["imagen"]).is_file() for t in tarjetas["elementos"]))
+        self.assertEqual(cfg["noticias"][-1]["titulo"], "Roscón sin gluten")
+        pend = json.loads((self.base / PENDIENTE).read_text(encoding="utf-8"))
+        rutas = json.dumps(cfg)
+        self.assertTrue(all(i["provisional"] in rutas or i["donde"].startswith("Artículo") for i in pend["imagenes"]))
+
     def test_gemini_y_editar_una_imagen(self):
         with self.entorno(GEMINI_API_KEY="g-prueba"):
             generar_desde_encargo(str(self.base))

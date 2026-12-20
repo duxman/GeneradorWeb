@@ -10,7 +10,16 @@
     "url": "https://ortegavidal.es",
     "imagen_social": "",
     "favicon": "",
-    "tipo": "LegalService"
+    "tipo": "LegalService",
+    "alcance": {
+      "nivel": "provincial",
+      "zona": "Zaragoza",
+      "zonas": [
+        "Calatayud",
+        "Ejea de los Caballeros"
+      ],
+      "codigo_region": "ES-Z"
+    }
   },
   "contacto": {
     "telefono": "+34 976 000 111",

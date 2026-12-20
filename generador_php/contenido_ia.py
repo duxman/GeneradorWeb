@@ -5,6 +5,12 @@ En el encargo.json, cualquier objeto con un campo de imagen puede llevar al lado
   "ia": {"imagen": {"modo": "generar", "texto": "Mostrador con pan recién hecho, luz de mañana"}}
   "ia": {"imagen": {"modo": "editar", "texto": "Quita los cables y da luz cálida", "foto": "data:image/jpeg;base64,..."}}
   "ia": {"imagen": {"modo": "archivo", "foto": "data:image/jpeg;base64,...", "nombre": "horno.jpg"}}   (foto subida tal cual)
+Una sección entera, una noticia o una foto de la galería pueden pedirse solo con una descripción:
+  {"tipo": "portada", "generar": "Portada para una panadería artesana de Huesca, con el obrador al amanecer"}
+  "noticias": [{"generar": "Noticia: este año hacemos roscón de Reyes sin gluten"}]
+  "galeria": [{"generar": "El horno de leña encendido de noche"}]
+Al crear la web esas secciones llevan texto provisional; el asistente escribe el definitivo (rellenar_seccion) y la
+IA crea sus imágenes desde la misma descripción.
 Y arriba del todo:
   "ia": {"imagenes": "generar", "estilo": "fotografía natural, luz cálida"}   → todas las imágenes sin indicar se generan
   "articulos": [{"titulo": "...", "idea": "...", "palabra_clave": "...", "portada": true, "ia": {...}}]
@@ -25,6 +31,8 @@ from pathlib import Path
 from typing import Any
 
 from .componentes import CATALOGO
+
+NOTICIA_ESQ = CATALOGO["noticias"]["esquema"]["properties"]["elementos"]["items"]
 from .ia import ErrorIA, crear_imagen, estado
 
 PENDIENTE = "contenido-pendiente.json"
@@ -98,7 +106,47 @@ def extraer(dato: dict[str, Any], e: dict[str, Any]) -> None:
                           **{k: a[k] for k in ("palabra_clave", "categoria", "autor", "fecha", "imagen") if a.get(k)},
                           **({"portada": bool(a["portada"])} if "portada" in a else {}),
                           "imagen_ia": ia if isinstance(ia, dict) else None, "donde": f"Artículo {i + 1}"})
-    e["ia"] = {"opciones": opciones, "imagenes": peticiones, "articulos": articulos}
+    secciones: list[dict[str, Any]] = []
+    for p in e["paginas"]:
+        for pos, c in enumerate(p["componentes"]):
+            g = c.pop("generar", None)
+            if isinstance(g, str) and g.strip():
+                secciones.append({"pagina": p["nombre"], "posicion": pos, "tipo": c["tipo"], "prompt": g.strip(),
+                                  "donde": c.get("_donde", f"Página {p['nombre']} › {c['tipo']}"), "obj": c})
+    for lista, nombre in (("noticias", "Noticia"), ("galeria", "Galería")):
+        for i, it in enumerate(e[lista]):
+            g = it.pop("generar", None) if isinstance(it, dict) else None
+            if isinstance(g, str) and g.strip():
+                secciones.append({"lista": lista, "indice": i, "tipo": lista, "prompt": g.strip(),
+                                  "donde": f"{nombre} {i + 1}", "obj": it})
+    e["ia"] = {"opciones": opciones, "imagenes": peticiones, "articulos": articulos, "secciones": secciones}
+    _provisionales(e)
+
+
+def _provisionales(e: dict[str, Any]) -> None:
+    """Texto provisional en lo que se genera desde una descripción, para que la web se pueda crear ya."""
+    from .config import NOTICIA, nueva_config
+    from .ejemplos import Lorem, _nuevo_elemento, rellenar_componente
+
+    secciones = e["ia"]["secciones"]
+    if not secciones:
+        return
+    l, cambios = Lorem(), []
+    sitio = e["sitio"]
+    cfg = nueva_config({"sitio": sitio.get("nombre") or "Lorem Ipsum", "descripcion": sitio.get("descripcion") or "Lorem"},
+                       "base", "marino", {"contacto": e.get("contacto") or {},
+                                          **{k: e[k] for k in ("redes", "menu") if e.get(k)}})
+    for s in secciones:
+        obj = s["obj"]
+        if s["tipo"] == "noticias" and "lista" in s:
+            for k, v in _nuevo_elemento(NOTICIA, s["indice"], l).items():
+                obj.setdefault(k, v)
+        elif s["tipo"] == "galeria" and "lista" in s:
+            obj.setdefault("alt", s["prompt"][:120])
+        else:
+            datos = {k: v for k, v in obj.items() if k not in ("tipo", "_donde")}
+            rellenar_componente(s["tipo"], datos, cfg, s["donde"], l, cambios)
+            obj.update(datos)
 
 
 def revisar(e: dict[str, Any]) -> tuple[list[str], list[str], dict[str, Any]]:
@@ -114,12 +162,13 @@ def revisar(e: dict[str, Any]) -> tuple[list[str], list[str], dict[str, Any]]:
             except ErrorContenidoIA as err:
                 faltan.append(f"{p['donde']}: {err}" if p.get("foto") else f"{p['donde']}: falta subir la foto")
     for a in ia["articulos"]:
-        if not a["titulo"] or not a["idea"]:
-            faltan.append(f"{a['donde']}: cada artículo necesita título e idea")
+        if not a["idea"]:
+            faltan.append(f"{a['donde']}: describe de qué trata el artículo (el título lo puede poner la IA)")
     generar = sum(p["modo"] in ("generar", "editar") for p in ia["imagenes"])
     resumen = {"imagenes_con_ia": generar, "fotos_subidas": sum(p["modo"] == "archivo" for p in ia["imagenes"]),
-               "todas_con_ia": ia["opciones"].get("imagenes") == "generar", "articulos_a_escribir": len(ia["articulos"])}
-    if (generar or resumen["todas_con_ia"]) and not estado()["disponible"]:
+               "todas_con_ia": ia["opciones"].get("imagenes") == "generar", "articulos_a_escribir": len(ia["articulos"]),
+               "secciones_a_escribir": sum("lista" not in x or x["tipo"] == "noticias" for x in ia.get("secciones", []))}
+    if (generar or resumen["todas_con_ia"] or ia.get("secciones")) and not estado()["disponible"]:
         conviene.append("Imágenes con IA: no hay clave de OpenAI, Gemini ni OpenRouter en el servidor; hasta que la haya se "
                         "quedan las de ejemplo (generar_imagenes las crea después)")
     return faltan, conviene, resumen
@@ -134,6 +183,29 @@ def _texto_auto(e: dict[str, Any], obj: dict[str, Any], tipo: str) -> str:
     estilo = (e.get("ia") or {}).get("opciones", {}).get("estilo") or "fotografía realista y natural, bien iluminada"
     return (f"{estilo}. Imagen para la web de «{sitio.get('nombre', '')}»: {sitio.get('descripcion', '')} "
             f"Sección: {tipo}. {detalle}. Sin textos, letras ni logotipos dentro de la imagen.")
+
+
+def _texto_prompt(e: dict[str, Any], prompt: str, tipo: str, detalle: str = "") -> str:
+    """Texto para la IA de imágenes de una sección que se pidió con una sola descripción."""
+    sitio = e.get("sitio") or {}
+    estilo = ((e.get("ia") or {}).get("opciones") or {}).get("estilo") or "fotografía realista y natural, bien iluminada"
+    return (f"{estilo}. Web de «{sitio.get('nombre', '')}»: {sitio.get('descripcion', '')} Sección {tipo}: {prompt.rstrip('. ')}."
+            + (f" Esta imagen: {detalle.rstrip('. ')}." if detalle else "") + " Sin textos, letras ni logotipos dentro de la imagen.")
+
+
+def huecos_de_imagen(tipo: str, c: dict[str, Any]) -> list[tuple[dict[str, Any], str, str]]:
+    """(objeto, campo, nombre) de cada imagen que usa una sección según su variante."""
+    variante = c.get("variante") or next(iter(CATALOGO[tipo]["variantes"] or {"": 0}))
+    out = []
+    for lista, clave, variantes, _ in CATALOGO[tipo].get("imagenes", []):
+        if variantes and variante not in variantes:
+            continue
+        if lista and not c.get(lista) and tipo in ("noticias", "galeria"):
+            continue  # usan la lista general
+        for j, item in enumerate(c.get(lista, []) if lista else [c]):
+            if isinstance(item, dict):
+                out.append((item, clave, str(item.get("titulo") or item.get("nombre") or item.get("alt") or j + 1)))
+    return out
 
 
 def preparar(e: dict[str, Any], base: Path) -> list[dict[str, Any]]:
@@ -153,12 +225,12 @@ def preparar(e: dict[str, Any], base: Path) -> list[dict[str, Any]]:
         return r
 
     def pendiente(obj: dict[str, Any], campo: str, tipo: str, donde: str, modo: str, texto: str,
-                  foto_base: str | None) -> None:
+                  foto_base: str | None, seccion: str | None = None) -> None:
         r = ruta(tipo, donde.rsplit("›", 1)[0], ".svg")
         obj[campo] = f"{r}.svg"
         pendientes.append({"provisional": f"{r}.svg", "destino": r, "modo": modo, "texto": texto, "base": foto_base,
                            "proporcion": PROPORCION.get(campo if campo == "logo" else tipo, "horizontal"),
-                           "donde": donde, "estado": "pendiente"})
+                           "donde": donde, "estado": "pendiente", **({"seccion": seccion} if seccion else {})})
 
     for p in ia["imagenes"]:
         obj, campo = p["obj"], p["campo"]
@@ -177,6 +249,19 @@ def preparar(e: dict[str, Any], base: Path) -> list[dict[str, Any]]:
         else:
             pendiente(obj, campo, p["tipo"], p["donde"], "generar", p["texto"], None)
 
+    for k, sec in enumerate(ia.get("secciones", []), 1):  # lo pedido con una sola descripción
+        sec["id"] = f"s{k}"
+        if "lista" in sec:
+            campo = "imagen" if sec["tipo"] == "noticias" else "src"
+            if not sec["obj"].get(campo):
+                pendiente(sec["obj"], campo, sec["tipo"], f"{sec['donde']} › {campo}", "generar",
+                          _texto_prompt(e, sec["prompt"], sec["tipo"]), None, sec["id"])
+            continue
+        for item, clave, nombre in huecos_de_imagen(sec["tipo"], sec["obj"]):
+            if not item.get(clave):
+                pendiente(item, clave, sec["tipo"], f"{sec['donde']} › {nombre} › {clave}", "generar",
+                          _texto_prompt(e, sec["prompt"], sec["tipo"]), None, sec["id"])
+
     if ia["opciones"].get("imagenes") == "generar":  # el resto de huecos de imagen, sección por sección
         def hueco(obj: Any, campo: str, tipo: str, donde: str) -> None:
             if isinstance(obj, dict) and not obj.get(campo):
@@ -187,16 +272,8 @@ def preparar(e: dict[str, Any], base: Path) -> list[dict[str, Any]]:
             hueco(g, "src", "galeria", f"Galería › {g.get('alt') or i + 1}")
         for p in e["paginas"]:
             for c in p["componentes"]:
-                tipo = c["tipo"]
-                variante = c.get("variante") or next(iter(CATALOGO[tipo]["variantes"] or {"": 0}))
-                for lista, clave, variantes, _ in CATALOGO[tipo].get("imagenes", []):
-                    if variantes and variante not in variantes:
-                        continue
-                    if lista and not c.get(lista) and tipo in ("noticias", "galeria"):
-                        continue  # usan la lista general, ya cubierta arriba
-                    for j, item in enumerate(c.get(lista, []) if lista else [c]):
-                        nombre = item.get("titulo") or item.get("nombre") or item.get("alt") or j + 1 if isinstance(item, dict) else j
-                        hueco(item, clave, tipo, f"{p['nombre']} › {tipo} › {nombre}")
+                for item, clave, nombre in huecos_de_imagen(c["tipo"], c):
+                    hueco(item, clave, c["tipo"], f"{p['nombre']} › {c['tipo']} › {nombre}")
     return pendientes
 
 
@@ -205,7 +282,7 @@ def articulos_pendientes(e: dict[str, Any], imagenes: list[dict[str, Any]]) -> l
     ia = e.get("ia") or {"opciones": {}, "articulos": []}
     salida = []
     for a in ia["articulos"]:
-        slug = _slug(a["titulo"])
+        slug = _slug(a["titulo"] or " ".join(a["idea"].split()[:8]))
         art = {k: v for k, v in a.items() if k not in ("imagen_ia", "donde")}
         art.update({"slug": slug, "estado": "pendiente"})
         spec = a.get("imagen_ia") or ({"modo": "generar", "texto": ""} if ia["opciones"].get("imagenes") == "generar" and not a.get("imagen") else None)
@@ -222,14 +299,28 @@ def articulos_pendientes(e: dict[str, Any], imagenes: list[dict[str, Any]]) -> l
                 base_rel = f"originales/{slug}{ext}"
             imagenes.append({"provisional": f"{r}.svg", "destino": r, "modo": spec["modo"], "texto": texto,
                              "base": base_rel, "_foto": spec.get("foto") if base_rel else None,
-                             "proporcion": "horizontal", "donde": f"Artículo «{a['titulo']}» › imagen", "estado": "pendiente"})
+                             "proporcion": "horizontal", "donde": f"Artículo «{a['titulo'] or slug}» › imagen", "estado": "pendiente"})
             art["imagen"] = f"{r}.svg"
         salida.append(art)
     return salida
 
 
+def secciones_pendientes(e: dict[str, Any]) -> list[dict[str, Any]]:
+    """Las secciones y noticias pedidas con una descripción, para que el asistente escriba su texto."""
+    out = []
+    for sec in (e.get("ia") or {}).get("secciones", []):
+        if sec["tipo"] == "galeria" and "lista" in sec:
+            continue  # una foto de la galería solo necesita la imagen
+        d = {k: sec[k] for k in ("id", "tipo", "prompt", "donde", "pagina", "posicion", "lista", "indice") if k in sec}
+        if "lista" not in sec and sec["obj"].get("variante"):
+            d["variante"] = sec["obj"]["variante"]
+        out.append({**d, "estado": "pendiente"})
+    return out
+
+
 def guardar_pendiente(base: Path, imagenes: list[dict[str, Any]], articulos: list[dict[str, Any]],
-                      css_gama: str) -> dict[str, Any]:
+                      css_gama: str, secciones: list[dict[str, Any]] | None = None,
+                      opciones: dict[str, Any] | None = None) -> dict[str, Any]:
     """Escribe las imágenes provisionales y contenido-pendiente.json."""
     from .imagenes import svg
 
@@ -248,10 +339,12 @@ def guardar_pendiente(base: Path, imagenes: list[dict[str, Any]], articulos: lis
             f = base / "public" / a["imagen"]
             f.parent.mkdir(parents=True, exist_ok=True)
             f.write_bytes(_foto(a.pop("_foto"))[0])
-    datos = {"imagenes": imagenes, "articulos": articulos}
-    if imagenes or articulos:
+    secciones = secciones or []
+    datos = {"imagenes": imagenes, "articulos": articulos, "secciones": secciones, "opciones": opciones or {}}
+    if imagenes or articulos or secciones:
         (base / PENDIENTE).write_text(json.dumps(datos, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    return {"imagenes_pendientes": len(imagenes), "articulos_pendientes": len(articulos)}
+    return {"imagenes_pendientes": len(imagenes), "articulos_pendientes": len(articulos),
+            "secciones_pendientes": len(secciones)}
 
 
 # ---------------------------------------------------------------- después: plan y generación
@@ -259,8 +352,15 @@ def guardar_pendiente(base: Path, imagenes: list[dict[str, Any]], articulos: lis
 def _leer_pendiente(base: Path) -> dict[str, Any]:
     f = base / PENDIENTE
     if not f.is_file():
-        return {"imagenes": [], "articulos": []}
-    return json.loads(f.read_text(encoding="utf-8"))
+        return {"imagenes": [], "articulos": [], "secciones": [], "opciones": {}}
+    datos = json.loads(f.read_text(encoding="utf-8"))
+    for k, v in (("imagenes", []), ("articulos", []), ("secciones", []), ("opciones", {})):
+        datos.setdefault(k, v)
+    return datos
+
+
+def _guardar(base: Path, pend: dict[str, Any]) -> None:
+    (base / PENDIENTE).write_text(json.dumps(pend, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
 def plan(destino: str) -> dict[str, Any]:
@@ -280,20 +380,120 @@ def plan(destino: str) -> dict[str, Any]:
         im = next((i for i in pend["imagenes"] if i["provisional"] == imagen), None)
         if im and im["estado"] == "hecha":
             imagen = im["final"]
+        titulo = f"«{a['titulo']}»" if a.get("titulo") else "(ponle tú un título claro, de hasta 60 caracteres)"
         articulos.append({**a, "imagen": imagen, "encargo": (
-            f"Escribe el artículo «{a['titulo']}» para la web de {sitio.get('nombre', '')} "
+            f"Escribe el artículo {titulo} para la web de {sitio.get('nombre', '')} "
             f"({sitio.get('descripcion', '')}). Idea: {a['idea']}. "
             + (f"Palabra clave: {a['palabra_clave']} (en el título, el resumen y el primer párrafo). " if a.get("palabra_clave") else "")
             + "Entre 500 y 900 palabras, en el idioma de la web, con subtítulos h2, alguna lista y un enlace "
               "destacado a contacto.php al final. Nada inventado sobre el negocio que no esté en el encargo.")})
     imagenes = [i for i in pend["imagenes"] if i["estado"] != "hecha"]
-    return {"articulos": articulos, "imagenes": imagenes, "ia": estado(),
-            "pasos": ["Escribe cada artículo con crear_articulo(slug, meta, cuerpo_html): meta con titulo, resumen "
+    alcance = sitio.get("alcance") or {}
+    zona = alcance.get("zona") or cfg.get("contacto", {}).get("localidad", "")
+    secciones = []
+    for sec in pend["secciones"]:
+        if sec["estado"] == "hecha":
+            continue
+        if "lista" in sec:
+            esquema = NOTICIA_ESQ
+            clave = ""
+        else:
+            esquema = CATALOGO[sec["tipo"]]["esquema"]
+            clave = (cfg.get("paginas", {}).get(sec["pagina"]) or {}).get("palabra_clave", "")
+        secciones.append({**sec, "esquema": esquema, "encargo": (
+            f"Escribe los datos de esta sección ({sec['donde']}) para la web de {sitio.get('nombre', '')} "
+            f"({sitio.get('descripcion', '')}) a partir de esta descripción: {sec['prompt']}. "
+            + (f"Palabra clave de la página: {clave}. " if clave else "")
+            + (f"La web va dirigida a nivel {alcance['nivel']}" + (f" ({zona})" if zona else "") + ". " if alcance.get("nivel") else "")
+            + "Devuelve solo los campos del esquema, sin rutas de imagen (las crea la IA) y sin inventar datos del "
+              "negocio (precios, años, premios) que no estén en el encargo.")})
+    return {"secciones": secciones, "articulos": articulos, "imagenes": imagenes, "ia": estado(),
+            "pasos": ["Escribe cada sección pendiente con rellenar_seccion(id, datos), siguiendo su 'encargo' y su "
+                      "'esquema'; las imágenes de la sección quedan pendientes con un texto sacado de lo que escribas.",
+                      "Escribe cada artículo con crear_articulo(slug, meta, cuerpo_html): meta con titulo, resumen "
                       "(70-160 caracteres), fecha de hoy, palabra_clave, categoria, imagen y alt; portada: si si lo pide.",
                       "Antes de generar imágenes, di al usuario cuántas son: cada una cuesta dinero en su cuenta del "
                       "proveedor. Con su visto bueno, generar_imagenes.",
                       "Si una imagen no gusta, generar_imagenes con ids=[n] y otro texto, o editar_imagen."],
             "formato_articulo": FORMATO}
+
+
+def rellenar_seccion(destino: str, id: str, datos: dict[str, Any]) -> dict[str, Any]:
+    """Pone en config/sitio.json el texto que ha escrito el asistente para una sección (o noticia) pedida con una
+    descripción. Las imágenes de la sección quedan pendientes para generar_imagenes, con un texto sacado de lo escrito."""
+    from .config import ErrorConfig, validar_config
+    from .imagenes import svg
+
+    base = Path(destino).expanduser()
+    pend = _leer_pendiente(base)
+    sec = next((x for x in pend["secciones"] if x["id"] == id), None)
+    if sec is None:
+        raise ErrorContenidoIA(f"no hay ninguna sección pendiente con id {id!r}; mira plan_de_contenido")
+    if not isinstance(datos, dict) or not datos:
+        raise ErrorContenidoIA("datos tiene que ser un objeto con los campos de la sección")
+    f = base / "config/sitio.json"
+    cfg = json.loads(f.read_text(encoding="utf-8"))
+    nuevo = {k: v for k, v in datos.items() if k not in ("tipo", "generar")}
+    if "lista" in sec:
+        destino_lista = cfg.get(sec["lista"]) or []
+        if sec["indice"] >= len(destino_lista):
+            raise ErrorContenidoIA(f"{sec['donde']}: ya no está en config/sitio.json")
+        destino_lista[sec["indice"]] = nuevo
+        huecos = [(nuevo, "imagen", str(nuevo.get("titulo", "")))]
+    else:
+        secciones = (cfg.get("paginas", {}).get(sec["pagina"]) or {}).get("secciones", [])
+        if sec["posicion"] >= len(secciones) or secciones[sec["posicion"]].get("tipo") != sec["tipo"]:
+            raise ErrorContenidoIA(f"{sec['donde']}: la sección ya no está en su sitio en config/sitio.json")
+        anterior = secciones[sec["posicion"]]
+        if anterior.get("variante") and "variante" not in nuevo:
+            nuevo["variante"] = anterior["variante"]
+        nuevo = {"tipo": sec["tipo"], **nuevo}
+        secciones[sec["posicion"]] = nuevo
+        huecos = huecos_de_imagen(sec["tipo"], nuevo)
+
+    # Las imágenes: se reutilizan las provisionales de la sección y se crean o quitan las que hagan falta.
+    mias = [im for im in pend["imagenes"] if im.get("seccion") == id and im["estado"] != "hecha"]
+    libres = list(mias)
+    e = {"sitio": cfg.get("sitio", {}), "ia": {"opciones": pend.get("opciones", {})}}
+    gama = (cfg.get("apariencia") or {}).get("gama", "marino")
+    css = (base / f"public/assets/css/gamas/{gama}.css")
+    css_gama = css.read_text(encoding="utf-8") if css.is_file() else ""
+    siguiente = max([im["id"] for im in pend["imagenes"]] or [0]) + 1
+    usadas = []
+    for item, clave, nombre in huecos:
+        if item.get(clave):
+            continue
+        detalle = ". ".join(str(item[k]) for k in ("titulo", "nombre", "alt", "texto", "resumen") if isinstance(item.get(k), str))[:300]
+        texto = _texto_prompt(e, sec["prompt"], sec["tipo"], detalle)
+        if libres:
+            im = libres.pop(0)
+            im.update({"texto": texto, "donde": f"{sec['donde']} › {nombre} › {clave}"})
+        else:
+            carpeta = CARPETAS.get(sec["tipo"], "portada")
+            r = f"assets/img/{carpeta}/{_slug(sec['donde'] + ' ' + nombre)}-{siguiente}"
+            im = {"id": siguiente, "provisional": f"{r}.svg", "destino": r, "modo": "generar", "texto": texto,
+                  "base": None, "proporcion": PROPORCION.get(sec["tipo"], "horizontal"),
+                  "donde": f"{sec['donde']} › {nombre} › {clave}", "estado": "pendiente", "seccion": id}
+            siguiente += 1
+            (base / "public" / im["provisional"]).parent.mkdir(parents=True, exist_ok=True)
+            (base / "public" / im["provisional"]).write_text(svg("paisaje", im["id"] % 6 + 1, css_gama), encoding="utf-8")
+            pend["imagenes"].append(im)
+        item[clave] = im["provisional"]
+        usadas.append(im)
+    try:
+        validar_config(cfg)
+    except ErrorConfig as err:
+        raise ErrorContenidoIA(f"{sec['donde']}: {err}") from err
+    for im in libres:  # provisionales que ya no hacen falta
+        pend["imagenes"].remove(im)
+        if im["provisional"] not in json.dumps(cfg):
+            (base / "public" / im["provisional"]).unlink(missing_ok=True)
+    f.write_text(json.dumps(cfg, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    sec["estado"] = "hecha"
+    _guardar(base, pend)
+    return {"seccion": id, "donde": sec["donde"],
+            "imagenes_pendientes": [{"id": im["id"], "donde": im["donde"], "texto": im["texto"]} for im in usadas],
+            "quedan_secciones": sum(x["estado"] != "hecha" for x in pend["secciones"])}
 
 
 def _reemplazar(base: Path, viejo: str, nuevo: str) -> None:
@@ -327,7 +527,7 @@ def generar_imagenes(destino: str, ids: list[int] | None = None, textos: dict[st
                                  base / im["base"] if im.get("base") else None)
         except ErrorIA as err:
             errores.append({"id": im["id"], "donde": im["donde"], "error": str(err)})
-            if not hechas and "OPENAI_API_KEY" in str(err):
+            if not estado()["disponible"]:
                 break  # sin clave: no tiene sentido seguir
             continue
         rel = final.relative_to(base / "public").as_posix()

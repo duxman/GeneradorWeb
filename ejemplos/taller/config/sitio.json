@@ -11,7 +11,12 @@
     "imagen_social": "",
     "favicon": "",
     "tipo": "AutomotiveBusiness",
-    "rango_precios": "€€"
+    "rango_precios": "€€",
+    "alcance": {
+      "nivel": "local",
+      "zona": "Valladolid",
+      "codigo_region": "ES-VA"
+    }
   },
   "contacto": {
     "telefono": "+34 983 000 444",

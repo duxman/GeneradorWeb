@@ -7,7 +7,12 @@
     "descripcion": "Taller mecánico en Valladolid: revisiones, frenos, neumáticos y preparación de ITV. Coche de sustitución y presupuesto sin compromiso.",
     "url": "https://tallerruedas.es",
     "tipo": "AutomotiveBusiness",
-    "rango_precios": "€€"
+    "rango_precios": "€€",
+    "alcance": {
+      "nivel": "local",
+      "zona": "Valladolid",
+      "codigo_region": "ES-VA"
+    }
   },
   "contacto": {
     "telefono": "+34 983 000 444",

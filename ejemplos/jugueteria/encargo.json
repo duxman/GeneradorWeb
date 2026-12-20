@@ -7,7 +7,12 @@
     "descripcion": "Juguetería de barrio en Logroño: juegos de mesa, juguete de madera y libros infantiles. Envolvemos para regalo gratis.",
     "url": "https://lapeonza.es",
     "tipo": "ToyStore",
-    "rango_precios": "€"
+    "rango_precios": "€",
+    "alcance": {
+      "nivel": "local",
+      "zona": "Logroño",
+      "codigo_region": "ES-RI"
+    }
   },
   "contacto": {
     "telefono": "+34 941 000 333",

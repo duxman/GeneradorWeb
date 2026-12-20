@@ -7,7 +7,17 @@
     "descripcion": "Electricistas en Valencia: instalaciones, boletines, reformas eléctricas y urgencias 24 horas. Presupuesto al momento.",
     "url": "https://voltia.es",
     "tipo": "HomeAndConstructionBusiness",
-    "rango_precios": "€€"
+    "rango_precios": "€€",
+    "alcance": {
+      "nivel": "comarcal",
+      "zona": "Valencia",
+      "zonas": [
+        "Torrent",
+        "Paterna",
+        "Burjassot"
+      ],
+      "codigo_region": "ES-V"
+    }
   },
   "contacto": {
     "telefono": "+34 960 000 222",

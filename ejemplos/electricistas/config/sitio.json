@@ -11,7 +11,17 @@
     "imagen_social": "",
     "favicon": "",
     "tipo": "HomeAndConstructionBusiness",
-    "rango_precios": "€€"
+    "rango_precios": "€€",
+    "alcance": {
+      "nivel": "comarcal",
+      "zona": "Valencia",
+      "zonas": [
+        "Torrent",
+        "Paterna",
+        "Burjassot"
+      ],
+      "codigo_region": "ES-V"
+    }
   },
   "contacto": {
     "telefono": "+34 960 000 222",

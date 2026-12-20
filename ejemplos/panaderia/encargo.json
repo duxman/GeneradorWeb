@@ -6,7 +6,12 @@
     "titulo": "Panadería en Huesca",
     "descripcion": "Panadería en Huesca con pan de masa madre, bollería artesana y tartas por encargo desde 1982.",
     "url": "https://panaderialola.es",
-    "tipo": "Bakery"
+    "tipo": "Bakery",
+    "alcance": {
+      "nivel": "local",
+      "zona": "Huesca",
+      "codigo_region": "ES-HU"
+    }
   },
   "contacto": {
     "telefono": "+34 974 000 000",

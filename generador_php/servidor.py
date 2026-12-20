@@ -42,8 +42,9 @@ config/sitio.json, fuera de public/: para cambiar la web solo se edita ese JSON 
    de ejemplo (generar_desde_encargo con rellenar_ejemplos=true) para ver el formato. Si está listo, generar_desde_encargo.
    Si el usuario quiere que el diseñador lo rellene, crear_editor_encargo (página visual que se rellena con clics y
    descarga encargo.json); crear_plantilla_encargo solo si prefiere el Markdown.
-   Tras generar_desde_encargo, si 'siguiente' lo pide: plan_de_contenido. Escribe tú cada artículo pendiente con
-   crear_articulo (siguiendo su 'encargo' y el formato). Para las imágenes con IA, di al usuario cuántas son y que
+   Tras generar_desde_encargo, si 'siguiente' lo pide: plan_de_contenido. Escribe tú cada sección pedida solo con
+   una descripción (rellenar_seccion, con su 'encargo' y 'esquema') y cada artículo pendiente con crear_articulo
+   (siguiendo su 'encargo' y el formato). No pidas al usuario los datos de esas secciones: la descripción basta. Para las imágenes con IA, di al usuario cuántas son y que
    cuestan dinero en su cuenta de OpenAI, Gemini u OpenRouter; con su visto bueno, generar_imagenes. Si no hay clave, explica
    cómo añadirla (plan_de_contenido.ia.como_activarlo) y sigue: se quedan las imágenes de ejemplo.
    AL EMPEZAR sin encargo, antes de generar nada: llama a opciones_de_inicio y ENSEÑA al usuario los estilos, las gamas, las
@@ -57,7 +58,9 @@ config/sitio.json, fuera de public/: para cambiar la web solo se edita ese JSON 
 5. Llama a generar_pagina con destino = la carpeta del proyecto (ruta absoluta). No uses sobrescribir sin preguntar.
    Para otra página del mismo sitio, vuelve a llamarla con otro 'nombre': se añade al mismo JSON.
 6. SEO y posicionamiento: da a cada página titulo, descripcion (70-160 caracteres) y palabra_clave (contexto.palabra_clave),
-   pide la URL pública (datos.sitio.url) y, si es un negocio local, datos.sitio.tipo y la dirección completa.
+   pide la URL pública (datos.sitio.url) y a quién va dirigida (datos.sitio.alcance: nivel local, comarcal, provincial,
+   regional, nacional o internacional, y zona); ajusta títulos y palabras clave a ese alcance. Si es un negocio local,
+   datos.sitio.tipo y la dirección completa.
    Corrige lo que diga 'seo' en la respuesta o revisar_seo.
 6b. Diseño: tras generar, llama a revisar_diseno (detector de Impeccable sobre las páginas pintadas) y corrige lo que
    diga por donde indica 'como_arreglar' (textos en sitio.json, otra variante, estilo o gama, o el CSS de un componente
@@ -301,6 +304,19 @@ def _plan_de_contenido(destino: str) -> dict[str, Any]:
     try:
         return plan_contenido(destino)
     except (OSError, ValueError) as err:
+        raise ToolError(str(err)) from err
+
+
+@mcp.tool(name="rellenar_seccion")
+def _rellenar_seccion(destino: str, id: str, datos: dict[str, Any]) -> dict[str, Any]:
+    """Pone el texto que has escrito para una sección o noticia que el encargo pidió solo con una descripción
+    ('generar'). id y esquema vienen de plan_de_contenido.secciones; datos son los campos de la sección (sin rutas
+    de imagen: sus imágenes quedan pendientes para generar_imagenes con un texto sacado de lo que escribas)."""
+    from .contenido_ia import ErrorContenidoIA, rellenar_seccion
+
+    try:
+        return rellenar_seccion(destino, id, datos)
+    except (ErrorContenidoIA, OSError, ValueError) as err:
         raise ToolError(str(err)) from err
 
 

@@ -7,7 +7,16 @@
     "descripcion": "Despacho de abogados en Zaragoza especializado en derecho de familia, laboral y herencias. Primera consulta sin compromiso.",
     "url": "https://ortegavidal.es",
     "tipo": "LegalService",
-    "idioma": "es"
+    "idioma": "es",
+    "alcance": {
+      "nivel": "provincial",
+      "zona": "Zaragoza",
+      "zonas": [
+        "Calatayud",
+        "Ejea de los Caballeros"
+      ],
+      "codigo_region": "ES-Z"
+    }
   },
   "contacto": {
     "telefono": "+34 976 000 111",

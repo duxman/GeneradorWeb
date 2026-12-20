@@ -11,7 +11,12 @@
     "imagen_social": "",
     "favicon": "",
     "tipo": "ToyStore",
-    "rango_precios": "€"
+    "rango_precios": "€",
+    "alcance": {
+      "nivel": "local",
+      "zona": "Logroño",
+      "codigo_region": "ES-RI"
+    }
   },
   "contacto": {
     "telefono": "+34 941 000 333",

@@ -82,8 +82,9 @@ Lo que depende de ti, y que revisa `python -m generador_php validar config/sitio
 1. `sitio.url` con `https://`.
 2. Cada página con su `titulo`, `descripcion` y `palabra_clave` propios, sin repetir entre páginas. La palabra clave debe aparecer en el título, la descripción y el titular de la portada.
 3. Texto propio y útil (al menos 150 palabras por página) y fotos reales con su `alt`.
-4. Negocio local: `sitio.tipo` concreto y nombre, dirección y teléfono idénticos aquí, en Google Business Profile y en directorios.
-5. Tras publicar: alta en Google Search Console y Bing Webmaster Tools y envío de `https://tudominio/sitemap.xml`.
+4. `sitio.alcance`: a quién va dirigida la web. `nivel` = `local`, `comarcal`, `provincial`, `regional`, `nacional` o `internacional`; `zona` (si falta, `contacto.localidad`), `zonas` (otras localidades), `paises` (internacional), `codigo_region` ISO 3166-2 (`ES-HU`), `latitud` y `longitud`. Sale en schema.org (`areaServed`, `geo`) y, de local a regional, en las metas `geo.region`, `geo.placename`, `geo.position` e `ICBM`. Ejemplo: `"alcance": {"nivel": "provincial", "zona": "Huesca", "zonas": ["Jaca", "Barbastro"], "codigo_region": "ES-HU"}`.
+5. Negocio local: `sitio.tipo` concreto y nombre, dirección y teléfono idénticos aquí, en Google Business Profile y en directorios.
+6. Tras publicar: alta en Google Search Console y Bing Webmaster Tools y envío de `https://tudominio/sitemap.xml`.
 
 ## Publicar en el hosting
 
@@ -129,7 +130,7 @@ También vale `ENCARGO.md`, una plantilla en Markdown que rellena el diseñador:
 
 ### Imágenes y artículos con IA
 
-Junto a cualquier campo de imagen del encargo.json puede ir `"ia": {"<campo>": {"modo": "generar", "texto": "…"}}`; también `"modo": "editar"` (con `"foto"` en data URL y el texto del cambio) o `"modo": "archivo"` (foto subida tal cual). Arriba del todo, `"ia": {"imagenes": "generar", "estilo": "…"}` hace que se creen con IA todas las imágenes sin indicar, y `"articulos": [{"titulo", "idea", "palabra_clave", "categoria", "autor", "portada", "ia"}]` son los artículos que escribirá el asistente. Lo pendiente queda en `contenido-pendiente.json` con imágenes provisionales `.svg`; `generar_imagenes` las sustituye. Las fotos originales retocadas se guardan en `originales/`. Ninguno de los dos se sube al hosting.
+Junto a cualquier campo de imagen del encargo.json puede ir `"ia": {"<campo>": {"modo": "generar", "texto": "…"}}`; también `"modo": "editar"` (con `"foto"` en data URL y el texto del cambio) o `"modo": "archivo"` (foto subida tal cual). Arriba del todo, `"ia": {"imagenes": "generar", "estilo": "…"}` hace que se creen con IA todas las imágenes sin indicar, y `"articulos": [{"titulo", "idea", "palabra_clave", "categoria", "autor", "portada", "ia"}]` son los artículos que escribirá el asistente. En el encargo, una sección (`{"tipo": "tarjetas", "generar": "Tres servicios: pan, bollería y encargos"}`), una noticia o una foto de la galería pueden llevar solo `"generar"` con una descripción: se crean con textos provisionales y el asistente los escribe después con `rellenar_seccion`. En los artículos basta `idea`; sin `titulo`, lo pone el asistente. Lo pendiente queda en `contenido-pendiente.json` con imágenes provisionales `.svg`; `generar_imagenes` las sustituye. Las fotos originales retocadas se guardan en `originales/`. Ninguno de los dos se sube al hosting.
 
 ## Componentes propios
 

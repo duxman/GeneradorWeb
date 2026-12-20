@@ -246,8 +246,61 @@ function datos_seo(string $id, array $pagina, array $cfg, array $tipos, string $
         'idioma' => txt($sitio, 'idioma', 'es'),
         'sitio' => $nombre,
         'favicon' => txt($sitio, 'favicon'),
+        'geo' => etiquetas_geo($cfg),
         'ld' => datos_estructurados($id, $pagina, $cfg, $tipos),
     ];
+}
+
+/**
+ * Etiquetas geo del <head> para webs de alcance local, comarcal, provincial o regional (sitio.alcance).
+ *
+ * @param array<string, mixed> $cfg Configuración.
+ * @return array<string, string>
+ */
+function etiquetas_geo(array $cfg): array
+{
+    $a = bloque(bloque($cfg, 'sitio'), 'alcance');
+    if (!in_array(txt($a, 'nivel'), ['local', 'comarcal', 'provincial', 'regional'], true)) {
+        return [];
+    }
+    $pais = strtoupper(txt(bloque($cfg, 'contacto'), 'pais', 'ES'));
+    $region = preg_match('/^[A-Z]{2}(-[A-Z0-9]{1,3})?$/', txt($a, 'codigo_region')) === 1 ? $a['codigo_region'] : $pais;
+    $geo = ['geo.region' => $region, 'geo.placename' => txt($a, 'zona')];
+    if (is_numeric($a['latitud'] ?? null) && is_numeric($a['longitud'] ?? null)) {
+        $pos = (float) $a['latitud'] . ';' . (float) $a['longitud'];
+        $geo['geo.position'] = $pos;
+        $geo['ICBM'] = str_replace(';', ', ', $pos);
+    }
+    return array_filter($geo, static fn ($v) => $v !== '');
+}
+
+/**
+ * Zona a la que da servicio el negocio, para schema.org (areaServed), según sitio.alcance.
+ *
+ * @param array<string, mixed> $a sitio.alcance.
+ * @return array<int, array<string, string>>
+ */
+function zona_servida(array $a): array
+{
+    $nivel = txt($a, 'nivel');
+    $tipo = match ($nivel) {
+        'local', 'comarcal' => 'City',
+        'provincial', 'regional' => 'AdministrativeArea',
+        'nacional', 'internacional' => 'Country',
+        default => '',
+    };
+    if ($tipo === '') {
+        return [];
+    }
+    $nombres = $nivel === 'internacional' ? lista($a, 'paises') : array_merge([txt($a, 'zona')], lista($a, 'zonas'));
+    $zonas = [];
+    foreach ($nombres as $i => $n) {
+        if (is_string($n) && trim($n) !== '') {
+            // la principal con su tipo; las demás zonas de un negocio local son localidades
+            $zonas[] = ['@type' => ($i === 0 || $nivel === 'internacional') ? $tipo : 'City', 'name' => trim($n)];
+        }
+    }
+    return $zonas;
 }
 
 /**
@@ -265,6 +318,7 @@ function datos_estructurados(string $id, array $pagina, array $cfg, array $tipos
     $sitio = bloque($cfg, 'sitio');
     $c = bloque($cfg, 'contacto');
     $url = url_absoluta($cfg, '');
+    $alcance = bloque($sitio, 'alcance');
     $negocio = array_filter([
         '@type' => preg_match('/^[A-Za-z]+$/', txt($sitio, 'tipo')) === 1 ? $sitio['tipo'] : 'Organization',
         'name' => txt($sitio, 'nombre'),
@@ -291,6 +345,10 @@ function datos_estructurados(string $id, array $pagina, array $cfg, array $tipos
             static fn ($h) => is_array($h) ? txt($h, 'schema') : '',
             lista($c, 'horario')
         ))),
+        'areaServed' => zona_servida($alcance),
+        'geo' => is_numeric($alcance['latitud'] ?? null) && is_numeric($alcance['longitud'] ?? null)
+            ? ['@type' => 'GeoCoordinates', 'latitude' => (float) $alcance['latitud'], 'longitude' => (float) $alcance['longitud']]
+            : [],
     ], static fn ($v) => $v !== '' && $v !== []);
     $grafo = [$negocio];
     if ($id === 'index' && $url !== '') {
@@ -353,6 +411,9 @@ function pintar_meta_seo(array $seo): void
     echo $m('property', 'og:url', $seo['canonica']);
     echo $m('property', 'og:image', $seo['imagen']);
     echo $m('property', 'og:locale', str_replace('-', '_', $seo['idioma']) === 'es' ? 'es_ES' : str_replace('-', '_', $seo['idioma']));
+    foreach ($seo['geo'] ?? [] as $clave => $valor) {
+        echo $m('name', $clave, $valor);
+    }
     echo $m('name', 'twitter:card', $seo['imagen'] !== '' ? 'summary_large_image' : 'summary');
     $ld = json_encode(['@context' => 'https://schema.org', '@graph' => $seo['ld']],
         JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP);

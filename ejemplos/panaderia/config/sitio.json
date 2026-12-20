@@ -10,7 +10,12 @@
     "url": "https://panaderialola.es",
     "imagen_social": "",
     "favicon": "",
-    "tipo": "Bakery"
+    "tipo": "Bakery",
+    "alcance": {
+      "nivel": "local",
+      "zona": "Huesca",
+      "codigo_region": "ES-HU"
+    }
   },
   "contacto": {
     "telefono": "+34 974 000 000",

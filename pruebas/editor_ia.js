@@ -17,5 +17,13 @@ const PNG=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR4n
   await pg.evaluate(()=>ir('ia'));await pg.getByText('Crear con IA todas las imágenes automáticas').click();
   await pg.getByRole('button',{name:'+ Añadir artículo'}).click();
   await pg.locator('.item input[type=text]').first().fill('Masa madre');await pg.locator('.item textarea').first().fill('Por qué fermentamos 24 horas');
+  await pg.evaluate(()=>ir('paginas',0));await abrir();
+  const faq=pg.locator('details.sec',{hasText:'faq'});
+  await faq.locator('button',{hasText:'Generar con IA desde una descripción'}).click();await abrir();
+  const sinDescripcion=await pg.evaluate(()=>revisar().faltan.some(f=>/describe qué quieres en esta sección/.test(f[1])));
+  await pg.locator('details.sec',{hasText:'faq'}).locator('textarea').first().fill('5 preguntas sobre encargos y alérgenos');
+  await pg.evaluate(()=>ir('listas'));
+  await pg.locator('button',{hasText:'Añadir con IA'}).first().click();
+  await pg.locator('textarea').last().fill('Roscón de Reyes sin gluten');
   const r=await pg.evaluate(()=>revisar());
-  const encargo2=await pg.evaluate(()=>paraExportar());fs.writeFileSync(salida,JSON.stringify({sinTexto,sinFoto,faltan:r.faltan,encargo:encargo2,errs}));await b.close();})();
+  const encargo2=await pg.evaluate(()=>paraExportar());fs.writeFileSync(salida,JSON.stringify({sinTexto,sinFoto,sinDescripcion,faltan:r.faltan,encargo:encargo2,errs}));await b.close();})();

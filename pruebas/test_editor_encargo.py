@@ -151,3 +151,8 @@ class EditorEnNavegador(unittest.TestCase):
         self.assertTrue(rev["listo"], rev["faltan"])
         self.assertEqual(rev["contenido_con_ia"]["imagenes_con_ia"], 2)
         self.assertEqual(rev["contenido_con_ia"]["articulos_a_escribir"], 1)
+        self.assertTrue(x["sinDescripcion"])
+        self.assertEqual(rev["contenido_con_ia"]["secciones_a_escribir"], 2)  # la faq y la noticia
+        faq = next(c for c in e["paginas"][0]["componentes"] if c["tipo"] == "faq")
+        self.assertEqual(set(faq) - {"variante"}, {"tipo", "generar"})
+        self.assertEqual(e["noticias"][-1], {"generar": "Roscón de Reyes sin gluten"})
