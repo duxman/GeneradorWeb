@@ -181,7 +181,7 @@ Te pide el texto o la foto, te dice dónde dejarla y la añade a la web.
 
 ## 7. Subir la web a tu hosting
 
-1. Pídele al asistente: «prepara el despliegue». Te preguntará los datos de tu hosting: servidor, usuario y tipo de conexión. **No te pedirá la contraseña**, nunca se guarda.
+1. Pídele al asistente: «prepara el despliegue». Te preguntará los datos de tu hosting: servidor, usuario y tipo de conexión (sftp o ftps; el FTP sin cifrar está desactivado porque la contraseña viajaría sin proteger). **No te pedirá la contraseña**, nunca se guarda.
 2. En la carpeta de tu web aparecerán unos archivos nuevos. El asistente **no sube nada**: lo haces tú cuando quieras.
 3. Para subirla:
    - **Windows:** doble clic en **`desplegar.cmd`**.
@@ -214,6 +214,7 @@ Te pide el texto o la foto, te dice dónde dejarla y la añade a la web.
 | El asistente no conoce `/GeneradorWeb` | Cierra el asistente del todo y vuelve a abrirlo. Si sigue igual, repite la instalación. |
 | Las fotos salen de ejemplo aunque pedí IA | Falta la clave. Activa la IA (apartado 8) y reinicia el asistente. |
 | La web no se ve en el navegador | Mira «Si la web no se ve» en el apartado 5. |
+| Algo falla y no sabes qué | En la carpeta de GeneradorWeb, escribe `py pruebas/humo.py` (Windows) o `python3 pruebas/humo.py` (Mac). Revisa todo y deja el resultado en `humo-resultado.txt`, sin claves, para compartirlo. |
 | Algo de la web no te gusta | Díselo al asistente con tus palabras: «la portada es muy sosa», «quiero el menú centrado»… |
 
 ---

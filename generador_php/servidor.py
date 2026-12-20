@@ -13,12 +13,9 @@ import subprocess
 from pathlib import Path
 from typing import Any
 
-try:  # SDK de MCP 2.x
-    from mcp.server.mcpserver import MCPServer as _Servidor
-    from mcp.server.mcpserver.exceptions import ToolError
-except ImportError:  # SDK de MCP 1.x
-    from mcp.server.fastmcp import FastMCP as _Servidor
-    from mcp.server.fastmcp.exceptions import ToolError
+# Solo el SDK de MCP 2.x (probado con 2.3): el 1.x nunca se probó y se dejó de declarar en la 0.9.
+from mcp.server.mcpserver import MCPServer as _Servidor
+from mcp.server.mcpserver.exceptions import ToolError
 
 from .config import ErrorConfig, esquema_json, validar_config
 from .generador import ErrorPagina, construir_config, generar_pagina, listar_componentes, listar_estilos, listar_gamas
@@ -222,17 +219,20 @@ def _revisar_seo(config: dict[str, Any]) -> list[str]:
 @mcp.tool(name="preparar_despliegue")
 def _preparar_despliegue(destino: str, servidor: str, usuario: str = "", protocolo: str = "sftp", puerto: int | None = None,
                          carpeta_publica: str = "public_html", carpeta_privada: str = "", modo: str = "fuera",
-                         sobrescribir: bool = False) -> dict[str, Any]:
+                         sobrescribir: bool = False, permitir_ftp_inseguro: bool = False) -> dict[str, Any]:
     """Crea desplegar.cmd (Windows), desplegar.sh y desplegar.py con despliegue.ini para subir la web al hosting. No sube nada.
 
-    servidor: host del hosting (ftp.midominio.es). protocolo: sftp (recomendado), ftps, ftp o carpeta (copia local).
+    servidor: host del hosting (ftp.midominio.es). protocolo: sftp (recomendado), ftps o carpeta (copia local).
+    ftp sin cifrar está bloqueado: solo con permitir_ftp_inseguro=true, si el hosting no admite sftp ni ftps y la
+    persona lo acepta tras avisarle de que la contraseña viaja en claro.
     carpeta_publica: la del hosting que sirve la web (public_html, www, httpdocs...).
     modo: fuera (config/, src/ y datos/ fuera de la carpeta pública, recomendado) o dentro (en carpeta_publica/_privado
     protegida, para hostings que no dejan subir nada fuera). La contraseña nunca se guarda: se pide al desplegar.
     """
     try:
         _comprobar_raiz(destino)
-        return preparar_despliegue(destino, servidor, usuario, protocolo, puerto, carpeta_publica, carpeta_privada, modo, sobrescribir)
+        return preparar_despliegue(destino, servidor, usuario, protocolo, puerto, carpeta_publica, carpeta_privada, modo, sobrescribir,
+                                   permitir_ftp_inseguro)
     except (ErrorDespliegue, ErrorPagina) as err:
         raise ToolError(str(err)) from err
 

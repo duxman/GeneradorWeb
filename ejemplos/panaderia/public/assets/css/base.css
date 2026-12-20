@@ -399,6 +399,10 @@ a:hover { color: var(--c-primario-hover); }
 .ui-contacto__visual { display: grid; gap: var(--e4); }
 .ui-contacto__visual:has(.ui-mapa) .ui-contacto__imagen { aspect-ratio: 16 / 7; }
 .ui-mapa { display: block; width: 100%; aspect-ratio: 4 / 3; min-height: 280px; border: 1px solid var(--c-borde); border-radius: var(--r-lg); background: var(--c-superficie-alt); }
+.ui-mapa--pendiente { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--e2); padding: var(--e4); text-align: center; color: var(--c-texto-suave); }
+.ui-mapa--pendiente > svg { width: 2.5rem; height: 2.5rem; color: var(--c-primario); }
+.ui-mapa__lugar { margin: 0; color: var(--c-texto); font-weight: 600; }
+.ui-mapa__aviso { margin: 0; max-width: 32ch; font-size: var(--t-sm); }
 
 /* ---------- Logos ---------- */
 .ui-logos__titulo { text-align: center; color: var(--c-texto-suave); font-size: var(--t-sm); margin-bottom: var(--e4); }

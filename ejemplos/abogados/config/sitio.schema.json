@@ -2274,7 +2274,7 @@
                       },
                       "mapa": {
                         "type": "boolean",
-                        "description": "mapa y botón «Cómo llegar» (por defecto, sí si hay dirección); con latitud y longitud usa OpenStreetMap, si no, Google Maps"
+                        "description": "mapa y botón «Cómo llegar» (por defecto, sí si hay dirección); con latitud y longitud usa OpenStreetMap, si no, Google Maps. Por RGPD no se carga hasta que el visitante pulsa «Ver mapa»"
                       },
                       "latitud": {
                         "type": "number"

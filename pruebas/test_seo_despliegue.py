@@ -113,7 +113,11 @@ class PruebasSeo(unittest.TestCase):
     def test_mapa_en_contacto(self) -> None:
         generar_pagina(CTX, [{"tipo": "contacto"}], str(self.base), nombre="contacto", titulo="Contacto")
         html = php(self.base, "contacto.php")
-        self.assertIn('src="https://maps.google.com/maps?q=C%2F+Mayor+1%2C+Huesca&amp;z=16&amp;output=embed"', html)
+        # RGPD: no se carga nada del mapa al abrir la página, solo al pulsar «Ver mapa»
+        self.assertNotIn("<iframe", html)
+        self.assertIn('data-mapa="https://maps.google.com/maps?q=C%2F+Mayor+1%2C+Huesca&amp;z=16&amp;output=embed"', html)
+        self.assertIn("data-ver-mapa hidden", html)
+        self.assertIn("assets/js/mapa.js", html)
         self.assertIn("Cómo llegar", html)
         cfg = json.loads((self.base / "config/sitio.json").read_text())
         cfg["sitio"]["alcance"] = {"nivel": "local", "latitud": 42.14, "longitud": -0.41}
@@ -123,7 +127,7 @@ class PruebasSeo(unittest.TestCase):
         self.assertIn("marker=42.14000%2C-0.41000", html)
         cfg["paginas"]["contacto"]["secciones"][0]["mapa"] = False
         (self.base / "config/sitio.json").write_text(json.dumps(cfg, ensure_ascii=False))
-        self.assertNotIn("<iframe", php(self.base, "contacto.php"))
+        self.assertNotIn("data-mapa", php(self.base, "contacto.php"))
 
     def test_componentes_nuevos(self) -> None:
         cfg = json.loads((self.base / "config/sitio.json").read_text())
@@ -238,6 +242,18 @@ class PruebasDespliegue(unittest.TestCase):
         (self.base / "config/sitio.json").write_text("{")
         with self.assertRaises(ErrorDespliegue):
             preparar_despliegue(str(self.base), "ftp.x.es", "u")
+
+    def test_ftp_sin_cifrar_solo_a_proposito(self) -> None:
+        with self.assertRaisesRegex(ErrorDespliegue, "permitir_ftp_inseguro"):
+            preparar_despliegue(str(self.base), "ftp.x.es", "u", protocolo="ftp")
+        res = preparar_despliegue(str(self.base), "ftp.x.es", "u", protocolo="ftp", permitir_ftp_inseguro=True)
+        self.assertIn("ATENCIÓN", " ".join(res["avisos"]))
+        self.assertIn("permitir_ftp_inseguro = si", (self.base / "despliegue.ini").read_text(encoding="utf-8"))
+        ini = (self.base / "despliegue.ini").read_text(encoding="utf-8").replace("permitir_ftp_inseguro = si", "")
+        (self.base / "despliegue.ini").write_text(ini, encoding="utf-8")
+        r = self.desplegar("--simular")
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("FTP sin cifrar está desactivado", r.stderr)
 
     def test_modo_fuera(self) -> None:
         res = preparar_despliegue(str(self.base), str(self.hosting), protocolo="carpeta")

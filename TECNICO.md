@@ -26,7 +26,7 @@ Instala el servidor en `~/.generadorweb` (con su propio entorno virtual) y lo re
 
 Las skills van en minúsculas porque el estándar de skills no admite mayúsculas en el nombre; por eso en Claude Code y VS Code se añade además el comando con el nombre exacto `/GeneradorWeb`.
 
-Opciones: `--simular` (muestra lo que haría), `--clientes claude,copilot,vscode,codex`, `--sin-venv` (usa tu Python; necesita `pip install mcp`), `--forzar` (sustituye un comando `GeneradorWeb` que no sea suyo). Antes de cambiar un archivo tuyo deja una copia `*.antes-generadorweb`. Repetir la instalación actualiza sin duplicar.
+Opciones: `--simular` (muestra lo que haría), `--clientes claude,copilot,vscode,codex`, `--sin-venv` (usa tu Python; necesita `pip install "mcp>=2.3,<3"`), `--forzar` (sustituye un comando `GeneradorWeb` que no sea suyo). Antes de cambiar un archivo tuyo deja una copia `*.antes-generadorweb`. Repetir la instalación actualiza sin duplicar.
 
 Para quitarlo: `python3 desinstalar_global.py` (borra solo lo que puso, según `~/.generadorweb/manifiesto.json`).
 
@@ -88,7 +88,7 @@ Si hace falta una sección que no está en el catálogo, se crea a medida para e
 - **SEO en todas las páginas**: canónica, Open Graph, un solo `h1`, schema.org del negocio (SEO local), FAQ y artículos, `robots.txt` y `sitemap.xml` desde el JSON, caché y compresión. `revisar_seo` (o `validar`) avisa de lo que falta para posicionar: URL, títulos, descripciones, palabra clave por página, datos del negocio local, texto e imágenes.
 - **GeoSEO según a quién va dirigida la web** (`sitio.alcance`, en el editor «¿A quién va dirigida la web?»): `local`, `comarcal`, `provincial`, `regional`, `nacional` o `internacional`, con la zona, otras zonas o países, el código de provincia o comunidad (`ES-HU`) y coordenadas. Cambia la ficha schema.org (`areaServed` y coordenadas), añade las metas `geo.*` en alcances locales a regionales y los consejos de `revisar_seo` (zona en la palabra clave, Google Business Profile, páginas por zona, artículos a nivel nacional, una web por idioma a nivel internacional).
 - **Carpetas de contenido** creadas al iniciar: `public/assets/img/{logo,portada,galeria,noticias,productos,equipo}` y `public/assets/docs`.
-- **Despliegue**: `preparar_despliegue` crea `desplegar.cmd`, `desplegar.sh`, `desplegar.py` y `despliegue.ini` (sftp, ftps, ftp; sin guardar la contraseña). Lo lanza la persona; solo sube lo nuevo o modificado desde la última subida (huellas en `.despliegue/estado.json`), `--simular` enseña qué subiría y `--todo` lo sube todo otra vez. Modo `fuera` (config/src/datos fuera de `public_html`) o `dentro` (`public_html/_privado`).
+- **Despliegue**: `preparar_despliegue` crea `desplegar.cmd`, `desplegar.sh`, `desplegar.py` y `despliegue.ini` (sftp o ftps; FTP sin cifrar solo con `permitir_ftp_inseguro`, que queda anotado en `despliegue.ini` y avisa en rojo; sin guardar la contraseña). Lo lanza la persona; solo sube lo nuevo o modificado desde la última subida (huellas en `.despliegue/estado.json`), `--simular` enseña qué subiría y `--todo` lo sube todo otra vez. Modo `fuera` (config/src/datos fuera de `public_html`) o `dentro` (`public_html/_privado`).
 
 ## Herramientas MCP
 
@@ -141,7 +141,7 @@ Cada componente = `{"tipo": ..., "variante": ..., <sus datos>}`. Ejemplo complet
 | `productos` | rejilla, compacta, escaparate (precio, oferta, valoración, etiqueta) |
 | `categorias` | imagen, chips |
 | `presupuesto` | opciones con precio (casillas o cantidades), total en vivo con `presupuesto.js` y **recalculado en el servidor** con IVA |
-| `pasos`, `contacto` (teléfono, correo, dirección, horario, mapa y «Cómo llegar»: OpenStreetMap si hay coordenadas, si no Google Maps), `logos` | |
+| `pasos`, `contacto` (teléfono, correo, dirección, horario, mapa y «Cómo llegar»: OpenStreetMap si hay coordenadas, si no Google Maps; por RGPD el mapa no se carga hasta pulsar «Ver mapa» con `mapa.js`, y sin JS queda el enlace), `logos` | |
 
 Todas las secciones con título admiten `antetitulo`, un rótulo corto encima del título.
 
@@ -183,7 +183,7 @@ config/sitio.json          LO ÚNICO QUE SE EDITA: datos, contacto, menú, notic
 config/sitio.schema.json   esquema para el editor;  config/LEEME.md  el estándar
 public/index.php           tres líneas: pinta paginas.index del JSON (una por página)
 public/assets/css/         base.css, los 12 estilos y las 12 gamas (cambiar de gama es cambiar el JSON)
-public/assets/js/          galeria.js, presupuesto.js, carrusel.js y modo.js
+public/assets/js/          galeria.js, presupuesto.js, carrusel.js, mapa.js y modo.js
 public/assets/img/         tus imágenes y las de ejemplo
 src/web.php                lee el JSON y pinta las secciones
 src/ayudas.php             escape, sesión segura, CSRF, cabeceras, validación
@@ -207,7 +207,10 @@ Las webs necesitan PHP 8.1 o superior con `mbstring`. Instalación paso a paso e
 python -m unittest discover pruebas             # PHP válido, valores hostiles, esquemas, propuestas, instalador
 python pruebas/prueba_mcp.py                    # servidor MCP de punta a punta por stdio
 python pruebas/prueba_mcp.py --config ~/.claude.json   # el GeneradorWeb ya instalado
+python pruebas/humo.py [--imagen]                # prueba de humo en el ordenador real (ver HUMO.md)
 ```
+
+[`HUMO.md`](HUMO.md) es la lista de comprobación de la 0.9: `humo.py` revisa la instalación, arranca el servidor MCP como cada cliente, PHP y mbstring, la web de ejemplo, el formulario y `datos/` (no se sirve, se puede escribir, aguanta 20 000 envíos) y, con `--imagen`, crea una imagen real tras pedir confirmación. El resto (clientes reales, Windows y macOS) se marca a mano.
 
 ## Si prefieres librerías conocidas
 
@@ -218,5 +221,5 @@ Los componentes no dependen de ninguna librería. Si se quiere un visor o carrus
 1. Servidor en **Python**; los componentes los elige el agente, con `proponer_pagina` como punto de partida. El JSON se lee en cada petición (sin caché), suficiente para webs pequeñas.
 2. Formularios guardan en **JSONL**, no en MySQL; tabla y noticias con **datos fijos** en la página.
 3. PHP **sin framework ni Composer**, un archivo por página.
-4. Probado con un cliente MCP por stdio (SDK 2.3), con el instalador en una carpeta personal de prueba y en Chrome (escritorio, móvil, claro y oscuro). **No probado** en sesión real de Claude Code, Copilot ni Codex, ni en Windows o macOS, ni con el SDK 1.x.
+4. Probado con un cliente MCP por stdio (SDK 2.3), con el instalador en una carpeta personal de prueba y en Chrome (escritorio, móvil, claro y oscuro). **No probado** en sesión real de Claude Code, Copilot ni Codex, ni en Windows o macOS. Requiere el SDK `mcp` 2.3 o superior (el 1.x no está soportado).
 5. Los totales de presupuesto son orientativos; el IVA se configura por formulario.

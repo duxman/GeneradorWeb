@@ -97,6 +97,12 @@ def leer_ini() -> configparser.SectionProxy:
     h = ini["hosting"]
     if h.get("protocolo", "sftp") not in ("sftp", "ftps", "ftp", "carpeta"):
         sys.exit("protocolo tiene que ser sftp, ftps, ftp o carpeta.")
+    if h.get("protocolo") == "ftp":
+        if h.get("permitir_ftp_inseguro", "no").strip().lower() not in ("si", "sí") and "--permitir-ftp-inseguro" not in sys.argv:
+            sys.exit("FTP sin cifrar está desactivado: la contraseña y los archivos viajarían en claro. "
+                     "Usa sftp o ftps en despliegue.ini. Si tu hosting no admite ninguno, pon permitir_ftp_inseguro = si "
+                     "en despliegue.ini o lanza con --permitir-ftp-inseguro.")
+        print("\033[31mATENCIÓN: FTP sin cifrar. La contraseña y los archivos viajan en claro.\033[0m")
     if h.get("modo", "fuera") not in ("fuera", "dentro"):
         sys.exit("modo tiene que ser fuera o dentro.")
     return h
@@ -217,6 +223,7 @@ def main() -> int:
     p.add_argument("--simular", action="store_true", help="solo muestra qué se subiría")
     p.add_argument("--todo", action="store_true", help="sube todos los archivos aunque no hayan cambiado")
     p.add_argument("-s", "--si", action="store_true", help="no pide confirmación")
+    p.add_argument("--permitir-ftp-inseguro", action="store_true", help="permite ftp sin cifrar (no recomendado)")
     a = p.parse_args()
     h = leer_ini()
     comprobar_web()

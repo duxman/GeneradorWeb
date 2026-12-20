@@ -645,6 +645,9 @@ function pintar_pagina(string $id, string $publico = '', ?array $pagina_fija = n
     if ($deslizantes) {
         echo "<script src=\"assets/js/carrusel.js\" defer></script>\n";
     }
+    if (in_array('contacto', $tipos, true)) {
+        echo "<script src=\"assets/js/mapa.js\" defer></script>\n";
+    }
     if (in_array('galeria', $tipos, true)) {
         echo "<script src=\"assets/js/galeria.js\" defer></script>\n";
     }

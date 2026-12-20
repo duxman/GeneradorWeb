@@ -225,7 +225,8 @@ CATALOGO: dict[str, dict[str, Any]] = {
         "variantes": {},
         "esquema": OBJ({**CABEZA, "direccion": T(), "localidad": T(), "telefono": T(), "correo": T(),
                         "mapa": {"type": "boolean", "description": "mapa y botón «Cómo llegar» (por defecto, sí si hay "
-                                 "dirección); con latitud y longitud usa OpenStreetMap, si no, Google Maps"},
+                                 "dirección); con latitud y longitud usa OpenStreetMap, si no, Google Maps. Por RGPD "
+                                 "no se carga hasta que el visitante pulsa «Ver mapa»"},
                         "latitud": {"type": "number"}, "longitud": {"type": "number"},
                         "horario": LISTA(OBJ({"dias": T(), "horas": T(),
                                               "schema": T("para buscadores, p. ej. Mo-Fr 09:00-14:00")}, ["dias", "horas"])),

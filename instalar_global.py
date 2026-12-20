@@ -8,7 +8,7 @@ Uso:
   python3 instalar_global.py                 instala en todos los clientes
   python3 instalar_global.py --simular       muestra lo que haría sin tocar nada
   python3 instalar_global.py --clientes claude,codex
-  python3 instalar_global.py --sin-venv      usa este Python (necesita `pip install mcp`)
+  python3 instalar_global.py --sin-venv      usa este Python (necesita `pip install "mcp>=2.3,<3"`)
   python3 instalar_global.py --forzar        sobrescribe comandos que no son de GeneradorWeb
   python3 instalar_global.py --configurar-ia  asistente paso a paso para crear imágenes con IA (clave y modelo)
   python3 instalar_global.py --complementos  instala las skills de diseño frontend-design (Anthropic) e Impeccable
@@ -188,9 +188,9 @@ def instalar_codigo(ins: Instalador, sin_venv: bool) -> tuple[str, dict]:
             shutil.copytree(RAIZ_REPO / "generador_php", destino / "generador_php",
                             ignore=shutil.ignore_patterns("__pycache__"))
         try:
-            import mcp  # noqa: F401
+            import mcp.server.mcpserver  # noqa: F401  (solo existe en el SDK 2.x)
         except ImportError:
-            ins.log("AVISO: este Python no tiene el paquete 'mcp'. Instálalo: pip install mcp")
+            ins.log("AVISO: este Python no tiene el paquete 'mcp' 2.x. Instálalo: pip install \"mcp>=2.3,<3\"")
         return sys.executable, {"PYTHONPATH": str(destino)}
 
     venv = ins.base / "venv"

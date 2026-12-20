@@ -31,12 +31,14 @@ def _limpio(nombre: str, valor: str) -> str:
 
 def texto_ini(servidor: str, usuario: str, protocolo: str, puerto: int | None, carpeta_publica: str,
               carpeta_privada: str, modo: str) -> str:
+    inseguro = ("; FTP sin cifrar: la contraseña y los archivos viajan en claro. Se permitió a propósito.\n"
+                "permitir_ftp_inseguro = si\n") if protocolo == "ftp" else ""
     return f"""; Datos del hosting para desplegar.cmd / desplegar.sh. Generado por GeneradorWeb.
 ; La contraseña NO se guarda aquí: se pide al desplegar (o variable GENERADORWEB_CLAVE).
 [hosting]
-; sftp (recomendado), ftps (FTP cifrado) o ftp (sin cifrar, evítalo)
+; sftp (recomendado) o ftps (FTP cifrado). ftp sin cifrar solo con permitir_ftp_inseguro = si
 protocolo = {protocolo}
-servidor = {servidor}
+{inseguro}servidor = {servidor}
 puerto = {puerto or PROTOCOLOS[protocolo]}
 usuario = {usuario}
 ; carpeta pública del hosting (DocumentRoot), relativa a la carpeta inicial de la cuenta
@@ -51,7 +53,8 @@ modo = {modo}
 
 def preparar_despliegue(destino: str, servidor: str, usuario: str = "", protocolo: str = "sftp",
                         puerto: int | None = None, carpeta_publica: str = "public_html",
-                        carpeta_privada: str = "", modo: str = "fuera", sobrescribir: bool = False) -> dict[str, Any]:
+                        carpeta_privada: str = "", modo: str = "fuera", sobrescribir: bool = False,
+                        permitir_ftp_inseguro: bool = False) -> dict[str, Any]:
     base = Path(destino).expanduser()
     if not base.is_absolute():
         raise ErrorDespliegue("'destino' tiene que ser una ruta absoluta")
@@ -64,6 +67,10 @@ def preparar_despliegue(destino: str, servidor: str, usuario: str = "", protocol
         raise ErrorDespliegue(f"config/sitio.json no es válido, arréglalo antes de desplegar: {err}") from err
     if protocolo not in PROTOCOLOS:
         raise ErrorDespliegue(f"protocolo: usa {', '.join(PROTOCOLOS)}")
+    if protocolo == "ftp" and not permitir_ftp_inseguro:
+        raise ErrorDespliegue("FTP sin cifrar manda la contraseña y los archivos en claro: usa sftp o ftps. "
+                              "Solo si el hosting no admite ninguno de los dos y la persona lo acepta, "
+                              "pasa permitir_ftp_inseguro=true.")
     if modo not in ("fuera", "dentro"):
         raise ErrorDespliegue("modo: fuera o dentro")
     if protocolo != "carpeta" and not usuario:
@@ -90,7 +97,8 @@ def preparar_despliegue(destino: str, servidor: str, usuario: str = "", protocol
         escritos.append(".gitignore")
     avisos = []
     if protocolo == "ftp":
-        avisos.append("FTP sin cifrar manda la contraseña en claro: usa sftp o ftps si el hosting lo permite.")
+        avisos.append("ATENCIÓN: FTP sin cifrar manda la contraseña y los archivos en claro. Cámbialo a sftp o ftps "
+                      "en despliegue.ini en cuanto el hosting lo permita.")
     if any("ejemplo-" in json.dumps(s) for p in cfg["paginas"].values() for s in p["secciones"]) or \
             "ejemplo-" in json.dumps(cfg.get("galeria", [])) + json.dumps(cfg.get("noticias", [])):
         avisos.append("La web aún usa imágenes de ejemplo: cámbialas en config/sitio.json antes de publicar.")

@@ -7,7 +7,9 @@ declare(strict_types=1);
  * El teléfono y el correo salen también como texto (algunos navegadores no abren tel: o mailto:).
  * $d: titulo, intro, fondo_alt, direccion, localidad, telefono, correo, horario [{dias, horas}], imagen, alt,
  *     boton {texto, url}, mapa (por defecto sí si hay dirección), latitud, longitud
- * El mapa es de OpenStreetMap si hay coordenadas (no deja cookies) y, si no, de Google Maps con la dirección.
+ * El mapa es de OpenStreetMap si hay coordenadas y, si no, de Google Maps con la dirección. Por privacidad (RGPD)
+ * no se carga al abrir la página: sale una tarjeta y el mapa se pide solo al pulsar «Ver mapa» (mapa.js).
+ * Sin JavaScript queda el enlace para abrirlo en la web del mapa.
  */
 $tel = preg_replace('/[^0-9+]/', '', txt($d, 'telefono'));
 $lugar = implode(', ', array_filter([txt($d, 'direccion'), txt($d, 'localidad')], static fn ($v) => $v !== ''));
@@ -20,9 +22,13 @@ if ($mapa) {
             'bbox' => sprintf('%.5f,%.5f,%.5f,%.5f', $lo - 0.006, $la - 0.003, $lo + 0.006, $la + 0.003),
             'layer' => 'mapnik', 'marker' => sprintf('%.5f,%.5f', $la, $lo)]);
         $destino = sprintf('%.6f,%.6f', $la, $lo);
+        $servicio = 'OpenStreetMap';
+        $abrir = sprintf('https://www.openstreetmap.org/?mlat=%.6f&mlon=%.6f#map=17/%.6f/%.6f', $la, $lo, $la, $lo);
     } else {
         $src = 'https://maps.google.com/maps?' . http_build_query(['q' => $lugar, 'z' => 16, 'output' => 'embed']);
         $destino = $lugar;
+        $servicio = 'Google Maps';
+        $abrir = 'https://www.google.com/maps/search/?' . http_build_query(['api' => 1, 'query' => $lugar]);
     }
     $llegar = 'https://www.google.com/maps/dir/?' . http_build_query(['api' => 1, 'destination' => $destino]);
 }
@@ -53,7 +59,12 @@ if ($mapa) {
           <img class="ui-contacto__imagen" src="<?= e(url_segura($d['imagen'])) ?>" alt="<?= e(txt($d, 'alt')) ?>" loading="lazy" width="800" height="600">
         <?php endif; ?>
         <?php if ($mapa): ?>
-          <iframe class="ui-mapa" src="<?= e($src) ?>" title="Mapa: <?= e($lugar !== '' ? $lugar : 'ubicación') ?>" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+          <div class="ui-mapa ui-mapa--pendiente" data-mapa="<?= e($src) ?>" data-titulo="Mapa: <?= e($lugar !== '' ? $lugar : 'ubicación') ?>">
+            <?= icono('ubicacion') ?>
+            <?php if ($lugar !== ''): ?><p class="ui-mapa__lugar"><?= e($lugar) ?></p><?php endif; ?>
+            <button type="button" class="ui-boton" data-ver-mapa hidden>Ver mapa</button>
+            <p class="ui-mapa__aviso">El mapa se carga desde <?= e($servicio) ?> solo si lo pides. <a href="<?= e($abrir) ?>" rel="noopener" target="_blank">Abrir en <?= e($servicio) ?></a></p>
+          </div>
         <?php endif; ?>
       </div>
     <?php endif; ?>
