@@ -39,10 +39,12 @@ class PruebasInstalador(unittest.TestCase):
         self.assertEqual(set(tomllib.loads(toml)["mcp_servers"]), {"otro", "GeneradorWeb"})
         for f in (".claude/commands/GeneradorWeb.md", ".claude/skills/generadorweb/SKILL.md",
                   ".copilot/skills/generadorweb/SKILL.md", ".agents/skills/generadorweb/SKILL.md",
-                  ".config/Code/User/prompts/GeneradorWeb.prompt.md", ".codex/prompts/GeneradorWeb.md"):
+                  ".config/Code/User/prompts/GeneradorWeb.prompt.md", ".codex/prompts/GeneradorWeb.md",
+                  ".claude/commands/GeneradorWebContenido.md", ".agents/skills/generadorweb-contenido/SKILL.md",
+                  ".config/Code/User/prompts/GeneradorWebContenido.prompt.md"):
             texto = (h / f).read_text()
             self.assertTrue(texto.startswith("---\n"), f)
-            self.assertIn("generar_pagina", texto)
+            self.assertIn("generar_pagina" if "ontenido" not in f else "crear_articulo", texto)
         self.assertIn("$ARGUMENTS", (h / ".claude/commands/GeneradorWeb.md").read_text())
         self.assertIn("name: generadorweb", (h / ".claude/skills/generadorweb/SKILL.md").read_text())
         self.assertTrue((h / ".generadorweb/codigo/generador_php/plantillas/css/estilos/tech.css").exists())

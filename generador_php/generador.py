@@ -206,6 +206,12 @@ def stub_php(nombre: str) -> str:
     )
 
 
+def stub_articulo() -> str:
+    return ("<?php\n\ndeclare(strict_types=1);\n\n"
+            "// Artículos: articulo.php?a=<slug> pinta contenido/articulos/<slug>.html si está en config/sitio.json.\n"
+            + REQUIERE + "\npintar_articulo(__DIR__);\n")
+
+
 def stub_especial(funcion: str, que: str) -> str:
     return ("<?php\n\ndeclare(strict_types=1);\n\n"
             f"// {que}, generado desde config/sitio.json.\n" + REQUIERE + f"\n{funcion}();\n")
@@ -299,14 +305,16 @@ def generar_pagina(
         for f in escribir_imagenes(carpeta, gama, nuevos, css_gama):
             w.escritos.append(f"public/assets/img/{f}")
     w.texto(HTACCESS_PUBLICO, "public/.htaccess")
-    for privada in ("src", "datos", "config"):
+    for privada in ("src", "datos", "config", "contenido"):
         w.texto(HTACCESS_PRIVADO, f"{privada}/.htaccess")
     w.copiar(Path(__file__).parent / "ESTANDAR.md", "config/LEEME.md", siempre=True)
     for c in CARPETAS_CONTENIDO:
         w.texto("", f"public/assets/img/{c}/.gitkeep")
     w.texto("", "public/assets/docs/.gitkeep")
+    w.texto("", "contenido/articulos/.gitkeep")
     w.escribir(stub_especial("pintar_robots", "robots.txt"), "public/robots.php")
     w.escribir(stub_especial("pintar_sitemap", "sitemap.xml"), "public/sitemap.php")
+    w.escribir(stub_articulo(), "public/articulo.php")
     w.escribir(json_bonito(esquema_json(propios)), "config/sitio.schema.json")
     w.escribir(json_bonito(cfg), "config/sitio.json")
     pagina = base / "public" / f"{nombre}.php"

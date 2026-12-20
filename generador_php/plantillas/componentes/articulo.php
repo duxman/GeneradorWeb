@@ -6,6 +6,7 @@ declare(strict_types=1);
  * Artículo completo: cabecera, imagen con pie, cuerpo y cita destacada.
  * $d: categoria, titulo, entradilla, autor, fecha (AAAA-MM-DD), imagen, alt, pie_imagen,
  *     parrafos [texto], cita {texto, autor}, cita_tras (número de párrafo tras el que va la cita)
+ *     _cuerpo_html: lo pone pintar_articulo() con el HTML limpio del fichero; el JSON no puede traerlo.
  */
 $parrafos = lista($d, 'parrafos');
 $cita = is_array($d['cita'] ?? null) ? $d['cita'] : null;
@@ -29,6 +30,10 @@ $tras = (int) ($d['cita_tras'] ?? 1);
       </figure>
     <?php endif; ?>
     <div class="ui-articulo__cuerpo">
+      <?php if (isset($d['_cuerpo_html']) && is_string($d['_cuerpo_html'])): ?>
+        <?php /* Cuerpo de un fichero de artículo, ya limpiado por html_seguro() (nunca viene del JSON). */ ?>
+        <?= $d['_cuerpo_html'] . "\n" ?>
+      <?php endif; ?>
       <?php foreach ($parrafos as $i => $p): ?>
         <p><?= e(is_string($p) ? $p : '') ?></p>
         <?php if ($cita && $i + 1 === $tras): ?>

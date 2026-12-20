@@ -22,7 +22,10 @@ except ImportError:  # SDK de MCP 1.x
 
 from .config import ErrorConfig, esquema_json, validar_config
 from .generador import ErrorPagina, construir_config, generar_pagina, listar_componentes, listar_estilos, listar_gamas
+from .contenido import FORMATO, ErrorContenido, anadir_imagen, anadir_noticia, crear_articulo, registrar_articulo, revisar_articulo, revisar_contenido
 from .despliegue import ErrorDespliegue, preparar_despliegue
+from .encargo import ErrorEncargo, buscar_encargo, crear_plantilla, generar_desde_encargo, revisar_encargo
+from .encargo_visual import crear_editor
 from .muestrario import crear_muestrario
 from .propios import GUIA, ErrorPropio, cargar_propios, crear_componente
 from .propuestas import listar_propuestas
@@ -32,7 +35,11 @@ from .recetas import proponer
 INSTRUCCIONES = """Genera webs PHP para un servidor LAMP a partir de un contexto y una lista de componentes.
 Todo lo configurable (datos del negocio, contacto, menú, redes, noticias, galería, estilo, gama y secciones) queda en
 config/sitio.json, fuera de public/: para cambiar la web solo se edita ese JSON (estándar en esquema_config).
-0. AL EMPEZAR, antes de generar nada: llama a opciones_de_inicio y ENSEÑA al usuario los estilos, las gamas, las
+0. Si el proyecto tiene un encargo del diseñador (encargo.json del editor visual, o ENCARGO.md): revisar_encargo.
+   Si faltan datos, NO generes: di exactamente qué falta y qué imágenes hay que entregar. Si está listo, generar_desde_encargo.
+   Si el usuario quiere que el diseñador lo rellene, crear_editor_encargo (página visual que se rellena con clics y
+   descarga encargo.json); crear_plantilla_encargo solo si prefiere el Markdown.
+   AL EMPEZAR sin encargo, antes de generar nada: llama a opciones_de_inicio y ENSEÑA al usuario los estilos, las gamas, las
    propuestas que encajan con su web y el catálogo de componentes (si quiere verlos, crear_muestrario). PREGUNTA qué
    estilo, qué gama y qué componentes quiere y espera su respuesta. Si pide algo que ningún componente cubre, ofrécele
    crear un componente propio (guia_componente_propio y crear_componente): siempre con los tokens del estilo elegido.
@@ -206,6 +213,134 @@ def _preparar_despliegue(destino: str, servidor: str, usuario: str = "", protoco
         _comprobar_raiz(destino)
         return preparar_despliegue(destino, servidor, usuario, protocolo, puerto, carpeta_publica, carpeta_privada, modo, sobrescribir)
     except (ErrorDespliegue, ErrorPagina) as err:
+        raise ToolError(str(err)) from err
+
+
+@mcp.tool(name="crear_plantilla_encargo")
+def _crear_plantilla_encargo(destino: str, sobrescribir: bool = False) -> dict[str, Any]:
+    """Deja ENCARGO.md en el proyecto: la plantilla que rellena el diseñador eligiendo los componentes estándar
+    (datos del negocio, contacto, apariencia, listas, páginas, componentes marcados con [x] y sus datos)."""
+    try:
+        _comprobar_raiz(destino)
+        return crear_plantilla(destino, sobrescribir)
+    except (ErrorEncargo, ErrorPagina) as err:
+        raise ToolError(str(err)) from err
+
+
+@mcp.tool(name="crear_editor_encargo")
+def _crear_editor_encargo(destino: str) -> dict[str, Any]:
+    """Deja editor-encargo.html en el proyecto (no en public/): una página que el diseñador abre en el navegador y
+    rellena con clics (negocio, contacto, estilo y gama con muestras, páginas y componentes) y que dice qué falta.
+    Descarga encargo.json, que luego leen revisar_encargo y generar_desde_encargo."""
+    try:
+        _comprobar_raiz(destino)
+        return crear_editor(destino)
+    except (ValueError, ErrorPagina) as err:
+        raise ToolError(str(err)) from err
+
+
+@mcp.tool(name="revisar_encargo")
+def _revisar_encargo(destino: str, archivo: str = "") -> dict[str, Any]:
+    """Revisa el encargo rellenado (encargo.json del editor visual o ENCARGO.md; si no se indica, el que haya).
+    faltan: lo que impide crear la web (hay que pedirlo); conviene: lo recomendable;
+    imagenes_a_entregar: archivos que aún no están en el proyecto. listo: true si se puede generar."""
+    if archivo:
+        ruta = Path(archivo) if Path(archivo).is_absolute() else Path(destino).expanduser() / archivo
+    else:
+        ruta = buscar_encargo(destino) or Path(destino).expanduser() / "encargo.json"
+    if not ruta.is_file():
+        raise ToolError(f"no existe {ruta}; crea el editor con crear_editor_encargo")
+    return revisar_encargo(ruta.read_text(encoding="utf-8"), destino)
+
+
+@mcp.tool(name="generar_desde_encargo")
+def _generar_desde_encargo(destino: str, archivo: str = "", sobrescribir: bool = False) -> dict[str, Any]:
+    """Crea la web (config/sitio.json y una página por página del encargo) a partir de encargo.json o ENCARGO.md,
+    si no falta nada."""
+    try:
+        _comprobar_raiz(destino)
+        return generar_desde_encargo(destino, archivo or None, sobrescribir)
+    except (ErrorEncargo, ErrorPagina) as err:
+        raise ToolError(str(err)) from err
+
+
+@mcp.tool(name="formato_articulo")
+def _formato_articulo() -> str:
+    """Formato de los ficheros de artículo (contenido/articulos/<slug>.html): cabecera de datos y HTML permitido,
+    con enlaces resaltados (class="destacado") y botones (class="boton" o "boton-secundario")."""
+    return FORMATO
+
+
+@mcp.tool(name="crear_articulo")
+def _crear_articulo(destino: str, slug: str, titulo: str, resumen: str, cuerpo_html: str, fecha: str = "", autor: str = "",
+                    categoria: str = "", imagen: str = "", alt: str = "", palabra_clave: str = "", portada: bool = True,
+                    sobrescribir: bool = False) -> dict[str, Any]:
+    """Escribe contenido/articulos/<slug>.html con el formato estándar, lo revisa y lo da de alta en config/sitio.json.
+
+    cuerpo_html: solo etiquetas permitidas (formato_articulo); el texto del usuario va en <p>, subtítulos en <h2>/<h3>.
+    portada: si es true, sale también en la lista de noticias enlazando al artículo. fecha: AAAA-MM-DD (por defecto hoy).
+    """
+    import datetime as dt
+    meta = {"titulo": titulo, "resumen": resumen, "fecha": fecha or dt.date.today().isoformat(), "autor": autor,
+            "categoria": categoria, "imagen": imagen.removeprefix("public/"), "alt": alt, "palabra_clave": palabra_clave,
+            "portada": "si" if portada else "no"}
+    try:
+        _comprobar_raiz(destino)
+        return crear_articulo(destino, slug, meta, cuerpo_html, sobrescribir)
+    except (ErrorContenido, ErrorPagina) as err:
+        raise ToolError(str(err)) from err
+
+
+@mcp.tool(name="revisar_articulo")
+def _revisar_articulo(destino: str, slug: str) -> dict[str, Any]:
+    """Revisa contenido/articulos/<slug>.html (por ejemplo, uno que dejó el usuario): errores que impiden publicarlo y avisos."""
+    f = Path(destino).expanduser() / "contenido/articulos" / f"{slug}.html"
+    if not f.is_file():
+        raise ToolError(f"no existe {f}")
+    return revisar_articulo(f.read_text(encoding="utf-8"), slug, Path(destino).expanduser())
+
+
+@mcp.tool(name="registrar_articulo")
+def _registrar_articulo(destino: str, slug: str) -> dict[str, Any]:
+    """Revisa un artículo ya escrito en contenido/articulos/<slug>.html y lo da de alta o lo actualiza en config/sitio.json."""
+    try:
+        _comprobar_raiz(destino)
+        return registrar_articulo(destino, slug)
+    except ErrorContenido as err:
+        raise ToolError(str(err)) from err
+
+
+@mcp.tool(name="anadir_noticia")
+def _anadir_noticia(destino: str, titulo: str, resumen: str = "", fecha: str = "", categoria: str = "", imagen: str = "",
+                    alt: str = "", url: str = "") -> dict[str, Any]:
+    """Añade una noticia breve a la lista general del JSON (sale en las secciones de noticias). imagen: assets/img/noticias/..."""
+    try:
+        _comprobar_raiz(destino)
+        return anadir_noticia(destino, {"titulo": titulo, "resumen": resumen, "fecha": fecha, "categoria": categoria,
+                                        "imagen": imagen.removeprefix("public/"), "alt": alt, "url": url})
+    except (ErrorContenido, ErrorPagina) as err:
+        raise ToolError(str(err)) from err
+
+
+@mcp.tool(name="anadir_imagen_galeria")
+def _anadir_imagen_galeria(destino: str, src: str, alt: str, pie: str = "", al_principio: bool = False) -> dict[str, Any]:
+    """Revisa una imagen que el usuario ya dejó en public/assets/img/galeria/ y la añade a la galería del JSON.
+
+    src: assets/img/galeria/<archivo>. alt: lo que se ve en la foto (obligatorio). Avisa si pesa mucho o es pequeña.
+    """
+    try:
+        _comprobar_raiz(destino)
+        return anadir_imagen(destino, src, alt, pie, al_principio)
+    except (ErrorContenido, ErrorPagina) as err:
+        raise ToolError(str(err)) from err
+
+
+@mcp.tool(name="revisar_contenido")
+def _revisar_contenido(destino: str) -> dict[str, Any]:
+    """Revisa todos los artículos de contenido/articulos/ y las imágenes de la galería; dice cuáles no cumplen o no están dados de alta."""
+    try:
+        return revisar_contenido(destino)
+    except ErrorContenido as err:
         raise ToolError(str(err)) from err
 
 

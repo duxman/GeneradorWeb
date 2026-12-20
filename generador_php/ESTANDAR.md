@@ -89,6 +89,44 @@ Lo que depende de ti, y que revisa `python -m generador_php validar config/sitio
 
 Cuando la web esté terminada, `/GeneradorWeb` crea `desplegar.cmd` (Windows), `desplegar.sh` (Linux y macOS) y `despliegue.ini` con los datos del hosting (sin contraseña). Primero `desplegar.cmd --simular` para ver qué se sube y adónde; luego `desplegar.cmd`. Sube `public/` a `public_html` y `config/`, `src/` y `datos/` fuera de ella (o a `public_html/_privado`, protegida, si el hosting no deja otra cosa). Nunca borra nada ni pisa los envíos de formularios. Necesita PHP 8.1 o superior en el hosting.
 
+## Artículos, noticias e imágenes de la galería
+
+Se añaden con `/GeneradorWebContenido`, que pide el texto o la imagen, dice dónde dejarla, revisa el formato y da de alta todo en este JSON.
+
+**Artículos**: un fichero por artículo en `contenido/articulos/<nombre>.html` (fuera de `public/`), con nombre en minúsculas y guiones. Se ven en `articulo.php?a=<nombre>`, con la cabecera y el pie de la portada. Formato:
+
+```html
+<!-- articulo
+titulo: Abrimos también los domingos
+resumen: Desde enero abrimos los domingos por la mañana con pan recién hecho y bollería.
+fecha: 2026-12-20
+autor: Lola Pérez
+categoria: Novedades
+imagen: assets/img/noticias/domingos.jpg
+alt: Escaparate de la panadería con pan recién hecho
+palabra_clave: panadería abierta domingos Huesca
+portada: si
+-->
+<p>Primer párrafo del artículo...</p>
+<h2>Subtítulo</h2>
+<p>Texto con <a class="destacado" href="https://...">un enlace resaltado</a> y <strong>negritas</strong>.</p>
+<p><a class="boton" href="contacto.php">Haz tu pedido</a></p>
+```
+
+- Obligatorio: `titulo`, `resumen` y `fecha` (AAAA-MM-DD). Con `portada: si` sale también en la lista de noticias.
+- Etiquetas permitidas: `p`, `h2`, `h3`, `h4`, `ul`, `ol`, `li`, `strong`, `em`, `b`, `i`, `mark`, `small`, `sub`, `sup`, `a`, `blockquote`, `cite`, `q`, `figure`, `figcaption`, `img` (con `alt`), `br`, `hr`, `code`, `pre` y tablas.
+- Enlaces: `class="destacado"` (resaltado), `class="boton"` o `class="boton-secundario"`; direcciones `https://`, rutas del sitio, `#ancla`, `mailto:` o `tel:`.
+- No se permite: `h1` (el título ya lo es), saltos de nivel (`h2` → `h4`), estilos, scripts, `iframe`, formularios ni atributos `on...`.
+- La revisión (`python -m generador_php revisar-contenido .`) indica la línea de cada error. Aunque alguien edite el fichero después, la web vuelve a limpiar el HTML al pintarlo.
+
+**Noticias breves**: en la lista general `noticias`. **Galería**: la imagen se deja en `public/assets/img/galeria/` (jpg o webp, de 1200 a 2000 px de ancho, menos de 500 KB) y se añade a `galeria` con su `alt`.
+
+## Encargo del diseñador
+
+Lo más sencillo es el editor visual `editor-encargo.html` (lo crea `crear_editor_encargo` o `python -m generador_php editor-encargo <proyecto>`): se abre en el navegador y se rellena con clics; dice en todo momento qué falta y descarga `encargo.json`, que se deja en la raíz del proyecto. No se sube al hosting.
+
+También vale `ENCARGO.md`, una plantilla en Markdown que rellena el diseñador: datos del negocio, contacto, apariencia, listas generales y, por cada página, los componentes estándar marcados con `[x]` y sus datos. `python -m generador_php encargo > ENCARGO.md` la crea en blanco y `revisar-encargo` dice qué falta (lo que impide crear la web), qué conviene añadir y qué imágenes hay que entregar y dónde. Con todo completo, `/GeneradorWeb` crea la web a partir de él. Ejemplos rellenados: `ejemplos/encargo-panaderia.json` y `ejemplos/ENCARGO-panaderia.md` del repositorio. Si están los dos, manda `encargo.json`.
+
 ## Componentes propios
 
 Si ningún componente del catálogo sirve, se crea uno a medida, del proyecto, con `/GeneradorWeb` (herramientas `guia_componente_propio` y `crear_componente`). Son tres archivos:

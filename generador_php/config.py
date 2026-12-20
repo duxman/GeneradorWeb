@@ -27,6 +27,7 @@ NOMBRE_CAMPO = re.compile(r"^[a-z][a-z0-9_]{0,40}$")
 NOTICIA = CATALOGO["noticias"]["esquema"]["properties"]["elementos"]["items"]
 FOTO = CATALOGO["galeria"]["esquema"]["properties"]["imagenes"]["items"]
 HORARIO = CATALOGO["contacto"]["esquema"]["properties"]["horario"]
+FECHA_ART = NOTICIA["properties"]["fecha"]
 
 # Datos de una sección que, si faltan, salen de los datos generales del sitio.
 DEFECTOS: dict[str, tuple[str, ...]] = {
@@ -67,6 +68,12 @@ BLOQUES: dict[str, Any] = {
         "modo": {"type": "string", "enum": ["auto", "claro", "oscuro"], "description": "auto sigue al sistema"},
     }),
     "noticias": LISTA(NOTICIA),
+    "articulos": LISTA(OBJ({
+        "slug": T("nombre del fichero sin .html", pattern=r"^[a-z0-9][a-z0-9-]{2,80}$"),
+        "archivo": T("contenido/articulos/<slug>.html", pattern=r"^contenido/articulos/[a-z0-9][a-z0-9-]{2,80}\.html$"),
+        "titulo": T(), "resumen": T(), "fecha": FECHA_ART, "autor": T(), "categoria": T(), "imagen": IMAGEN, "alt": T(),
+        "palabra_clave": T(),
+    }, ["slug", "archivo", "titulo", "resumen", "fecha"])),
     "galeria": LISTA(FOTO),
     "paginas": {"type": "object", "description": "clave = nombre del archivo en public/ (index, contacto...)"},
 }

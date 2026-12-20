@@ -1,4 +1,4 @@
-# GeneradorWeb · generador-php (prototipo 0.6)
+# GeneradorWeb · generador-php (prototipo 0.7)
 
 Servidor MCP que recibe el **contexto de la página** (de qué va, para quién) y la **lista de componentes** elegidos, y escribe una página PHP lista para un servidor LAMP. Funciona con Claude Code, GitHub Copilot (VS Code) y OpenAI Codex: los tres lanzan el servidor por stdio.
 
@@ -19,6 +19,7 @@ Instala el servidor en `~/.generadorweb` (con su propio entorno virtual) y lo re
 | Claude Code | servidor en `~/.claude.json`, comando `~/.claude/commands/GeneradorWeb.md` y skill `~/.claude/skills/generadorweb/` | `/GeneradorWeb` |
 | Copilot en VS Code | servidor en `mcp.json` del perfil de usuario y prompt `prompts/GeneradorWeb.prompt.md` | `/GeneradorWeb` |
 | Copilot CLI | servidor en `~/.copilot/mcp-config.json` y skill `~/.copilot/skills/generadorweb/` | `/generadorweb` |
+| (todos) | también `/GeneradorWebContenido` (skill `generadorweb-contenido`) para artículos, noticias y galería | |
 | Codex | bloque `[mcp_servers.GeneradorWeb]` en `~/.codex/config.toml`, skill `~/.agents/skills/generadorweb/` y prompt `~/.codex/prompts/GeneradorWeb.md` | `$generadorweb` o `/prompts:GeneradorWeb` |
 
 Las skills van en minúsculas porque el estándar de skills no admite mayúsculas en el nombre; por eso en Claude Code y VS Code se añade además el comando con el nombre exacto `/GeneradorWeb`.
@@ -34,6 +35,16 @@ Instalación por proyecto (alternativa): `pip install .` y las configuraciones d
 Todo lo configurable está en **`config/sitio.json`**, fuera de `public/`: nombre, título, descripción, logo, teléfono, correo, dirección, horario, redes, menú, noticias, imágenes de la galería, estilo, gama y las secciones de cada página. Para cambiar la web solo se edita ese archivo; las páginas de `public/` son tres líneas que lo leen (`src/web.php`).
 
 El estándar (qué hay que aportar, dónde van las imágenes y un ejemplo completo) está en [`generador_php/ESTANDAR.md`](generador_php/ESTANDAR.md), que se copia a cada proyecto como `config/LEEME.md`. Junto al JSON va `sitio.schema.json`, para que VS Code avise y complete al editar. Comprobarlo: `python -m generador_php validar config/sitio.json`.
+
+## Encargo del diseñador
+
+[`editor-encargo.html`](editor-encargo.html) es el editor visual para el diseñador: se abre con doble clic en el navegador (no necesita internet ni servidor) y se rellena con clics: datos del negocio, contacto, estilo y gama eligiendo entre muestras, páginas y componentes desde una paleta, con un formulario para cada uno. Un contador avisa en todo momento de lo que falta y lo guarda solo en el navegador. Al terminar, «Descargar encargo.json» y dejarlo en la carpeta del proyecto. `crear_editor_encargo` (o `python -m generador_php editor-encargo /ruta/proyecto`) deja una copia en el proyecto. Ejemplo: [`ejemplos/encargo-panaderia.json`](ejemplos/encargo-panaderia.json), que se puede abrir con «Abrir encargo…».
+
+Quien prefiera texto tiene la misma plantilla en Markdown: [`ENCARGO.md`](ENCARGO.md), marcando con `[x]` los componentes estándar de cada página y completando sus datos. `/GeneradorWeb` la revisa (`revisar_encargo`) y, si falta algo, dice exactamente qué y qué imágenes hay que entregar; si está completa, crea la web (`generar_desde_encargo`). Ejemplo rellenado: [`ejemplos/ENCARGO-panaderia.md`](ejemplos/ENCARGO-panaderia.md).
+
+## Contenido: /GeneradorWebContenido
+
+Segundo comando para artículos, noticias e imágenes de la galería. Pide el texto o la imagen, dice dónde dejarla, revisa el formato y lo da de alta en `config/sitio.json`. Los artículos son ficheros HTML con cabecera en `contenido/articulos/`. Pueden llevar enlaces resaltados (`class="destacado"`) y botones, y se revisan etiqueta a etiqueta. Al pintarlos se vuelven a limpiar. Formato completo en [`generador_php/ESTANDAR.md`](generador_php/ESTANDAR.md).
 
 ## Al empezar: elegir estilo y componentes
 
@@ -65,6 +76,9 @@ Si hace falta una sección que no está en el catálogo, se crea a medida para e
 | `esquema_config` | JSON Schema del estándar de `config/sitio.json` |
 | `validar_config(config)` | Comprueba un `sitio.json` editado a mano |
 | `revisar_seo(config)` | Avisos de SEO y posicionamiento |
+| `crear_editor_encargo` / `crear_plantilla_encargo` / `revisar_encargo` / `generar_desde_encargo` | Encargo del diseñador: editor visual (encargo.json) o plantilla Markdown, qué falta y creación |
+| `formato_articulo` / `crear_articulo` / `revisar_articulo` / `registrar_articulo` | Artículos HTML con formato revisado |
+| `anadir_noticia` / `anadir_imagen_galeria` / `revisar_contenido` | Noticias, galería y revisión de todo el contenido |
 | `preparar_despliegue(destino, servidor, usuario, protocolo, ...)` | Crea los scripts para subir la web al hosting (no sube nada) |
 | `generar_pagina(contexto, componentes, destino, gama, estilo, datos, nombre, ...)` | Escribe la web en el proyecto; con otro `nombre` añade una página al mismo JSON |
 

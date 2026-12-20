@@ -131,34 +131,42 @@ def carpeta_vscode(home: Path) -> Path:
 
 # ---------- textos de los comandos ----------
 
-def instrucciones(argumentos: str) -> str:
-    texto = (RAIZ_REPO / "instalador/instrucciones.md").read_text(encoding="utf-8")
+COMANDOS = [
+    # (comando, skill en minúsculas, instrucciones, descripción, pista de argumentos)
+    (NOMBRE, SKILL, "instrucciones.md",
+     "Crea webs PHP (LAMP) eligiendo estilo, gama y componentes, o a partir de un encargo (ENCARGO.md). "
+     "Úsala cuando pidan /GeneradorWeb o una web PHP.", "<de qué va la web, o el ENCARGO.md rellenado>"),
+    (f"{NOMBRE}Contenido", f"{SKILL}-contenido", "contenido.md",
+     "Crea y da de alta artículos, noticias e imágenes de la galería en una web de GeneradorWeb y revisa su formato. "
+     "Úsala cuando pidan /GeneradorWebContenido o añadir contenido.", "<artículo, noticia o imagen>"),
+]
+
+
+def instrucciones(archivo: str, argumentos: str) -> str:
+    texto = (RAIZ_REPO / "instalador" / archivo).read_text(encoding="utf-8")
     return texto.replace("$ARGUMENTS", argumentos)
 
 
-DESCRIPCION = ("Genera páginas web PHP (LAMP) a partir de una descripción y una lista de componentes "
-               "(noticias, tienda, presupuestos, negocio). Úsala cuando pidan /GeneradorWeb o una página PHP.")
+def texto_skill(cmd: tuple) -> str:
+    nombre, skill, archivo, desc, _ = cmd
+    return (f"---\nname: {skill}\ndescription: {desc}\n---\n{MARCA}\n\n"
+            + instrucciones(archivo, f"lo que el usuario pidió junto a /{nombre} o en su mensaje."))
 
 
-def texto_skill() -> str:
-    return (f"---\nname: {SKILL}\ndescription: {DESCRIPCION}\n---\n{MARCA}\n\n"
-            + instrucciones("lo que el usuario pidió junto a /GeneradorWeb o en su mensaje."))
+def texto_comando_claude(cmd: tuple) -> str:
+    nombre, _, archivo, desc, pista = cmd
+    return f"---\ndescription: {desc}\nargument-hint: {pista}\n---\n{MARCA}\n\n" + instrucciones(archivo, "$ARGUMENTS")
 
 
-def texto_comando_claude() -> str:
-    return (f"---\ndescription: {DESCRIPCION}\nargument-hint: <de qué va la página y qué componentes quieres>\n---\n"
-            f"{MARCA}\n\n" + instrucciones("$ARGUMENTS"))
+def texto_prompt_vscode(cmd: tuple) -> str:
+    nombre, _, archivo, desc, pista = cmd
+    return (f"---\nname: {nombre}\ndescription: {desc}\nargument-hint: {pista}\nagent: agent\n---\n"
+            f"{MARCA}\n\n" + instrucciones(archivo, f"el texto escrito tras /{nombre}."))
 
 
-def texto_prompt_vscode() -> str:
-    return (f"---\nname: {NOMBRE}\ndescription: {DESCRIPCION}\n"
-            "argument-hint: <de qué va la página y qué componentes quieres>\nagent: agent\n---\n"
-            f"{MARCA}\n\n" + instrucciones("el texto escrito tras /GeneradorWeb."))
-
-
-def texto_prompt_codex() -> str:
-    return (f"---\ndescription: {DESCRIPCION}\nargument-hint: <de qué va la página>\n---\n"
-            f"{MARCA}\n\n" + instrucciones("$ARGUMENTS"))
+def texto_prompt_codex(cmd: tuple) -> str:
+    nombre, _, archivo, desc, pista = cmd
+    return f"---\ndescription: {desc}\nargument-hint: {pista}\n---\n{MARCA}\n\n" + instrucciones(archivo, "$ARGUMENTS")
 
 
 # ---------- instalación del código ----------
@@ -193,25 +201,27 @@ def instalar_codigo(ins: Instalador, sin_venv: bool) -> tuple[str, dict]:
 def instalar_clientes(ins: Instalador, clientes: list[str], python: str, env: dict) -> None:
     h = ins.home
     args = ["-m", "generador_php"]
-    skill = texto_skill()
 
     if "claude" in clientes:
         ins.poner_json(h / ".claude.json", "mcpServers",
                        {"type": "stdio", "command": python, "args": args, "env": env})
-        ins.escribir_archivo(h / f".claude/skills/{SKILL}/SKILL.md", skill)
-        ins.escribir_archivo(h / f".claude/commands/{NOMBRE}.md", texto_comando_claude())
+        for cmd in COMANDOS:
+            ins.escribir_archivo(h / f".claude/skills/{cmd[1]}/SKILL.md", texto_skill(cmd))
+            ins.escribir_archivo(h / f".claude/commands/{cmd[0]}.md", texto_comando_claude(cmd))
 
     if "copilot" in clientes:
         ins.poner_json(h / ".copilot/mcp-config.json", "mcpServers",
                        {"type": "local", "command": python, "args": args, "env": env, "tools": ["*"]})
-        ins.escribir_archivo(h / f".copilot/skills/{SKILL}/SKILL.md", skill)
+        for cmd in COMANDOS:
+            ins.escribir_archivo(h / f".copilot/skills/{cmd[1]}/SKILL.md", texto_skill(cmd))
 
     if "vscode" in clientes:
         usuario = carpeta_vscode(h)
         if usuario.exists() or ins.forzar:
             ins.poner_json(usuario / "mcp.json", "servers",
                            {"type": "stdio", "command": python, "args": args, "env": env})
-            ins.escribir_archivo(usuario / f"prompts/{NOMBRE}.prompt.md", texto_prompt_vscode())
+            for cmd in COMANDOS:
+                ins.escribir_archivo(usuario / f"prompts/{cmd[0]}.prompt.md", texto_prompt_vscode(cmd))
         else:
             ins.log(f"OMITIDO VS Code: no existe {usuario}")
 
@@ -223,8 +233,9 @@ def instalar_clientes(ins: Instalador, clientes: list[str], python: str, env: di
             lineas += [f"{k} = {toml_cadena(v)}" for k, v in env.items()]
         lineas.append(TOML_FIN)
         ins.poner_toml(h / ".codex/config.toml", "\n".join(lineas) + "\n")
-        ins.escribir_archivo(h / f".agents/skills/{SKILL}/SKILL.md", skill)
-        ins.escribir_archivo(h / f".codex/prompts/{NOMBRE}.md", texto_prompt_codex())
+        for cmd in COMANDOS:
+            ins.escribir_archivo(h / f".agents/skills/{cmd[1]}/SKILL.md", texto_skill(cmd))
+            ins.escribir_archivo(h / f".codex/prompts/{cmd[0]}.md", texto_prompt_codex(cmd))
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -252,6 +263,8 @@ def main(argv: list[str] | None = None) -> int:
     print(f"\n{NOMBRE} instalado. Reinicia el cliente y escribe /{NOMBRE} <de qué va la página>.")
     print("  Claude Code: /GeneradorWeb   ·   Copilot (VS Code): /GeneradorWeb   ·   "
           "Copilot CLI: /generadorweb   ·   Codex: $generadorweb o /prompts:GeneradorWeb")
+    print(f"Para artículos, noticias y galería: /{NOMBRE}Contenido (Copilot CLI /generadorweb-contenido, "
+          "Codex $generadorweb-contenido).")
     return 0
 
 

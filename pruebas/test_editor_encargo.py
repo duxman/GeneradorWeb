@@ -1,0 +1,87 @@
+"""Editor visual del encargo y lectura de encargo.json."""
+
+import json
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+RAIZ = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(RAIZ))
+
+from generador_php.encargo import ErrorEncargo, generar_desde_encargo, revisar_encargo  # noqa: E402
+from generador_php.encargo_visual import crear_editor, datos_editor, editor_html  # noqa: E402
+from generador_php.recetas import ESTILOS, GAMAS  # noqa: E402
+
+EJEMPLO = RAIZ / "ejemplos/encargo-panaderia.json"
+
+
+class Editor(unittest.TestCase):
+    def test_datos_incrustados(self):
+        d = datos_editor()
+        self.assertEqual(set(d["estilos"]), set(ESTILOS))
+        self.assertEqual(set(d["gamas"]), set(GAMAS))
+        for g in d["gamas"].values():
+            self.assertRegex(g["colores"]["primario"], r"^#[0-9a-f]{6}$")
+        html = editor_html()
+        self.assertNotIn("/*__DATOS__*/", html)
+        self.assertNotIn("</script><", html.split("const D =", 1)[1].split("\n", 1)[0])
+
+    def test_copia_del_repo_al_dia(self):
+        self.assertEqual((RAIZ / "editor-encargo.html").read_text(encoding="utf-8"), editor_html(),
+                         "regenera editor-encargo.html con encargo_visual.editor_html()")
+
+    def test_crear_editor_fuera_de_public(self):
+        with tempfile.TemporaryDirectory() as t:
+            r = crear_editor(t)
+            self.assertEqual(Path(r["editor"]), Path(t) / "editor-encargo.html")
+            self.assertFalse((Path(t) / "public").exists())
+
+    @unittest.skipUnless(shutil.which("node"), "sin node")
+    def test_javascript_valido(self):
+        js = editor_html().split("<script>", 1)[1].split("</script>", 1)[0]
+        with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False, encoding="utf-8") as f:
+            f.write(js)
+        r = subprocess.run(["node", "--check", f.name], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+
+
+class EncargoJson(unittest.TestCase):
+    def test_ejemplo_listo_y_genera(self):
+        self.assertTrue(revisar_encargo(EJEMPLO.read_text(encoding="utf-8"))["listo"])
+        with tempfile.TemporaryDirectory() as t:
+            shutil.copy(EJEMPLO, Path(t) / "encargo.json")
+            r = generar_desde_encargo(t)
+            self.assertEqual([Path(p).name for p in r["paginas"]], ["index.php", "contacto.php"])
+            cfg = json.loads((Path(t) / "config/sitio.json").read_text(encoding="utf-8"))
+            self.assertEqual(cfg["sitio"]["nombre"], json.loads(EJEMPLO.read_text(encoding="utf-8"))["sitio"]["nombre"])
+
+    def test_huecos_vacios_del_editor_no_cuentan(self):
+        e = json.loads(EJEMPLO.read_text(encoding="utf-8"))
+        e["paginas"][0]["componentes"].insert(1, {"tipo": "tarjetas", "ver_todo": {}, "elementos": [
+            {"titulo": "Pan", "boton": {}, "ventajas": []}]})
+        self.assertTrue(revisar_encargo(e)["listo"])
+
+    def test_dice_lo_que_falta(self):
+        r = revisar_encargo({"version": 1, "sitio": {"nombre": ""}, "paginas": [
+            {"nombre": "inicio", "componentes": [{"tipo": "tarjetas"}, {"tipo": "inventado"}]}]})
+        self.assertFalse(r["listo"])
+        texto = "\n".join(r["faltan"])
+        for trozo in ("nombre", "descripcion", "estilo", "gama", "index", "inventado"):
+            self.assertIn(trozo, texto)
+
+    def test_json_roto(self):
+        self.assertIn("no es JSON válido", revisar_encargo("{ roto")["faltan"][0])
+
+    def test_no_genera_si_falta(self):
+        with tempfile.TemporaryDirectory() as t:
+            (Path(t) / "encargo.json").write_text('{"version": 1, "paginas": []}', encoding="utf-8")
+            with self.assertRaises(ErrorEncargo):
+                generar_desde_encargo(t)
+            self.assertFalse((Path(t) / "config").exists())
+
+
+if __name__ == "__main__":
+    unittest.main()

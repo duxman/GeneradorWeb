@@ -143,6 +143,9 @@ function url_segura(mixed $url): string
     if (preg_match('~^(https?://|/(?!/)|#)~i', $url) === 1) {
         return $url;
     }
+    if (preg_match('~^(mailto:[^\s"<>@]+@[^\s"<>]+|tel:\+?[0-9 ().-]{6,20})$~i', $url) === 1) {
+        return $url;
+    }
     if (preg_match('~^[a-z0-9_\-./?=&%]+$~i', $url) === 1 && !str_contains($url, '..') && !str_contains($url, ':')) {
         return $url;
     }

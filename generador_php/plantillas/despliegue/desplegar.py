@@ -32,7 +32,7 @@ import tempfile
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent
-PRIVADAS = ("config", "src", "datos")
+PRIVADAS = ("config", "src", "datos", "contenido")
 DENEGAR = "# Carpeta privada: Apache no debe servirla nunca.\nRequire all denied\n"
 
 
@@ -85,6 +85,8 @@ def plan(h: configparser.SectionProxy) -> tuple[list[tuple[Path, str]], list[str
     archivos: list[tuple[Path, str]] = []
     for origen, destino in [("public", publica)] + [(p, posixpath.join(privada, p) if privada else p) for p in PRIVADAS]:
         base = RAIZ / origen
+        if not base.is_dir():
+            continue
         for f in sorted(base.rglob("*")):
             rel = f.relative_to(RAIZ)
             if f.is_file() and subir_este(rel):
