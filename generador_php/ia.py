@@ -3,8 +3,8 @@
 Proveedores (se elige con la clave que haya en el entorno del servidor MCP, o con GENERADORWEB_IMAGENES):
   openai  OPENAI_API_KEY   POST /v1/images/generations y /v1/images/edits   (modelo por defecto gpt-image-2.6-flare)
   gemini  GEMINI_API_KEY   POST /v1beta/models/<modelo>:generateContent     (modelo por defecto gemini-3.1-flash-image)
-  openrouter  OPENROUTER_API_KEY   POST /api/v1/images   (modelo por defecto google/gemini-2.5-flash-image; vale
-              cualquiera de su lista de modelos de imagen, p. ej. openai/gpt-image-2 o black-forest-labs/flux.2-pro)
+  openrouter  OPENROUTER_API_KEY   POST /api/v1/images   (modelo por defecto openai/gpt-image-2, el mejor
+              valorado y de los más baratos en sep. 2026; vale cualquiera de su lista de modelos de imagen, p. ej. sourceful/riverflow-v2.5-pro o google/gemini-3.1-flash-image)
 GENERADORWEB_MODELO_IMAGEN cambia el modelo. GENERADORWEB_IA_URL cambia la dirección base (para pruebas).
 Las claves nunca se guardan en el proyecto. Cada imagen generada cuesta dinero en la cuenta del proveedor.
 Solo usa la biblioteca estándar.
@@ -26,7 +26,7 @@ PROVEEDORES = {
     "openai": {"clave": "OPENAI_API_KEY", "modelo": "gpt-image-2.6-flare", "url": "https://api.openai.com"},
     "gemini": {"clave": "GEMINI_API_KEY", "modelo": "gemini-3.1-flash-image",
                "url": "https://generativelanguage.googleapis.com"},
-    "openrouter": {"clave": "OPENROUTER_API_KEY", "modelo": "google/gemini-2.5-flash-image",
+    "openrouter": {"clave": "OPENROUTER_API_KEY", "modelo": "openai/gpt-image-2",
                    "url": "https://openrouter.ai"},
 }
 # proporción → tamaño de OpenAI y aspectRatio de Gemini

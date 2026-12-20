@@ -173,15 +173,15 @@ class ContenidoIA(unittest.TestCase):
             self.assertEqual(pet["ruta"], "/api/v1/images")
             self.assertEqual(pet["cabeceras"]["Authorization"], "Bearer or-prueba")
             cuerpo = json.loads(pet["cuerpo"])
-            self.assertEqual(cuerpo["model"], "google/gemini-2.5-flash-image")
+            self.assertEqual(cuerpo["model"], "openai/gpt-image-2")
             self.assertIn(cuerpo["aspect_ratio"], ("16:9", "3:2", "1:1"))
             e = editar_imagen(str(self.base), r["hechas"][0]["imagen"], "Más luz")
             ref = json.loads(PETICIONES[-1]["cuerpo"])["input_references"][0]
             self.assertTrue(ref["image_url"]["url"].startswith("data:image/png;base64,"))
             self.assertIn("-ia", e["imagen"])
         with self.entorno(OPENROUTER_API_KEY="or", OPENAI_API_KEY="sk", GENERADORWEB_IMAGENES="openrouter",
-                          GENERADORWEB_MODELO_IMAGEN="openai/gpt-image-2"):
-            self.assertEqual(estado(), {"disponible": True, "proveedor": "openrouter", "modelo": "openai/gpt-image-2"})
+                          GENERADORWEB_MODELO_IMAGEN="sourceful/riverflow-v2.5-pro"):
+            self.assertEqual(estado(), {"disponible": True, "proveedor": "openrouter", "modelo": "sourceful/riverflow-v2.5-pro"})
 
     def test_sin_clave_no_rompe(self):
         with self.entorno():
