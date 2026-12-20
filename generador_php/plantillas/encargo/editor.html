@@ -311,8 +311,9 @@ apariencia(){const ap=E.apariencia;
   const modo=campo("modo",{type:"string",enum:["auto","claro","oscuro"]},ap,false,null,"Modo claro u oscuro");
   const relieve=campo("relieve",{type:"string",enum:["suave","intenso","plano"],"x-etiquetas":{suave:"Suave: fondos alternos y portada con luces (recomendado)",intenso:"Intenso: más contraste y trama de puntos",plano:"Plano: todo del mismo fondo"}},ap,false,()=>redibujar(),"Relieve de la página");
   const sep=campo("separador",{type:"string",enum:["curva","diagonal","onda","zigzag","ninguno"],"x-etiquetas":{curva:"Curva",diagonal:"Diagonal",onda:"Onda",zigzag:"Zigzag",ninguno:"Recto"}},ap,false,()=>redibujar(),`Borde entre secciones (si no eliges, ${({comercial:"diagonal",elegante:"curva",brutal:"zigzag"})[ap.estilo]||"recto"} con este estilo)`);
+  const mov=campo("movimiento",{type:"string",enum:["suave","ninguno"],"x-etiquetas":{suave:"Suave: la portada entra y las secciones aparecen al bajar (recomendado)",ninguno:"Ninguno: todo quieto"}},ap,false,()=>redibujar(),"Movimiento");
   return h("section",{},h("h2",{},"Estilo y color"),h("p",{class:"sub"},"El estilo cambia la forma (letra, bordes, espacios); la gama, los colores. Cada miniatura se ve con lo que tengas elegido en la otra parte."),
-    h("h3",{},"Estilo"),est,h("h3",{},"Gama de color"),gam,h("div",{class:"tarjeta dos",style:"margin-top:12px"},modo,relieve,sep),vistaReal(),siguiente());},
+    h("h3",{},"Estilo"),est,h("h3",{},"Gama de color"),gam,h("div",{class:"tarjeta dos",style:"margin-top:12px"},modo,relieve,sep,mov),vistaReal(),siguiente());},
 listas(){return h("section",{},h("h2",{},"Noticias y galería"),h("p",{class:"sub"},"Listas generales: las secciones de noticias y galería las muestran si no llevan las suyas. Las imágenes se entregan en la ruta indicada."),
   h("div",{class:"tarjeta"},(listaIA=true,carpetaImg="assets/img/noticias/",campo("noticias",D.bloques.noticias,E,false,null,"Noticias"))),h("div",{class:"tarjeta",style:"margin-top:12px"},(carpetaImg="assets/img/galeria/",campo("galeria",D.bloques.galeria,E,false,null,"Imágenes de la galería"))),(listaIA=false,siguiente()));},
 ia(){E.ia=E.ia||{};E.articulos=E.articulos||[];const o=E.ia;
@@ -424,7 +425,7 @@ function rellenarEjemplos(){const L=Lorem();const n={c:0};const s=E.sitio;
 // ---------- muestra real: una página generada pintada con el CSS de verdad ----------
 // Igual que relieve_de() en web.php: relieve suave y el separador propio del estilo si no se elige otro.
 const SEP_ESTILO={comercial:"diagonal",elegante:"curva",brutal:"zigzag"};
-function claseRelieve(estilo){const ap=E.apariencia||{};const r=ap.relieve||"suave";const s=r==="plano"?"ninguno":(ap.separador||SEP_ESTILO[estilo]||"ninguno");return `ui-relieve--${r} ui-sep--${s}`;}
+function claseRelieve(estilo){const ap=E.apariencia||{};const r=ap.relieve||"suave";const s=r==="plano"?"ninguno":(ap.separador||SEP_ESTILO[estilo]||"ninguno");return `ui-relieve--${r} ui-sep--${s} ui-mov--${ap.movimiento==="ninguno"?"ninguno":"suave"}`;}
 function docMuestra(estilo,gama,modo){const c=D.css;const g=D.gamas[gama]?gama:"marino";
   const css=c.base+"\n"+(c.estilos[estilo]||"")+"\n"+c.gamas[g]+"\nhtml{scrollbar-width:thin}";
   const cuerpo=D.muestra.replace(/__IMG_(\d)__/g,(_,n)=>D.gamas[g].imagenes[n-1]);

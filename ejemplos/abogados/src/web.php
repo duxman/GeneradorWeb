@@ -602,7 +602,7 @@ function pintar_pagina(string $id, string $publico = '', ?array $pagina_fija = n
 <?php endforeach; ?>
   <link rel="stylesheet" href="assets/css/gamas/<?= e($gama) ?>.css">
 </head>
-<body class="ui-relieve--<?= e($relieve) ?> ui-sep--<?= e($separador) ?>">
+<body class="ui-relieve--<?= e($relieve) ?> ui-sep--<?= e($separador) ?> ui-mov--<?= txt($ap, 'movimiento') === 'ninguno' ? 'ninguno' : 'suave' ?>">
 <?php
     $piezas = alternar_fondos($piezas, $relieve);
     foreach ($piezas as $i => [$tipo, $d]) {

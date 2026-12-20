@@ -24,6 +24,7 @@ Si el editor es VS Code, el JSON enlaza `sitio.schema.json` y avisa de errores y
 | Noticias | `noticias`: lista de `{titulo, resumen, fecha (AAAA-MM-DD), categoria, imagen, alt, url}` | si la página tiene noticias |
 | Imágenes de la galería | `galeria`: lista de `{src, alt, pie}` | si la página tiene galería |
 | Estilo, gama de color y modo | `apariencia`: `{"estilo": "elegante", "gama": "oro", "modo": "auto"}` | no |
+| Relieve y bordes entre secciones | `apariencia.relieve`: `suave` (por defecto: fondos alternos y portada con luces), `intenso` o `plano`; `apariencia.separador`: `curva`, `diagonal`, `onda`, `zigzag` o `ninguno` (por defecto, el del estilo). Una sección con `fondo_alt` puesto a mano manda sobre la alternancia | no |
 
 ## Carpetas donde dejar el contenido
 

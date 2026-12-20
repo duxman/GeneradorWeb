@@ -393,4 +393,28 @@ a:hover { color: var(--c-primario-hover); }
 }
 .ui-relieve--suave .ui-portada--dividida img, .ui-relieve--intenso .ui-portada--dividida img { position: relative; }
 
+/* ---------- Movimiento (apariencia.movimiento: suave por defecto, ninguno) ----------
+   Solo CSS: la portada entra al cargar, las secciones aparecen al llegar a ellas (en navegadores con
+   animation-timeline; en los demás se ven sin más) y las tarjetas con enlace acercan su foto. Quien pide
+   menos movimiento en su sistema no ve nada de esto. */
+@keyframes ui-entra { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@keyframes ui-aparece { from { opacity: 0; transform: scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes ui-cabecera-sombra { to { box-shadow: var(--sombra-1); } }
+@media (prefers-reduced-motion: no-preference) {
+  .ui-mov--suave .ui-portada__texto > * { animation: ui-entra 700ms cubic-bezier(.2, .7, .2, 1) both; }
+  .ui-mov--suave .ui-portada__texto > :nth-child(2) { animation-delay: 90ms; }
+  .ui-mov--suave .ui-portada__texto > :nth-child(3) { animation-delay: 180ms; }
+  .ui-mov--suave .ui-portada__texto > :nth-child(n + 4) { animation-delay: 270ms; }
+  .ui-mov--suave .ui-portada--dividida .ui-contenedor > img { animation: ui-aparece 900ms 150ms cubic-bezier(.2, .7, .2, 1) both; }
+  .ui-mov--suave .ui-tarjeta__imagen { transition: transform 500ms cubic-bezier(.2, .7, .2, 1); }
+  .ui-mov--suave .ui-tarjeta:has(a.ui-tarjeta__enlace):hover .ui-tarjeta__imagen { transform: scale(1.04); }
+  @supports (animation-timeline: view()) {
+    .ui-mov--suave main > .ui-seccion .ui-contenedor > :not(.ui-rejilla, .ui-galeria),
+    .ui-mov--suave main > .ui-seccion :is(.ui-rejilla, .ui-galeria) > * {
+      animation: ui-entra linear both; animation-timeline: view(); animation-range: entry 5% entry 70%;
+    }
+    .ui-mov--suave .ui-cabecera { animation: ui-cabecera-sombra linear both; animation-timeline: scroll(); animation-range: 0 120px; }
+  }
+}
+
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }

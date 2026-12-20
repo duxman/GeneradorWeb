@@ -304,6 +304,14 @@
             "zigzag"
           ],
           "description": "forma del borde de las secciones con fondo; por defecto, la del estilo"
+        },
+        "movimiento": {
+          "type": "string",
+          "enum": [
+            "suave",
+            "ninguno"
+          ],
+          "description": "suave (por defecto): la portada entra al cargar y las secciones aparecen al llegar a ellas; ninguno: todo quieto"
         }
       },
       "required": []

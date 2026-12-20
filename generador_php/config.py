@@ -107,6 +107,9 @@ BLOQUES: dict[str, Any] = {
                                    "intenso: más contraste y trama; plano: sin nada de eso"},
         "separador": {"type": "string", "enum": ["ninguno", "curva", "diagonal", "onda", "zigzag"],
                       "description": "forma del borde de las secciones con fondo; por defecto, la del estilo"},
+        "movimiento": {"type": "string", "enum": ["suave", "ninguno"],
+                       "description": "suave (por defecto): la portada entra al cargar y las secciones aparecen al "
+                                      "llegar a ellas; ninguno: todo quieto"},
     }),
     "noticias": LISTA(NOTICIA),
     "articulos": LISTA(OBJ({
