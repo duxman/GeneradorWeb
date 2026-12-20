@@ -58,7 +58,7 @@ Si hace falta una sección que no está en el catálogo, se crea a medida para e
 
 - **SEO en todas las páginas**: canónica, Open Graph, un solo `h1`, schema.org del negocio (SEO local), FAQ y artículos, `robots.txt` y `sitemap.xml` desde el JSON, caché y compresión. `revisar_seo` (o `validar`) avisa de lo que falta para posicionar: URL, títulos, descripciones, palabra clave por página, datos del negocio local, texto e imágenes.
 - **Carpetas de contenido** creadas al iniciar: `public/assets/img/{logo,portada,galeria,noticias,productos,equipo}` y `public/assets/docs`.
-- **Despliegue**: `preparar_despliegue` crea `desplegar.cmd`, `desplegar.sh`, `desplegar.py` y `despliegue.ini` (sftp, ftps, ftp; sin guardar la contraseña). Lo lanza la persona; `--simular` enseña qué subiría. Modo `fuera` (config/src/datos fuera de `public_html`) o `dentro` (`public_html/_privado`).
+- **Despliegue**: `preparar_despliegue` crea `desplegar.cmd`, `desplegar.sh`, `desplegar.py` y `despliegue.ini` (sftp, ftps, ftp; sin guardar la contraseña). Lo lanza la persona; solo sube lo nuevo o modificado desde la última subida (huellas en `.despliegue/estado.json`), `--simular` enseña qué subiría y `--todo` lo sube todo otra vez. Modo `fuera` (config/src/datos fuera de `public_html`) o `dentro` (`public_html/_privado`).
 
 ## Herramientas MCP
 

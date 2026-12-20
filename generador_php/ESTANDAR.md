@@ -87,7 +87,7 @@ Lo que depende de ti, y que revisa `python -m generador_php validar config/sitio
 
 ## Publicar en el hosting
 
-Cuando la web esté terminada, `/GeneradorWeb` crea `desplegar.cmd` (Windows), `desplegar.sh` (Linux y macOS) y `despliegue.ini` con los datos del hosting (sin contraseña). Primero `desplegar.cmd --simular` para ver qué se sube y adónde; luego `desplegar.cmd`. Sube `public/` a `public_html` y `config/`, `src/` y `datos/` fuera de ella (o a `public_html/_privado`, protegida, si el hosting no deja otra cosa). Nunca borra nada ni pisa los envíos de formularios. Necesita PHP 8.1 o superior en el hosting.
+Cuando la web esté terminada, `/GeneradorWeb` crea `desplegar.cmd` (Windows), `desplegar.sh` (Linux y macOS) y `despliegue.ini` con los datos del hosting (sin contraseña). Primero `desplegar.cmd --simular` para ver qué se sube y adónde; luego `desplegar.cmd`. Sube `public/` a `public_html` y `config/`, `src/` y `datos/` fuera de ella (o a `public_html/_privado`, protegida, si el hosting no deja otra cosa). Solo sube lo nuevo o lo modificado desde la última subida (un componente, una página, una imagen o el JSON que hayas cambiado): guarda una huella de cada archivo en `.despliegue/estado.json`; `--todo` vuelve a subirlo todo. Nunca borra nada ni pisa los envíos de formularios; si borraste algo en local que ya estaba subido, lo avisa. Necesita PHP 8.1 o superior en el hosting.
 
 ## Artículos, noticias e imágenes de la galería
 

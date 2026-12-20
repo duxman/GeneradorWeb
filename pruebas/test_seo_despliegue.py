@@ -153,6 +153,27 @@ class PruebasDespliegue(unittest.TestCase):
         self.assertTrue((self.hosting / "datos/.htaccess").exists())
         self.assertIn("Panadería en Huesca con masa madre", self.servir(self.hosting / "public_html"))
 
+    def test_solo_sube_lo_cambiado(self) -> None:
+        preparar_despliegue(str(self.base), str(self.hosting), protocolo="carpeta")
+        self.assertIn(".despliegue/", (self.base / ".gitignore").read_text())
+        self.assertEqual(self.desplegar("--si").returncode, 0)
+        r = self.desplegar("--si")
+        self.assertIn("No hay nada que subir", r.stdout)
+        comp = self.base / "src/componentes/tarjetas.php"
+        comp.write_text(comp.read_text() + "\n<?php // retoque ?>\n")
+        (self.base / "public/assets/img/galeria/horno.jpg").write_bytes(b"jpg")
+        (self.base / "public/sitemap.php").unlink()
+        sim = self.desplegar("--simular")
+        self.assertIn("Modificados (1):\n  src/componentes/tarjetas.php -> src/componentes/tarjetas.php", sim.stdout)
+        self.assertIn("Nuevos (1):\n  public/assets/img/galeria/horno.jpg", sim.stdout)
+        self.assertIn("A subir: 2.", sim.stdout)
+        self.assertIn("no existen en local", sim.stdout)
+        r = self.desplegar("--si")
+        self.assertIn("Hecho: 2 archivos subidos", r.stdout)
+        self.assertIn("retoque", (self.hosting / "src/componentes/tarjetas.php").read_text())
+        self.assertTrue((self.hosting / "public_html/sitemap.php").exists())  # nunca se borra en el hosting
+        self.assertIn("Sin cambios desde la última subida: 0.", self.desplegar("--simular", "--todo").stdout)
+
     def test_modo_dentro(self) -> None:
         preparar_despliegue(str(self.base), str(self.hosting), protocolo="carpeta", carpeta_publica="www", modo="dentro")
         r = self.desplegar("--si")

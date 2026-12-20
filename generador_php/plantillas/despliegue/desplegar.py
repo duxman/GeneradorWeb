@@ -4,6 +4,7 @@
 Uso:
   desplegar.cmd  (Windows)   o   ./desplegar.sh  (Linux, macOS)
   python desplegar.py --simular     muestra qué subiría y adónde, sin conectar
+  python desplegar.py --todo        sube todo otra vez, aunque no haya cambiado
 
 Los datos del hosting están en despliegue.ini. La contraseña no se guarda: se pide al desplegar
 (o se toma de la variable GENERADORWEB_CLAVE). Con sftp se usa el ssh del sistema (clave o contraseña).
@@ -12,7 +13,11 @@ Qué hace:
   1. Comprueba config/sitio.json (que sea JSON, que tenga sitio.nombre y que cada página tenga su .php).
   2. Sube public/ a la carpeta pública del hosting (public_html) y config/, src/ y datos/ fuera de ella
      (modo "fuera") o a public_html/_privado protegida con .htaccess (modo "dentro").
-  3. Nunca borra nada en el hosting ni sube los envíos de formularios (datos/*.jsonl).
+  3. Solo sube lo nuevo o lo que ha cambiado desde la última subida a ese hosting: recuerda una huella
+     (sha256) de cada archivo subido en .despliegue/estado.json. Así un componente, una página, una imagen
+     o el JSON que hayas modificado se actualiza, y lo demás no se vuelve a subir.
+  4. Nunca borra nada en el hosting ni sube los envíos de formularios (datos/*.jsonl). Si borraste algo
+     en local que ya estaba subido, lo avisa para que lo quites a mano si quieres.
 Solo usa la biblioteca estándar de Python 3.10+.
 """
 
@@ -22,6 +27,7 @@ import argparse
 import configparser
 import ftplib
 import getpass
+import hashlib
 import json
 import os
 import posixpath
@@ -34,6 +40,54 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parent
 PRIVADAS = ("config", "src", "datos", "contenido")
 DENEGAR = "# Carpeta privada: Apache no debe servirla nunca.\nRequire all denied\n"
+ESTADO = RAIZ / ".despliegue" / "estado.json"
+
+
+# ---------------------------------------------------------------- qué ha cambiado
+
+def destino_id(h: configparser.SectionProxy) -> str:
+    """Un hosting = protocolo, usuario, servidor, carpetas y modo: si cambia algo, se considera otro destino."""
+    return "{}://{}@{}:{}/{}|{}|{}".format(h.get("protocolo", "sftp"), h.get("usuario", ""), h.get("servidor", ""),
+                                         h.get("puerto", ""), h.get("carpeta_publica", "public_html"),
+                                         h.get("carpeta_privada", ""), h.get("modo", "fuera"))
+
+
+def huella(f: Path) -> str:
+    return hashlib.sha256(f.read_bytes()).hexdigest()
+
+
+def leer_estado(destino: str) -> dict[str, str]:
+    try:
+        return json.loads(ESTADO.read_text(encoding="utf-8")).get(destino, {})
+    except (OSError, json.JSONDecodeError):
+        return {}
+
+
+def guardar_estado(destino: str, subidos: dict[str, str]) -> None:
+    try:
+        todo = json.loads(ESTADO.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        todo = {}
+    todo.setdefault(destino, {}).update(subidos)
+    ESTADO.parent.mkdir(exist_ok=True)
+    tmp = ESTADO.with_suffix(".tmp")
+    tmp.write_text(json.dumps(todo, ensure_ascii=False, indent=1, sort_keys=True), encoding="utf-8")
+    tmp.replace(ESTADO)
+
+
+def cambios(archivos, estado: dict[str, str], todo: bool):
+    """Separa los archivos en nuevos, modificados y sin cambios; y los que ya no existen en local."""
+    nuevos, modificados, iguales = [], [], []
+    for local, remoto in archivos:
+        h = huella(local)
+        if remoto not in estado:
+            nuevos.append((local, remoto, h))
+        elif estado[remoto] != h or todo:
+            modificados.append((local, remoto, h))
+        else:
+            iguales.append((local, remoto, h))
+    quitados = sorted(set(estado) - {r for _, r in archivos})
+    return nuevos, modificados, iguales, quitados
 
 
 def leer_ini() -> configparser.SectionProxy:
@@ -95,19 +149,22 @@ def plan(h: configparser.SectionProxy) -> tuple[list[tuple[Path, str]], list[str
         protector = Path(tempfile.mkdtemp()) / ".htaccess"
         protector.write_text(DENEGAR, encoding="utf-8")
         archivos.append((protector, posixpath.join(privada, ".htaccess")))
-    carpetas = sorted({posixpath.dirname(r) for _, r in archivos} - {""})
+    return archivos, carpetas_de(archivos)
+
+
+def carpetas_de(archivos) -> list[str]:
     todas: set[str] = set()
-    for c in carpetas:
+    for c in {posixpath.dirname(a[1]) for a in archivos} - {""}:
         partes = c.split("/")
         todas.update("/".join(partes[: i + 1]) for i in range(len(partes)))
-    return archivos, sorted(todas, key=lambda c: (c.count("/"), c))
+    return sorted(todas, key=lambda c: (c.count("/"), c))
 
 
 def clave(h: configparser.SectionProxy) -> str:
     return os.environ.get("GENERADORWEB_CLAVE") or getpass.getpass(f"Contraseña de {h.get('usuario')}@{h.get('servidor')}: ")
 
 
-def por_ftp(h, archivos, carpetas) -> None:
+def por_ftp(h, archivos, carpetas, hecho) -> None:
     seguro = h.get("protocolo") == "ftps"
     ftp = ftplib.FTP_TLS() if seguro else ftplib.FTP()
     ftp.connect(h.get("servidor"), h.getint("puerto", 21), timeout=60)
@@ -120,18 +177,19 @@ def por_ftp(h, archivos, carpetas) -> None:
             ftp.mkd(posixpath.join(inicio, c))
         except ftplib.error_perm:
             pass  # ya existe
-    for i, (local, remoto) in enumerate(archivos, 1):
+    for i, (local, remoto, firma) in enumerate(archivos, 1):
         with local.open("rb") as f:
             ftp.storbinary(f"STOR {posixpath.join(inicio, remoto)}", f)
+        hecho(remoto, firma)
         print(f"[{i}/{len(archivos)}] {remoto}")
     ftp.quit()
 
 
-def por_sftp(h, archivos, carpetas) -> None:
+def por_sftp(h, archivos, carpetas, hecho) -> None:
     if not shutil.which("sftp"):
         sys.exit("No se encuentra el programa sftp (OpenSSH). En Windows 10/11 viene instalado; si no, usa ftps.")
     lote = ["-mkdir " + json.dumps(c, ensure_ascii=False) for c in carpetas]
-    lote += [f"put {json.dumps(str(local), ensure_ascii=False)} {json.dumps(remoto, ensure_ascii=False)}" for local, remoto in archivos]
+    lote += [f"put {json.dumps(str(local), ensure_ascii=False)} {json.dumps(remoto, ensure_ascii=False)}" for local, remoto, _ in archivos]
     with tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False, encoding="utf-8") as f:
         f.write("\n".join(lote) + "\n")
     destino = f"{h.get('usuario')}@{h.get('servidor')}"
@@ -139,37 +197,74 @@ def por_sftp(h, archivos, carpetas) -> None:
     r = subprocess.run(["sftp", "-P", h.get("puerto", "22"), "-b", f.name, destino])
     os.unlink(f.name)
     if r.returncode:
-        sys.exit("sftp terminó con error.")
+        sys.exit("sftp terminó con error. No se anota nada como subido: la próxima vez se reintenta todo lo pendiente.")
+    for _, remoto, firma in archivos:
+        hecho(remoto, firma)
 
 
-def por_carpeta(h, archivos, carpetas) -> None:
+def por_carpeta(h, archivos, carpetas, hecho) -> None:
     base = Path(h.get("servidor")).expanduser()
-    for local, remoto in archivos:
+    for local, remoto, firma in archivos:
         d = base / remoto
         d.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(local, d)
+        hecho(remoto, firma)
     print(f"Copiados {len(archivos)} archivos a {base}")
 
 
 def main() -> int:
-    p = argparse.ArgumentParser(description="Sube la web al hosting.")
+    p = argparse.ArgumentParser(description="Sube la web al hosting (solo lo nuevo o modificado).")
     p.add_argument("--simular", action="store_true", help="solo muestra qué se subiría")
+    p.add_argument("--todo", action="store_true", help="sube todos los archivos aunque no hayan cambiado")
     p.add_argument("-s", "--si", action="store_true", help="no pide confirmación")
     a = p.parse_args()
     h = leer_ini()
     comprobar_web()
-    archivos, carpetas = plan(h)
-    print(f"{len(archivos)} archivos → {h.get('protocolo')}://{h.get('usuario', '')}@{h.get('servidor')} "
+    archivos, _ = plan(h)
+    destino = destino_id(h)
+    estado = leer_estado(destino)
+    nuevos, modificados, iguales, quitados = cambios(archivos, estado, a.todo)
+    subir = nuevos + modificados
+    print(f"{h.get('protocolo')}://{h.get('usuario', '')}@{h.get('servidor')} "
           f"(modo {h.get('modo', 'fuera')}, pública: {h.get('carpeta_publica', 'public_html')})")
-    if a.simular:
-        for local, remoto in archivos:
-            print(f"  {local.relative_to(RAIZ).as_posix() if local.is_relative_to(RAIZ) else '(.htaccess)'} -> {remoto}")
+    if not estado:
+        print("Primera subida a este hosting: se sube todo.")
+    nombre = lambda f: f.relative_to(RAIZ).as_posix() if f.is_relative_to(RAIZ) else "(.htaccess de protección)"  # noqa: E731
+    for titulo, lista in (("Nuevos", nuevos), ("Modificados" if not a.todo else "A subir otra vez", modificados)):
+        if lista and estado:
+            print(f"{titulo} ({len(lista)}):")
+            for local, remoto, _ in lista:
+                print(f"  {nombre(local)} -> {remoto}")
+    print(f"Sin cambios desde la última subida: {len(iguales)}. A subir: {len(subir)}.")
+    if quitados:
+        print(f"Aviso: {len(quitados)} archivos ya subidos no existen en local (no se borran en el hosting):")
+        for r in quitados:
+            print(f"  {r}")
+    if not subir:
+        print("No hay nada que subir: el hosting ya tiene la última versión.")
         return 0
-    if not a.si and input("¿Subir ahora? Se reemplazan los archivos que ya estén. [s/N] ").strip().lower() not in ("s", "si", "sí"):
+    if a.simular:
+        if not estado:
+            for local, remoto, _ in subir:
+                print(f"  {nombre(local)} -> {remoto}")
+        return 0
+    if not a.si and input("¿Subir ahora? Se reemplazan esos archivos en el hosting. [s/N] ").strip().lower() not in ("s", "si", "sí"):
         print("Cancelado.")
         return 1
-    {"ftp": por_ftp, "ftps": por_ftp, "sftp": por_sftp, "carpeta": por_carpeta}[h.get("protocolo")](h, archivos, carpetas)
-    print("Hecho. Abre la web y comprueba que se ve bien.")
+    hechos: dict[str, str] = {}
+
+    def hecho(remoto: str, firma: str) -> None:
+        hechos[remoto] = firma
+        if len(hechos) % 20 == 0:
+            guardar_estado(destino, hechos)  # si se corta, lo ya subido no se repite
+
+    try:
+        {"ftp": por_ftp, "ftps": por_ftp, "sftp": por_sftp, "carpeta": por_carpeta}[h.get("protocolo")](
+            h, subir, carpetas_de(subir), hecho)
+    finally:
+        if hechos:
+            guardar_estado(destino, hechos)
+    print(f"Hecho: {len(hechos)} archivos subidos. Abre la web y comprueba que se ve bien.")
     return 0
 
 
