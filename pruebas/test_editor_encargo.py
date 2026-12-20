@@ -121,3 +121,33 @@ class EncargoJson(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def _hay_playwright() -> bool:
+    if not shutil.which("node"):
+        return False
+    return subprocess.run(["node", "-e", "require('playwright')"], capture_output=True).returncode == 0
+
+
+class EditorEnNavegador(unittest.TestCase):
+    @unittest.skipUnless(_hay_playwright(), "sin node o playwright")
+    def test_modos_de_imagen_y_articulos(self):
+        with tempfile.TemporaryDirectory() as t:
+            crear_editor(t)
+            salida = Path(t) / "r.json"
+            r = subprocess.run(["node", str(RAIZ / "pruebas/editor_ia.js"), str(Path(t) / "editor-encargo.html"),
+                                str(RAIZ / "ejemplos/panaderia/encargo.json"), str(salida)],
+                               capture_output=True, text=True, timeout=120)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            x = json.loads(salida.read_text(encoding="utf-8"))
+        self.assertEqual(x["errs"], [])
+        self.assertTrue(x["sinTexto"])
+        self.assertTrue(x["sinFoto"])
+        self.assertEqual(x["faltan"], [])
+        e = x["encargo"]
+        self.assertEqual(e["ia"], {"imagenes": "generar"})
+        self.assertEqual(e["articulos"][0]["titulo"], "Masa madre")
+        rev = revisar_encargo(e)
+        self.assertTrue(rev["listo"], rev["faltan"])
+        self.assertEqual(rev["contenido_con_ia"]["imagenes_con_ia"], 2)
+        self.assertEqual(rev["contenido_con_ia"]["articulos_a_escribir"], 1)

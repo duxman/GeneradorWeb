@@ -1,4 +1,4 @@
-# GeneradorWeb · generador-php (prototipo 0.7)
+# GeneradorWeb · generador-php (prototipo 0.8)
 
 Servidor MCP que recibe el **contexto de la página** (de qué va, para quién) y la **lista de componentes** elegidos, y escribe una página PHP lista para un servidor LAMP. Funciona con Claude Code, GitHub Copilot (VS Code) y OpenAI Codex: los tres lanzan el servidor por stdio.
 
@@ -46,6 +46,14 @@ En [`ejemplos/`](ejemplos/LEEME.md) hay cinco webs completas, cada una con su `e
 
 Quien prefiera texto tiene la misma plantilla en Markdown: [`ENCARGO.md`](ENCARGO.md), marcando con `[x]` los componentes estándar de cada página y completando sus datos. `/GeneradorWeb` la revisa (`revisar_encargo`) y, si falta algo, dice exactamente qué y qué imágenes hay que entregar; si está completa, crea la web (`generar_desde_encargo`). Ejemplo rellenado: [`ejemplos/ENCARGO-panaderia.md`](ejemplos/ENCARGO-panaderia.md).
 
+## Artículos e imágenes con IA desde el encargo
+
+En el editor, cada imagen tiene cuatro opciones: **Automática** (imagen de ejemplo), **Mi foto** (se sube dentro del encargo o se pone su ruta), **Crear con IA** (se escribe qué tiene que salir) y **Retocar mi foto con IA** (se sube la foto y se dice qué cambiar). El paso «Artículos e IA» permite marcar «Crear con IA todas las imágenes automáticas» (banner de la portada, noticias, galería, tarjetas…: la IA usa los textos de cada sección), un estilo de fotos común y la lista de artículos a escribir (título, idea, palabra clave, categoría, autor, si sale en portada y su imagen).
+
+Al crear la web, lo que hay que generar se marca con una imagen provisional y se apunta en `contenido-pendiente.json` (raíz del proyecto, no se sube). Después, `plan_de_contenido` dice qué queda: el asistente escribe los artículos con el formato de siempre, y `generar_imagenes` crea las imágenes y cambia las rutas provisionales en `config/sitio.json` y en los artículos. `editar_imagen` retoca cualquier imagen ya puesta (el original queda en `originales/`).
+
+Las imágenes necesitan una clave en el entorno del servidor MCP: `OPENAI_API_KEY` (modelo por defecto `gpt-image-2.6-flare`) o `GEMINI_API_KEY` (`gemini-3.1-flash-image`). Opcionales: `GENERADORWEB_IMAGENES` (`openai` o `gemini`, si están las dos) y `GENERADORWEB_MODELO_IMAGEN`. La clave nunca se guarda en el proyecto. Cada imagen cuesta dinero: el asistente dice cuántas son y espera el visto bueno antes de crearlas. Sin clave, la web funciona con las imágenes de ejemplo.
+
 ## Contenido: /GeneradorWebContenido
 
 Segundo comando para artículos, noticias e imágenes de la galería. Pide el texto o la imagen, dice dónde dejarla, revisa el formato y lo da de alta en `config/sitio.json`. Los artículos son ficheros HTML con cabecera en `contenido/articulos/`. Pueden llevar enlaces resaltados (`class="destacado"`) y botones, y se revisan etiqueta a etiqueta. Al pintarlos se vuelven a limpiar. Formato completo en [`generador_php/ESTANDAR.md`](generador_php/ESTANDAR.md).
@@ -83,6 +91,7 @@ Si hace falta una sección que no está en el catálogo, se crea a medida para e
 | `crear_editor_encargo` / `crear_plantilla_encargo` / `revisar_encargo` / `generar_desde_encargo` | Encargo del diseñador: editor visual (encargo.json) o plantilla Markdown, qué falta y creación |
 | `formato_articulo` / `crear_articulo` / `revisar_articulo` / `registrar_articulo` | Artículos HTML con formato revisado |
 | `anadir_noticia` / `anadir_imagen_galeria` / `revisar_contenido` | Noticias, galería y revisión de todo el contenido |
+| `plan_de_contenido` / `generar_imagenes(destino, ids, textos)` / `editar_imagen(destino, imagen, texto)` | Artículos e imágenes pendientes del encargo; crear imágenes con IA (OpenAI o Gemini) y retocar una existente |
 | `preparar_despliegue(destino, servidor, usuario, protocolo, ...)` | Crea los scripts para subir la web al hosting (no sube nada) |
 | `generar_pagina(contexto, componentes, destino, gama, estilo, datos, nombre, ...)` | Escribe la web en el proyecto; con otro `nombre` añade una página al mismo JSON |
 

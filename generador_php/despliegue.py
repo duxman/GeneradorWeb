@@ -84,7 +84,7 @@ def preparar_despliegue(destino: str, servidor: str, usuario: str = "", protocol
     (base / "desplegar.sh").chmod(0o755)
     gi = base / ".gitignore"
     lineas = gi.read_text(encoding="utf-8").splitlines() if gi.exists() else []
-    nuevas = [x for x in ("datos/*.jsonl", "despliegue.ini", ".despliegue/") if x not in lineas]
+    nuevas = [x for x in ("datos/*.jsonl", "despliegue.ini", ".despliegue/", "contenido-pendiente.json", "originales/") if x not in lineas]
     if nuevas:
         gi.write_text("\n".join(lineas + nuevas) + "\n", encoding="utf-8")
         escritos.append(".gitignore")

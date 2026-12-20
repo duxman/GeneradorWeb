@@ -1,0 +1,21 @@
+// Prueba en navegador de los modos de imagen y los artículos del editor (lo lanza test_editor_encargo.py).
+const {chromium}=require('playwright');const fs=require('fs');
+const [editor,encargo,salida]=process.argv.slice(2);
+const PNG=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR4nGP4z8DAwMDAxMDAwMDAAAANHQEDasKb6QAAAABJRU5ErkJggg==','base64');
+(async()=>{const b=await chromium.launch();const pg=await b.newPage();const errs=[];pg.on('pageerror',e=>errs.push(e.message));
+  await pg.goto('file://'+editor);await pg.evaluate(t=>importar(t),fs.readFileSync(encargo,'utf8'));
+  const abrir=()=>pg.evaluate(()=>document.querySelectorAll('details.sec').forEach(d=>d.open=true));
+  await pg.evaluate(()=>ir('paginas',0));await abrir();
+  await pg.locator('.campo.img').first().getByRole('button',{name:'Crear con IA'}).click();await abrir();
+  const sinTexto=await pg.evaluate(()=>revisar().faltan.some(f=>/describe/.test(f[1])));
+  await pg.locator('.campo.img').first().locator('textarea').fill('Mostrador con pan');
+  await pg.locator('.campo.img').nth(1).getByRole('button',{name:'Retocar mi foto con IA'}).click();await abrir();
+  const sinFoto=await pg.evaluate(()=>revisar().faltan.some(f=>/subir la foto/.test(f[1])));
+  await pg.locator('.campo.img').nth(1).locator('input[type=file]').setInputFiles({name:'f.png',mimeType:'image/png',buffer:PNG});
+  await pg.waitForFunction(()=>JSON.stringify(E).includes('data:image/jpeg'));await abrir();
+  await pg.locator('.campo.img').nth(1).locator('textarea').fill('Más luz');
+  await pg.evaluate(()=>ir('ia'));await pg.getByText('Crear con IA todas las imágenes automáticas').click();
+  await pg.getByRole('button',{name:'+ Añadir artículo'}).click();
+  await pg.locator('.item input[type=text]').first().fill('Masa madre');await pg.locator('.item textarea').first().fill('Por qué fermentamos 24 horas');
+  const r=await pg.evaluate(()=>revisar());
+  const encargo2=await pg.evaluate(()=>paraExportar());fs.writeFileSync(salida,JSON.stringify({sinTexto,sinFoto,faltan:r.faltan,encargo:encargo2,errs}));await b.close();})();

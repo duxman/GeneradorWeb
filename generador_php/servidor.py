@@ -26,6 +26,8 @@ from .contenido import FORMATO, ErrorContenido, anadir_imagen, anadir_noticia, c
 from .despliegue import ErrorDespliegue, preparar_despliegue
 from .encargo import ErrorEncargo, buscar_encargo, crear_plantilla, generar_desde_encargo, revisar_encargo
 from .encargo_visual import crear_editor
+from .contenido_ia import ErrorContenidoIA, editar_imagen, generar_imagenes, plan as plan_contenido
+from .ia import ErrorIA
 from .muestrario import crear_muestrario
 from .propios import GUIA, ErrorPropio, cargar_propios, crear_componente
 from .propuestas import listar_propuestas
@@ -40,6 +42,10 @@ config/sitio.json, fuera de public/: para cambiar la web solo se edita ese JSON 
    de ejemplo (generar_desde_encargo con rellenar_ejemplos=true) para ver el formato. Si está listo, generar_desde_encargo.
    Si el usuario quiere que el diseñador lo rellene, crear_editor_encargo (página visual que se rellena con clics y
    descarga encargo.json); crear_plantilla_encargo solo si prefiere el Markdown.
+   Tras generar_desde_encargo, si 'siguiente' lo pide: plan_de_contenido. Escribe tú cada artículo pendiente con
+   crear_articulo (siguiendo su 'encargo' y el formato). Para las imágenes con IA, di al usuario cuántas son y que
+   cuestan dinero en su cuenta de OpenAI o Gemini; con su visto bueno, generar_imagenes. Si no hay clave, explica
+   cómo añadirla (plan_de_contenido.ia.como_activarlo) y sigue: se quedan las imágenes de ejemplo.
    AL EMPEZAR sin encargo, antes de generar nada: llama a opciones_de_inicio y ENSEÑA al usuario los estilos, las gamas, las
    propuestas que encajan con su web y el catálogo de componentes (si quiere verlos, crear_muestrario). PREGUNTA qué
    estilo, qué gama y qué componentes quiere y espera su respuesta. Si pide algo que ningún componente cubre, ofrécele
@@ -264,6 +270,41 @@ def _generar_desde_encargo(destino: str, archivo: str = "", sobrescribir: bool =
         _comprobar_raiz(destino)
         return generar_desde_encargo(destino, archivo or None, sobrescribir, rellenar_ejemplos)
     except (ErrorEncargo, ErrorPagina) as err:
+        raise ToolError(str(err)) from err
+
+
+@mcp.tool(name="plan_de_contenido")
+def _plan_de_contenido(destino: str) -> dict[str, Any]:
+    """Lo que el encargo pide generar y aún falta: artículos (con su encargo de redacción: escríbelos tú y guárdalos
+    con crear_articulo) e imágenes con IA (generar desde un texto o modificar una foto subida). Dice también si hay
+    proveedor de imágenes configurado. Llámalo después de generar_desde_encargo."""
+    try:
+        return plan_contenido(destino)
+    except (OSError, ValueError) as err:
+        raise ToolError(str(err)) from err
+
+
+@mcp.tool(name="generar_imagenes")
+def _generar_imagenes(destino: str, ids: list[int] | None = None, textos: dict[str, str] | None = None) -> dict[str, Any]:
+    """Genera con IA (OpenAI o Gemini, según la clave del entorno) las imágenes pendientes del encargo, o solo las de
+    ids, y pone su ruta final en config/sitio.json y en los artículos. textos: {id: descripción nueva} para cambiar
+    la descripción o rehacer una. CUESTA DINERO en la cuenta del usuario: di antes cuántas son y espera su visto bueno."""
+    try:
+        _comprobar_raiz(destino)
+        return generar_imagenes(destino, ids, textos)
+    except (ErrorPagina, OSError, ValueError) as err:
+        raise ToolError(str(err)) from err
+
+
+@mcp.tool(name="editar_imagen")
+def _editar_imagen(destino: str, imagen: str, texto: str, proporcion: str = "horizontal") -> dict[str, Any]:
+    """Modifica con IA una imagen que ya está en la web (assets/img/...) según el texto («quita el fondo», «más luz»)
+    y la cambia en el JSON y los artículos; la original queda en originales/. Cuesta dinero: pide visto bueno.
+    proporcion: horizontal, cuadrada, vertical o panoramica."""
+    try:
+        _comprobar_raiz(destino)
+        return editar_imagen(destino, imagen, texto, proporcion)
+    except (ErrorPagina, ErrorContenidoIA, ErrorIA, OSError) as err:
         raise ToolError(str(err)) from err
 
 

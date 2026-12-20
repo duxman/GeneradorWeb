@@ -362,9 +362,12 @@ def leer_encargo_json(dato: Any) -> dict[str, Any]:
         paginas.append({"nombre": nombre, **{k: p[k] for k in ("titulo", "descripcion", "palabra_clave")
                                             if isinstance(p.get(k), str) and p[k].strip()},
                         "componentes": componentes})
-    return {"sitio": obj("sitio"), "contacto": obj("contacto"), "redes": lst("redes"), "menu": lst("menu"),
-            "apariencia": obj("apariencia"), "noticias": lst("noticias"), "galeria": lst("galeria"),
-            "paginas": paginas, "errores_de_formato": errores}
+    e = {"sitio": obj("sitio"), "contacto": obj("contacto"), "redes": lst("redes"), "menu": lst("menu"),
+         "apariencia": obj("apariencia"), "noticias": lst("noticias"), "galeria": lst("galeria"),
+         "paginas": paginas, "errores_de_formato": errores}
+    from .contenido_ia import extraer
+    extraer(dato, e)  # imágenes con IA, fotos subidas e ideas de artículos
+    return e
 
 
 def _leer(encargo: Any) -> dict[str, Any]:
@@ -391,9 +394,14 @@ def revisar_encargo(texto: Any, destino: str | None = None) -> dict[str, Any]:
     """Qué falta para poder crear la web (bloquea), qué conviene añadir y qué imágenes hay que entregar.
 
     texto: el Markdown de ENCARGO.md o el encargo.json del editor visual (texto o ya leído)."""
+    from .contenido_ia import revisar as revisar_ia
+
     e = _leer(texto)
     faltan = list(e["errores_de_formato"])
     conviene: list[str] = []
+    faltan_ia, conviene_ia, resumen_ia = revisar_ia(e)
+    faltan += faltan_ia
+    conviene += conviene_ia
     if not e["sitio"].get("nombre"):
         faltan.append("Negocio › nombre: el nombre del negocio o de la web")
     if not e["sitio"].get("descripcion"):
@@ -423,11 +431,15 @@ def revisar_encargo(texto: Any, destino: str | None = None) -> dict[str, Any]:
         except ValueError as err:
             faltan.append(f"Datos generales: {err}")
     if cfg is not None:
+        con_ia = {(id(x["obj"]), x["campo"]) for x in (e.get("ia") or {}).get("imagenes", [])}
+        todas_ia = resumen_ia["todas_con_ia"]
         for p in e["paginas"]:
             for c in p["componentes"]:
                 tipo, donde = c["tipo"], c["_donde"]
                 d = aplicar_defectos(tipo, {k: v for k, v in c.items() if k not in ("tipo", "_donde")}, cfg)
                 for k in _imagenes_que_faltan(tipo, d):
+                    if todas_ia or (id(c), k) in con_ia:
+                        continue
                     conviene.append(f"{donde}: sin {k}; se pondrá una imagen de ejemplo hasta que la entreguéis")
                 d = _con_ejemplos(tipo, d)
                 try:
@@ -457,7 +469,7 @@ def revisar_encargo(texto: Any, destino: str | None = None) -> dict[str, Any]:
     return {"listo": not faltan, "faltan": faltan, "conviene": conviene,
             "imagenes_a_entregar": sorted(set(entregar)),
             "resumen": {p["nombre"]: [c["tipo"] for c in p["componentes"]] for p in e["paginas"]},
-            "estilo": estilo, "gama": gama}
+            "estilo": estilo, "gama": gama, "contenido_con_ia": resumen_ia}
 
 
 def _imagenes_que_faltan(tipo: str, d: dict[str, Any]) -> list[str]:
@@ -541,6 +553,10 @@ def generar_desde_encargo(destino: str, archivo: str | None = None, sobrescribir
     if not rev["listo"]:
         raise ErrorEncargo("Faltan datos para crear la web:\n- " + "\n- ".join(rev["faltan"]) +
                            ("" if rellenar_ejemplos else "\n(o créala con rellenar_ejemplos=true para verla ya con texto de ejemplo)"))
+    from .contenido_ia import articulos_pendientes, guardar_pendiente, preparar
+
+    imagenes_ia = preparar(e, base)  # fotos subidas a su carpeta; lo que genera la IA, con imagen provisional
+    articulos_ia = articulos_pendientes(e, imagenes_ia)
     paginas = sorted(e["paginas"], key=lambda p: p["nombre"] != "index")
     resultados = []
     for i, p in enumerate(paginas):
@@ -549,6 +565,9 @@ def generar_desde_encargo(destino: str, archivo: str | None = None, sobrescribir
         comps = [{k: v for k, v in c.items() if k != "_donde"} for c in p["componentes"]]
         resultados.append(generar_pagina(contexto, comps, str(base), rev["gama"], p["nombre"], p.get("titulo"),
                                          sobrescribir, rev["estilo"], _datos(e) if i == 0 else None))
+    from .generador import PLANTILLAS
+    css_gama = (PLANTILLAS / "css" / "gamas" / f"{rev['gama']}.css").read_text(encoding="utf-8")
+    pendiente = guardar_pendiente(base, imagenes_ia, articulos_ia, css_gama)
     modo = e["apariencia"].get("modo")
     if modo in ("claro", "oscuro"):
         f = base / "config/sitio.json"
@@ -557,4 +576,6 @@ def generar_desde_encargo(destino: str, archivo: str | None = None, sobrescribir
         f.write_text(json.dumps(cfg, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return {"paginas": [r["pagina"] for r in resultados], "config": resultados[0]["config"],
             "seo": resultados[-1]["seo"], "conviene": rev["conviene"], "imagenes_a_entregar": rev["imagenes_a_entregar"],
-            "de_ejemplo": de_ejemplo}
+            "de_ejemplo": de_ejemplo, "contenido_pendiente": pendiente,
+            "siguiente": ("plan_de_contenido: escribir los artículos y generar las imágenes con IA"
+                          if any(pendiente.values()) else "")}
