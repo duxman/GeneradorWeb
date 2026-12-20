@@ -5,7 +5,7 @@ declare(strict_types=1);
 /**
  * Pie de página sencillo o con columnas de enlaces.
  * $d: variante (simple|columnas), sitio, texto, columnas [{titulo, enlaces [{texto, url}]}],
- *     contacto {telefono, correo, direccion}, redes [{texto, url}]
+ *     contacto {telefono, whatsapp, correo, direccion}, redes [{texto, url}], flotante (botón fijo de WhatsApp o llamar)
  */
 ?>
 <footer class="ui-pie">
@@ -44,3 +44,9 @@ declare(strict_types=1);
     <p class="ui-pie__legal"><?= e(txt($d, 'texto')) ?></p>
   </div>
 </footer>
+<?php
+$wa = preg_replace('/[^0-9]/', '', txt($c, 'whatsapp'));
+if (!empty($d['flotante']) && ($wa !== '' || $tel !== '')):
+    $url = $wa !== '' ? 'https://wa.me/' . $wa : 'tel:' . $tel; ?>
+<a class="ui-flotante" href="<?= e($url) ?>"<?= $wa !== '' ? ' rel="noopener"' : '' ?>><?= icono_de_enlace($url) ?><span><?= $wa !== '' ? 'WhatsApp' : 'Llamar' ?></span></a>
+<?php endif; ?>

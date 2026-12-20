@@ -36,7 +36,8 @@
         "dias": "Urgencias",
         "horas": "24 horas, todos los días"
       }
-    ]
+    ],
+    "whatsapp": "+34 960 000 222"
   },
   "redes": [
     {
@@ -115,7 +116,7 @@
         },
         {
           "tipo": "portada",
-          "variante": "dividida",
+          "variante": "partida",
           "titulo": "Electricistas en Valencia, rápidos y sin sorpresas",
           "texto": "Instalaciones nuevas, reformas, boletines y urgencias. Te damos el precio antes de empezar.",
           "botones": [
@@ -124,38 +125,72 @@
               "url": "presupuesto.php"
             },
             {
-              "texto": "Urgencias 24 h",
-              "url": "tel:+34960000222"
+              "texto": "WhatsApp",
+              "url": "https://wa.me/34960000222"
             }
           ],
-          "alt": "Electricista revisando un cuadro"
+          "alt": "Electricista revisando un cuadro",
+          "insignia": "Urgencias 24 h · 365 días",
+          "destacado": "rápidos",
+          "nota": "Llegamos en menos de una hora en Valencia ciudad"
+        },
+        {
+          "tipo": "ventajas",
+          "elementos": [
+            {
+              "icono": "reloj",
+              "titulo": "24 horas",
+              "texto": "Todos los días del año"
+            },
+            {
+              "icono": "ubicacion",
+              "titulo": "Valencia y alrededores",
+              "texto": "Torrent, Paterna, Burjassot"
+            },
+            {
+              "icono": "escudo",
+              "titulo": "Instaladores autorizados",
+              "texto": "Boletines oficiales"
+            },
+            {
+              "icono": "euro",
+              "titulo": "Precio cerrado",
+              "texto": "Antes de empezar"
+            }
+          ]
         },
         {
           "tipo": "tarjetas",
-          "variante": "icono",
+          "variante": "servicio",
           "titulo": "Servicios",
           "elementos": [
             {
               "titulo": "Urgencias",
               "texto": "Sin luz, saltos de diferencial, averías.",
-              "icono": "rayo"
+              "icono": "rayo",
+              "url": "presupuesto.php"
             },
             {
               "titulo": "Boletines y certificados",
               "texto": "Para dar de alta la luz o subir potencia.",
-              "icono": "documento"
+              "icono": "documento",
+              "url": "presupuesto.php"
             },
             {
               "titulo": "Reformas eléctricas",
               "texto": "Cocinas, baños y viviendas completas.",
-              "icono": "herramienta"
+              "icono": "herramienta",
+              "url": "presupuesto.php"
             },
             {
               "titulo": "Cargadores de coche",
               "texto": "Instalación y legalización.",
-              "icono": "camion"
+              "icono": "camion",
+              "url": "presupuesto.php"
             }
-          ]
+          ],
+          "antetitulo": "Lo que hacemos",
+          "enlace_texto": "Ver servicio"
         },
         {
           "tipo": "cifras",
@@ -176,9 +211,20 @@
           ]
         },
         {
+          "tipo": "zonas",
+          "antetitulo": "Nos desplazamos",
+          "titulo": "En tu zona, cuando lo necesites",
+          "texto": "Atendemos Valencia ciudad y los municipios del área metropolitana.",
+          "boton": {
+            "texto": "Pide cita",
+            "url": "contacto.php"
+          }
+        },
+        {
           "tipo": "galeria",
           "variante": "rejilla",
-          "titulo": "Trabajos recientes"
+          "titulo": "Trabajos recientes",
+          "antetitulo": "Nuestro trabajo"
         },
         {
           "tipo": "testimonios",
@@ -204,7 +250,8 @@
         {
           "tipo": "noticias",
           "titulo": "Guías",
-          "max": 3
+          "max": 3,
+          "antetitulo": "Consejos"
         },
         {
           "tipo": "llamada",
@@ -215,12 +262,14 @@
             "url": "presupuesto.php"
           },
           "boton2": {
-            "texto": "960 000 222",
-            "url": "tel:+34960000222"
-          }
+            "texto": "WhatsApp",
+            "url": "https://wa.me/34960000222"
+          },
+          "variante": "oscura"
         },
         {
-          "tipo": "pie"
+          "tipo": "pie",
+          "flotante": true
         }
       ]
     },
@@ -300,7 +349,7 @@
         },
         {
           "tipo": "faq",
-          "titulo": "Dudas habituales",
+          "titulo": "Preguntas frecuentes",
           "elementos": [
             {
               "pregunta": "¿El precio incluye material?",
@@ -310,7 +359,9 @@
               "pregunta": "¿Cuánto tarda un boletín?",
               "respuesta": "Normalmente 48 horas desde la visita."
             }
-          ]
+          ],
+          "variante": "dos-columnas",
+          "antetitulo": "Dudas habituales"
         },
         {
           "tipo": "pie"

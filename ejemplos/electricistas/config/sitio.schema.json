@@ -157,6 +157,10 @@
         "telefono": {
           "type": "string"
         },
+        "whatsapp": {
+          "type": "string",
+          "description": "número de WhatsApp con prefijo, p. ej. +34 600 000 000"
+        },
         "correo": {
           "type": "string"
         },
@@ -470,11 +474,13 @@
                     "noticias",
                     "articulo",
                     "tarjetas",
+                    "ventajas",
                     "galeria",
                     "testimonios",
                     "cifras",
                     "faq",
                     "llamada",
+                    "zonas",
                     "texto",
                     "formulario",
                     "tabla",
@@ -582,15 +588,24 @@
                           "centrada",
                           "izquierda",
                           "dividida",
-                          "imagen"
+                          "imagen",
+                          "partida"
                         ],
                         "description": "por defecto centrada"
                       },
                       "antetitulo": {
                         "type": "string"
                       },
+                      "insignia": {
+                        "type": "string",
+                        "description": "aviso corto con un punto que late, p. ej. «Servicio 24 h · 365 días»"
+                      },
                       "titulo": {
                         "type": "string"
+                      },
+                      "destacado": {
+                        "type": "string",
+                        "description": "palabra o frase del título que sale resaltada"
                       },
                       "texto": {
                         "type": "string"
@@ -620,6 +635,10 @@
                             "url"
                           ]
                         }
+                      },
+                      "nota": {
+                        "type": "string",
+                        "description": "línea pequeña bajo los botones, p. ej. «En 20 minutos en tu casa»"
                       }
                     },
                     "required": [
@@ -711,6 +730,10 @@
                           "destacada"
                         ],
                         "description": "por defecto rejilla"
+                      },
+                      "antetitulo": {
+                        "type": "string",
+                        "description": "rótulo pequeño encima del título, p. ej. «Servicios»"
                       },
                       "titulo": {
                         "type": "string"
@@ -881,9 +904,15 @@
                         "enum": [
                           "imagen",
                           "icono",
-                          "precio"
+                          "precio",
+                          "servicio",
+                          "sobre-foto"
                         ],
                         "description": "por defecto imagen"
+                      },
+                      "antetitulo": {
+                        "type": "string",
+                        "description": "rótulo pequeño encima del título, p. ej. «Servicios»"
                       },
                       "titulo": {
                         "type": "string"
@@ -910,6 +939,10 @@
                       "fondo_alt": {
                         "type": "boolean"
                       },
+                      "enlace_texto": {
+                        "type": "string",
+                        "description": "texto del enlace de cada tarjeta en la variante servicio (por defecto «Ver más»)"
+                      },
                       "elementos": {
                         "type": "array",
                         "items": {
@@ -930,7 +963,7 @@
                             },
                             "icono": {
                               "type": "string",
-                              "description": "nombre de icono (carrito, sobre, telefono, reloj, ubicacion, calendario, camion, escudo, estrella, herramienta, chat, rayo, hoja, euro, check, camara, documento, personas, casa, corazon, grafico, codigo) o 1-2 caracteres"
+                              "description": "nombre de icono (carrito, sobre, telefono, whatsapp, reloj, ubicacion, calendario, camion, escudo, estrella, herramienta, llave, chat, rayo, hoja, euro, check, camara, documento, personas, casa, corazon, grafico, codigo) o 1-2 caracteres"
                             },
                             "etiqueta": {
                               "type": "string"
@@ -991,6 +1024,54 @@
                   "if": {
                     "properties": {
                       "tipo": {
+                        "const": "ventajas"
+                      }
+                    }
+                  },
+                  "then": {
+                    "type": "object",
+                    "properties": {
+                      "tipo": {
+                        "const": "ventajas"
+                      },
+                      "elementos": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "icono": {
+                              "type": "string",
+                              "description": "nombre de icono, como en tarjetas"
+                            },
+                            "titulo": {
+                              "type": "string"
+                            },
+                            "texto": {
+                              "type": "string"
+                            },
+                            "url": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "titulo"
+                          ]
+                        },
+                        "minItems": 1
+                      }
+                    },
+                    "required": [
+                      "tipo",
+                      "elementos"
+                    ],
+                    "additionalProperties": false,
+                    "description": "Franja de ventajas con icono (24 horas, cobertura, garantía...); queda bien justo bajo la portada."
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "tipo": {
                         "const": "galeria"
                       }
                     }
@@ -1009,6 +1090,10 @@
                           "carrusel"
                         ],
                         "description": "por defecto rejilla"
+                      },
+                      "antetitulo": {
+                        "type": "string",
+                        "description": "rótulo pequeño encima del título, p. ej. «Servicios»"
                       },
                       "titulo": {
                         "type": "string"
@@ -1088,6 +1173,10 @@
                       "tipo": {
                         "const": "testimonios"
                       },
+                      "antetitulo": {
+                        "type": "string",
+                        "description": "rótulo pequeño encima del título, p. ej. «Servicios»"
+                      },
                       "titulo": {
                         "type": "string"
                       },
@@ -1162,6 +1251,10 @@
                       "tipo": {
                         "const": "cifras"
                       },
+                      "antetitulo": {
+                        "type": "string",
+                        "description": "rótulo pequeño encima del título, p. ej. «Servicios»"
+                      },
                       "titulo": {
                         "type": "string"
                       },
@@ -1228,6 +1321,18 @@
                     "properties": {
                       "tipo": {
                         "const": "faq"
+                      },
+                      "variante": {
+                        "type": "string",
+                        "enum": [
+                          "lista",
+                          "dos-columnas"
+                        ],
+                        "description": "por defecto lista"
+                      },
+                      "antetitulo": {
+                        "type": "string",
+                        "description": "rótulo pequeño encima del título, p. ej. «Servicios»"
                       },
                       "titulo": {
                         "type": "string"
@@ -1296,6 +1401,14 @@
                       "tipo": {
                         "const": "llamada"
                       },
+                      "variante": {
+                        "type": "string",
+                        "enum": [
+                          "suave",
+                          "oscura"
+                        ],
+                        "description": "por defecto suave"
+                      },
                       "titulo": {
                         "type": "string"
                       },
@@ -1340,7 +1453,110 @@
                       "titulo"
                     ],
                     "additionalProperties": false,
-                    "description": "Llamada a la acción: titular, texto y uno o dos botones."
+                    "description": "Llamada a la acción: titular, texto y uno o dos botones (tel:, mailto: y WhatsApp llevan icono)."
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "tipo": {
+                        "const": "zonas"
+                      }
+                    }
+                  },
+                  "then": {
+                    "type": "object",
+                    "properties": {
+                      "tipo": {
+                        "const": "zonas"
+                      },
+                      "variante": {
+                        "type": "string",
+                        "enum": [
+                          "lista",
+                          "etiquetas"
+                        ],
+                        "description": "por defecto lista"
+                      },
+                      "antetitulo": {
+                        "type": "string",
+                        "description": "rótulo pequeño encima del título, p. ej. «Servicios»"
+                      },
+                      "titulo": {
+                        "type": "string"
+                      },
+                      "intro": {
+                        "type": "string"
+                      },
+                      "ver_todo": {
+                        "type": "object",
+                        "properties": {
+                          "texto": {
+                            "type": "string"
+                          },
+                          "url": {
+                            "type": "string",
+                            "description": "http(s)://, /ruta, #ancla o ruta relativa"
+                          }
+                        },
+                        "required": [
+                          "texto",
+                          "url"
+                        ]
+                      },
+                      "fondo_alt": {
+                        "type": "boolean"
+                      },
+                      "texto": {
+                        "type": "string"
+                      },
+                      "imagen": {
+                        "type": "string",
+                        "description": "ruta relativa (assets/img/x.jpg) o https://; si falta, se pone una imagen de ejemplo"
+                      },
+                      "alt": {
+                        "type": "string"
+                      },
+                      "elementos": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "nombre": {
+                              "type": "string"
+                            },
+                            "url": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "nombre"
+                          ]
+                        },
+                        "minItems": 1
+                      },
+                      "boton": {
+                        "type": "object",
+                        "properties": {
+                          "texto": {
+                            "type": "string"
+                          },
+                          "url": {
+                            "type": "string",
+                            "description": "http(s)://, /ruta, #ancla o ruta relativa"
+                          }
+                        },
+                        "required": [
+                          "texto",
+                          "url"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "tipo"
+                    ],
+                    "additionalProperties": false,
+                    "description": "Zonas a las que das servicio (salen de sitio.alcance si no pones otras): ayuda al SEO local."
                   }
                 },
                 {
@@ -1392,6 +1608,10 @@
                     "properties": {
                       "tipo": {
                         "const": "formulario"
+                      },
+                      "antetitulo": {
+                        "type": "string",
+                        "description": "rótulo pequeño encima del título, p. ej. «Servicios»"
                       },
                       "titulo": {
                         "type": "string"
@@ -1493,6 +1713,10 @@
                       "tipo": {
                         "const": "tabla"
                       },
+                      "antetitulo": {
+                        "type": "string",
+                        "description": "rótulo pequeño encima del título, p. ej. «Servicios»"
+                      },
                       "titulo": {
                         "type": "string"
                       },
@@ -1571,6 +1795,10 @@
                           "escaparate"
                         ],
                         "description": "por defecto rejilla"
+                      },
+                      "antetitulo": {
+                        "type": "string",
+                        "description": "rótulo pequeño encima del título, p. ej. «Servicios»"
                       },
                       "titulo": {
                         "type": "string"
@@ -1682,6 +1910,10 @@
                         ],
                         "description": "por defecto imagen"
                       },
+                      "antetitulo": {
+                        "type": "string",
+                        "description": "rótulo pequeño encima del título, p. ej. «Servicios»"
+                      },
                       "titulo": {
                         "type": "string"
                       },
@@ -1757,6 +1989,10 @@
                     "properties": {
                       "tipo": {
                         "const": "presupuesto"
+                      },
+                      "antetitulo": {
+                        "type": "string",
+                        "description": "rótulo pequeño encima del título, p. ej. «Servicios»"
                       },
                       "titulo": {
                         "type": "string"
@@ -1903,6 +2139,10 @@
                       "tipo": {
                         "const": "pasos"
                       },
+                      "antetitulo": {
+                        "type": "string",
+                        "description": "rótulo pequeño encima del título, p. ej. «Servicios»"
+                      },
                       "titulo": {
                         "type": "string"
                       },
@@ -1972,6 +2212,10 @@
                     "properties": {
                       "tipo": {
                         "const": "contacto"
+                      },
+                      "antetitulo": {
+                        "type": "string",
+                        "description": "rótulo pequeño encima del título, p. ej. «Servicios»"
                       },
                       "titulo": {
                         "type": "string"
@@ -2185,6 +2429,9 @@
                           "telefono": {
                             "type": "string"
                           },
+                          "whatsapp": {
+                            "type": "string"
+                          },
                           "correo": {
                             "type": "string"
                           },
@@ -2212,6 +2459,10 @@
                             "url"
                           ]
                         }
+                      },
+                      "flotante": {
+                        "type": "boolean",
+                        "description": "botón fijo abajo a la derecha para escribir por WhatsApp (contacto.whatsapp) o llamar (contacto.telefono)"
                       }
                     },
                     "required": [

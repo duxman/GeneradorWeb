@@ -108,6 +108,14 @@ function con_datos_del_sitio(string $tipo, array $d, array $cfg): array
             }
             if ($vacio('imagen') && txt($contacto, 'imagen') !== '') { $d['imagen'] = $contacto['imagen']; }
             break;
+        case 'zonas':
+            if ($vacio('elementos')) {
+                $alcance = bloque($sitio, 'alcance');
+                $nombres = array_merge([txt($alcance, 'zona', txt($contacto, 'localidad'))], lista($alcance, 'zonas'));
+                $d['elementos'] = array_values(array_map(static fn ($n) => ['nombre' => trim($n)],
+                    array_filter($nombres, static fn ($n) => is_string($n) && trim($n) !== '')));
+            }
+            break;
         case 'pie':
             if ($vacio('sitio')) { $d['sitio'] = txt($sitio, 'nombre'); }
             if ($vacio('texto')) { $d['texto'] = '© ' . date('Y') . ' ' . txt($sitio, 'nombre'); }
@@ -281,7 +289,7 @@ function etiquetas_geo(array $cfg): array
 
 /** Secciones que admiten fondo alterno (fondo_alt). */
 const CON_FONDO_ALTERNO = ['categorias', 'cifras', 'contacto', 'faq', 'formulario', 'galeria', 'noticias', 'pasos',
-    'presupuesto', 'productos', 'tabla', 'tarjetas', 'testimonios', 'texto'];
+    'presupuesto', 'productos', 'tabla', 'tarjetas', 'testimonios', 'texto', 'zonas'];
 
 /** Separador entre secciones que va mejor con cada estilo si sitio.json no dice otro. */
 const SEPARADOR_DEL_ESTILO = ['comercial' => 'diagonal', 'elegante' => 'curva', 'brutal' => 'zigzag'];

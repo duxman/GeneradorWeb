@@ -25,7 +25,8 @@ B = {"type": "boolean"}
 ENLACE = {"type": "object", "properties": {"texto": T(), "url": T("http(s)://, /ruta, #ancla o ruta relativa")}, "required": ["texto", "url"]}
 IMAGEN = T("ruta relativa (assets/img/x.jpg) o https://; si falta, se pone una imagen de ejemplo")
 FECHA = T("AAAA-MM-DD", pattern=r"^\d{4}-\d{2}-\d{2}$")
-CABEZA = {"titulo": T(), "intro": T(), "ver_todo": ENLACE, "fondo_alt": B}
+CABEZA = {"antetitulo": T("rótulo pequeño encima del título, p. ej. «Servicios»"), "titulo": T(), "intro": T(),
+          "ver_todo": ENLACE, "fondo_alt": B}
 
 
 def OBJ(props: dict[str, Any], req: list[str] | None = None) -> dict[str, Any]:
@@ -53,10 +54,15 @@ CATALOGO: dict[str, dict[str, Any]] = {
     "portada": {
         "descripcion": "Portada (hero) grande al principio: titular, texto y botones.",
         "variantes": {"centrada": "degradado de la gama y texto centrado", "izquierda": "degradado y texto a la izquierda",
-                      "dividida": "texto a un lado e imagen al otro", "imagen": "foto a pantalla completa con el texto encima"},
-        "esquema": OBJ({"variante": VARIANTE("centrada", "izquierda", "dividida", "imagen"), "antetitulo": T(),
-                        "titulo": T(), "texto": T(), "imagen": IMAGEN, "alt": T(), "botones": LISTA(ENLACE)}, ["titulo"]),
-        "imagenes": [(None, "imagen", ("dividida", "imagen"), None)],
+                      "dividida": "texto a un lado e imagen al otro", "imagen": "foto a pantalla completa con el texto encima",
+                      "partida": "panel de color con el texto y foto a sangre al lado, de borde a borde"},
+        "esquema": OBJ({"variante": VARIANTE("centrada", "izquierda", "dividida", "imagen", "partida"), "antetitulo": T(),
+                        "insignia": T("aviso corto con un punto que late, p. ej. «Servicio 24 h · 365 días»"),
+                        "titulo": T(), "destacado": T("palabra o frase del título que sale resaltada"),
+                        "texto": T(), "imagen": IMAGEN, "alt": T(),
+                        "botones": LISTA(ENLACE), "nota": T("línea pequeña bajo los botones, p. ej. «En 20 minutos en tu casa»")},
+                       ["titulo"]),
+        "imagenes": [(None, "imagen", ("dividida", "imagen", "partida"), None)],
     },
     "banner": {
         "descripcion": "Banner publicitario o de aviso.",
@@ -88,14 +94,23 @@ CATALOGO: dict[str, dict[str, Any]] = {
     "tarjetas": {
         "descripcion": "Rejilla de tarjetas para servicios, productos, artículos relacionados o planes de precios.",
         "variantes": {"imagen": "tarjeta con foto arriba", "icono": "tarjeta con icono o inicial (servicios, ventajas)",
-                      "precio": "planes de precios con lista de ventajas y botón"},
-        "esquema": OBJ({"variante": VARIANTE("imagen", "icono", "precio"), **CABEZA,
+                      "precio": "planes de precios con lista de ventajas y botón",
+                      "servicio": "foto con un icono encima y enlace «Ver más →»",
+                      "sobre-foto": "foto entera con el título encima y una flecha en la esquina"},
+        "esquema": OBJ({"variante": VARIANTE("imagen", "icono", "precio", "servicio", "sobre-foto"), **CABEZA,
+                        "enlace_texto": T("texto del enlace de cada tarjeta en la variante servicio (por defecto «Ver más»)"),
                         "elementos": LISTA(OBJ({"titulo": T(), "texto": T(), "imagen": IMAGEN, "alt": T(),
-                                                "icono": T("nombre de icono (carrito, sobre, telefono, reloj, ubicacion, calendario, camion, escudo, estrella, herramienta, chat, rayo, hoja, euro, check, camara, documento, personas, casa, corazon, grafico, codigo) o 1-2 caracteres"), "etiqueta": T(), "url": T(),
+                                                "icono": T("nombre de icono (carrito, sobre, telefono, whatsapp, reloj, ubicacion, calendario, camion, escudo, estrella, herramienta, llave, chat, rayo, hoja, euro, check, camara, documento, personas, casa, corazon, grafico, codigo) o 1-2 caracteres"), "etiqueta": T(), "url": T(),
                                                 "precio": T("p. ej. 29 €"), "periodo": T("p. ej. /mes"),
                                                 "ventajas": LISTA(T()), "boton": ENLACE, "destacada": B}, ["titulo"]), 1)},
                        ["elementos"]),
-        "imagenes": [("elementos", "imagen", ("imagen",), None)],
+        "imagenes": [("elementos", "imagen", ("imagen", "servicio", "sobre-foto"), None)],
+    },
+    "ventajas": {
+        "descripcion": "Franja de ventajas con icono (24 horas, cobertura, garantía...); queda bien justo bajo la portada.",
+        "variantes": {},
+        "esquema": OBJ({"elementos": LISTA(OBJ({"icono": T("nombre de icono, como en tarjetas"), "titulo": T(), "texto": T(),
+                                                 "url": T()}, ["titulo"]), 1)}, ["elementos"]),
     },
     "galeria": {
         "descripcion": "Galería de imágenes con visor a pantalla completa (flechas, Esc).",
@@ -120,14 +135,22 @@ CATALOGO: dict[str, dict[str, Any]] = {
     },
     "faq": {
         "descripcion": "Preguntas frecuentes plegables.",
-        "variantes": {},
-        "esquema": OBJ({**CABEZA, "elementos": LISTA(OBJ({"pregunta": T(), "respuesta": T()}, ["pregunta", "respuesta"]), 1)},
+        "variantes": {"lista": "una columna de preguntas", "dos-columnas": "título a la izquierda y preguntas en tarjetas a la derecha"},
+        "esquema": OBJ({"variante": VARIANTE("lista", "dos-columnas"), **CABEZA, "elementos": LISTA(OBJ({"pregunta": T(), "respuesta": T()}, ["pregunta", "respuesta"]), 1)},
                        ["elementos"]),
     },
     "llamada": {
-        "descripcion": "Llamada a la acción: titular, texto y uno o dos botones.",
-        "variantes": {},
-        "esquema": OBJ({"titulo": T(), "texto": T(), "boton": ENLACE, "boton2": ENLACE}, ["titulo"]),
+        "descripcion": "Llamada a la acción: titular, texto y uno o dos botones (tel:, mailto: y WhatsApp llevan icono).",
+        "variantes": {"suave": "bloque centrado con fondo suave", "oscura": "franja oscura de lado a lado, texto a un lado y botones al otro"},
+        "esquema": OBJ({"variante": VARIANTE("suave", "oscura"), "titulo": T(), "texto": T(), "boton": ENLACE, "boton2": ENLACE},
+                       ["titulo"]),
+    },
+    "zonas": {
+        "descripcion": "Zonas a las que das servicio (salen de sitio.alcance si no pones otras): ayuda al SEO local.",
+        "variantes": {"lista": "lista con chincheta y flecha", "etiquetas": "etiquetas en varias filas"},
+        "esquema": OBJ({"variante": VARIANTE("lista", "etiquetas"), **CABEZA, "texto": T(), "imagen": IMAGEN, "alt": T(),
+                        "elementos": LISTA(OBJ({"nombre": T(), "url": T()}, ["nombre"]), 1), "boton": ENLACE}, ["elementos"]),
+        "imagenes": [(None, "imagen", None, None)],
     },
     "texto": {
         "descripcion": "Sección de texto plano con título opcional.",
@@ -214,8 +237,10 @@ CATALOGO: dict[str, dict[str, Any]] = {
         "variantes": {"simple": "una línea de texto", "columnas": "columnas de enlaces y la línea legal"},
         "esquema": OBJ({"variante": VARIANTE("simple", "columnas"), "sitio": T("si falta, sitio.nombre"), "texto": T(),
                         "columnas": LISTA(OBJ({"titulo": T(), "enlaces": LISTA(ENLACE)}, ["titulo"])),
-                        "contacto": OBJ({"telefono": T(), "correo": T(), "direccion": T()}),
-                        "redes": LISTA(ENLACE)}),
+                        "contacto": OBJ({"telefono": T(), "whatsapp": T(), "correo": T(), "direccion": T()}),
+                        "redes": LISTA(ENLACE),
+                        "flotante": {"type": "boolean", "description": "botón fijo abajo a la derecha para escribir por "
+                                     "WhatsApp (contacto.whatsapp) o llamar (contacto.telefono)"}}),
     },
 }
 

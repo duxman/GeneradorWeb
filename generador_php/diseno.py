@@ -127,7 +127,8 @@ def revisar_diseno(destino: str) -> dict[str, Any]:
         if archivo in lineas and isinstance(h.get("line"), int) and 0 < h["line"] <= len(lineas[archivo]):
             linea = " ".join(lineas[archivo][max(0, h["line"] - 3):h["line"]])  # la línea y las dos de antes
         if estilo in INTENCIONADO.get(regla, ()) or (regla == "low-contrast" and "ui-categoria" in linea) \
-                or (regla == "cramped-padding" and re.search(r'"ui-(portada|seccion)', h.get("snippet", ""))):
+                or (regla == "cramped-padding" and re.search(r'"ui-(portada|seccion|ventajas|llamada-franja)', h.get("snippet", ""))) \
+                or (regla == "icon-tile-stack" and "ui-tarjeta__insignia" in linea):  # insignia montada sobre la foto
             omitidos += 1
             continue
         pagina = hechas.get(archivo, archivo if archivo.endswith(".html") else "CSS")

@@ -27,7 +27,7 @@ function e(string|int|float|null $texto): string
 const COMPONENTES = [
     'cabecera', 'portada', 'banner', 'noticias', 'articulo', 'tarjetas', 'galeria',
     'testimonios', 'cifras', 'faq', 'llamada', 'texto', 'formulario', 'tabla', 'pie',
-    'productos', 'categorias', 'presupuesto', 'pasos', 'contacto', 'logos',
+    'productos', 'categorias', 'presupuesto', 'pasos', 'contacto', 'logos', 'ventajas', 'zonas',
 ];
 
 /**
@@ -37,6 +37,9 @@ const ICONOS = [
     'carrito' => '<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.6 12.2a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 2-1.5L22 8H6"/>',
     'sobre' => '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
     'telefono' => '<path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2z"/>',
+    'whatsapp' => '<path d="M4 20l1.3-3.9A8.5 8.5 0 1 1 8 18.8z"/><path d="M9 8.5c0 3.6 2.9 6.5 6.5 6.5l1-1.6-2-1-1 .8a4.5 4.5 0 0 1-2.2-2.2l.8-1-1-2z"/>',
+    'llave' => '<circle cx="8" cy="15" r="4"/><path d="m10.8 12.2 8.2-8.2M16 7l2 2M14 9l1.5 1.5"/>',
+    'flecha' => '<path d="M5 12h14M13 6l6 6-6 6"/>',
     'reloj' => '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
     'ubicacion' => '<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
     'calendario' => '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
@@ -131,6 +134,31 @@ function componente(string $nombre, array $d, array $estado = []): void
     (static function (array $d, array $estado) use ($archivo): void {
         require $archivo;
     })($d, $estado);
+}
+
+/**
+ * Título con una palabra o frase resaltada (portada.destacado). Devuelve HTML ya escapado.
+ */
+function titulo_destacado(string $titulo, string $destacado): string
+{
+    $pos = $destacado !== '' ? mb_stripos($titulo, $destacado) : false;
+    if ($pos === false) {
+        return e($titulo);
+    }
+    $largo = mb_strlen($destacado);
+    return e(mb_substr($titulo, 0, $pos)) . '<em class="ui-destacado">' . e(mb_substr($titulo, $pos, $largo)) . '</em>'
+        . e(mb_substr($titulo, $pos + $largo));
+}
+
+/** Icono que va con un enlace según adónde lleva: teléfono, WhatsApp, correo o mapa. */
+function icono_de_enlace(string $url): string
+{
+    return match (true) {
+        str_starts_with($url, 'tel:') => icono('telefono'),
+        str_starts_with($url, 'mailto:') => icono('sobre'),
+        (bool) preg_match('#^https://(wa\.me|api\.whatsapp\.com)/#', $url) => icono('whatsapp'),
+        default => '',
+    };
 }
 
 /**

@@ -229,6 +229,36 @@ a:hover { color: var(--c-primario-hover); }
 .ui-faq details[open] summary::after { content: "−"; }
 .ui-faq details p { color: var(--c-texto-suave); }
 .ui-llamada { text-align: center; padding: var(--e7) var(--e5); border-radius: var(--r-lg); background: var(--c-primario-suave); }
+.ui-llamada__acciones { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--e3); }
+.ui-llamada-franja { background: var(--c-texto); color: var(--c-fondo); }
+.ui-llamada.ui-llamada--oscura { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e5); text-align: left; padding: var(--e7) 0; border-radius: 0; background: none; border: 0; box-shadow: none; }
+.ui-llamada--oscura h2 { color: var(--c-fondo); margin-bottom: var(--e2); }
+.ui-llamada.ui-llamada--oscura p { color: color-mix(in srgb, var(--c-fondo) 80%, transparent); margin: 0; }
+.ui-llamada--oscura .ui-llamada__acciones { justify-content: flex-start; }
+.ui-faq-dos { display: grid; gap: var(--e5) var(--e7); align-items: start; }
+@media (min-width: 900px) { .ui-faq-dos { grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); } .ui-faq-dos .ui-seccion__cabeza { display: block; } }
+.ui-faq--tarjetas { display: grid; gap: var(--e3); max-width: none; }
+.ui-faq--tarjetas details { border: 1px solid var(--c-borde); border-radius: var(--r-md); background: var(--c-superficie); padding: 0 var(--e5); }
+.ui-faq--tarjetas details[open] { box-shadow: var(--sombra-1); }
+
+/* ---------- Zonas ---------- */
+.ui-zonas--con-foto { display: grid; gap: var(--e6); align-items: center; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); }
+.ui-zonas__foto { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--r-lg); }
+.ui-zonas__texto { color: var(--c-texto-suave); max-width: 60ch; }
+.ui-zonas { list-style: none; padding: 0; margin: 0 0 var(--e5); }
+.ui-zonas--lista li > * { display: flex; align-items: center; gap: var(--e3); padding: var(--e3) 0; border-bottom: 1px solid var(--c-borde); color: var(--c-texto); font-weight: 600; text-decoration: none; }
+.ui-zonas--lista li > * > span { flex: 1; }
+.ui-zonas--lista .ui-icono { width: 18px; height: 18px; color: var(--c-primario); flex: none; }
+.ui-zonas--lista a:hover { color: var(--c-primario); }
+.ui-zonas--etiquetas { display: flex; flex-wrap: wrap; gap: var(--e2); }
+.ui-zonas--etiquetas li > * { display: inline-block; padding: var(--e2) var(--e4); border: 1px solid var(--c-borde); border-radius: var(--r-full); background: var(--c-superficie); color: var(--c-texto); font-size: var(--t-sm); text-decoration: none; }
+.ui-zonas--etiquetas a:hover { border-color: var(--c-primario); color: var(--c-primario); }
+
+/* ---------- Botón flotante (pie.flotante) ---------- */
+.ui-flotante { position: fixed; right: var(--e4); bottom: var(--e4); z-index: 60; display: inline-flex; align-items: center; gap: var(--e2); padding: var(--e3) var(--e4); border-radius: var(--r-full); background: var(--c-primario); color: var(--c-sobre-primario); font-weight: 700; font-size: var(--t-sm); text-decoration: none; box-shadow: var(--sombra-2); }
+.ui-flotante:hover { background: var(--c-primario-hover); color: var(--c-sobre-primario); }
+.ui-flotante .ui-icono { width: 22px; height: 22px; }
+@media (min-width: 760px) { .ui-flotante span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } .ui-flotante { padding: var(--e3); } }
 .ui-llamada p { color: var(--c-texto-suave); max-width: 52ch; margin-inline: auto; }
 
 /* ---------- Formulario ---------- */
@@ -362,6 +392,49 @@ a:hover { color: var(--c-primario-hover); }
 .ui-presupuesto__total strong { font: 700 var(--t-2xl)/1.1 var(--f-titulos); color: var(--c-primario); }
 @media (max-width: 560px) { .ui-opcion:has(.ui-opcion__cantidad) { grid-template-columns: minmax(0, 1fr) 80px; } .ui-opcion:has(.ui-opcion__cantidad) .ui-opcion__precio { grid-row: 2; } }
 
+/* ---------- Rótulos, palabra destacada e insignia ---------- */
+.ui-antetitulo { display: flex; align-items: center; gap: var(--e3); margin: 0 0 var(--e2); font-size: var(--t-sm); font-weight: 600; color: var(--c-primario); }
+.ui-antetitulo::before { content: ""; width: 28px; height: 2px; background: var(--c-acento); flex: none; }
+.ui-destacado { font-style: italic; color: inherit; text-decoration: underline; text-decoration-color: var(--c-acento); text-decoration-thickness: .1em; text-underline-offset: .14em; text-decoration-skip-ink: none; }
+.ui-insignia { display: inline-flex; align-items: center; gap: var(--e2); margin: 0 0 var(--e4); font-size: var(--t-xs); font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.ui-insignia__punto { width: 9px; height: 9px; border-radius: 50%; background: var(--c-acento); box-shadow: 0 0 0 4px color-mix(in srgb, var(--c-acento) 30%, transparent); }
+.ui-boton .ui-icono { width: 18px; height: 18px; flex: none; }
+.ui-portada__nota { display: flex; align-items: center; gap: var(--e2); margin: var(--e4) 0 0; font-size: var(--t-sm) !important; opacity: .85; }
+.ui-portada__nota .ui-icono { width: 16px; height: 16px; }
+
+/* ---------- Portada partida: panel de color y foto a sangre ---------- */
+.ui-portada.ui-portada--partida { padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); }
+.ui-portada--partida .ui-contenedor { width: auto; margin: 0; padding: var(--e8) var(--e5) var(--e7); }
+.ui-portada--partida .ui-portada__foto { width: 100%; height: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+@media (min-width: 900px) {
+  .ui-portada--partida:not(.ui-portada--sin-imagen) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: min(640px, 82vh); }
+  .ui-portada--partida .ui-contenedor { align-self: center; padding: var(--e8) var(--e7) var(--e8) max(var(--e5), calc((100vw - var(--ancho)) / 2)); }
+  .ui-portada--partida .ui-portada__foto { aspect-ratio: auto; clip-path: polygon(9% 0, 100% 0, 100% 100%, 0 100%); }
+}
+
+/* ---------- Ventajas ---------- */
+.ui-ventajas { background: var(--c-superficie); border-bottom: 1px solid var(--c-borde); }
+.ui-ventajas__lista { list-style: none; margin: 0; padding: var(--e5) 0; display: grid; gap: var(--e4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); }
+.ui-ventaja { display: flex; align-items: center; gap: var(--e3); }
+@media (min-width: 760px) { .ui-ventaja + .ui-ventaja { border-left: 1px solid var(--c-borde); padding-left: var(--e4); } }
+.ui-ventaja__icono { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--c-primario-suave); color: var(--c-primario); }
+.ui-ventaja__titulo { display: block; font-weight: 700; font-size: var(--t-sm); color: var(--c-texto); text-decoration: none; }
+a.ui-ventaja__titulo:hover { color: var(--c-primario); }
+.ui-ventaja__texto { display: block; font-size: var(--t-xs); color: var(--c-texto-suave); }
+
+/* ---------- Tarjetas de servicio y sobre foto ---------- */
+.ui-tarjeta--servicio .ui-tarjeta__cuerpo { position: relative; padding-top: var(--e6); }
+.ui-tarjeta__insignia { position: absolute; top: -22px; left: var(--e5); display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--r-md); background: var(--c-acento); color: var(--c-sobre-acento); box-shadow: var(--sombra-1); }
+.ui-tarjeta__mas { margin-top: auto; padding-top: var(--e2); font-size: var(--t-sm); font-weight: 700; color: var(--c-primario); }
+.ui-tarjeta--sobre-foto { min-height: 300px; justify-content: flex-end; border: 0; background: var(--c-primario); color: #fff; }
+.ui-tarjeta--sobre-foto .ui-tarjeta__imagen { position: absolute; inset: 0; height: 100%; aspect-ratio: auto; }
+.ui-tarjeta--sobre-foto::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(to top, rgb(0 0 0 / .78), rgb(0 0 0 / .05) 65%); pointer-events: none; }
+.ui-tarjeta--sobre-foto .ui-tarjeta__cuerpo { position: relative; z-index: 2; flex: 0 0 auto; }
+.ui-tarjeta--sobre-foto :is(h3, .ui-tarjeta__enlace, .ui-tarjeta__enlace:hover) { color: #fff; }
+.ui-tarjeta--sobre-foto .ui-tarjeta__cuerpo p { color: rgb(255 255 255 / .86); }
+.ui-tarjeta__flecha { position: absolute; top: var(--e4); right: var(--e4); z-index: 2; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: rgb(255 255 255 / .92); color: #111; }
+.ui-tarjeta__flecha .ui-icono { width: 18px; height: 18px; transform: rotate(-45deg); }
+
 /* ---------- Relieve: ritmo y profundidad (apariencia.relieve y apariencia.separador) ----------
    <body class="ui-relieve--plano|suave|intenso ui-sep--ninguno|curva|diagonal|onda|zigzag">.
    Con relieve suave o intenso, web.php alterna fondo_alt entre secciones seguidas. */
@@ -403,6 +476,7 @@ a:hover { color: var(--c-primario-hover); }
    menos movimiento en su sistema no ve nada de esto. */
 @keyframes ui-entra { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
 @keyframes ui-aparece { from { opacity: 0; transform: scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes ui-late { 50% { box-shadow: 0 0 0 7px color-mix(in srgb, var(--c-acento) 10%, transparent); } }
 @keyframes ui-cabecera-sombra { to { box-shadow: var(--sombra-1); } }
 @media screen and (prefers-reduced-motion: no-preference) {
   .ui-mov--suave .ui-portada__texto > * { animation: ui-entra 700ms cubic-bezier(.2, .7, .2, 1) both; }
@@ -410,6 +484,7 @@ a:hover { color: var(--c-primario-hover); }
   .ui-mov--suave .ui-portada__texto > :nth-child(3) { animation-delay: 180ms; }
   .ui-mov--suave .ui-portada__texto > :nth-child(n + 4) { animation-delay: 270ms; }
   .ui-mov--suave .ui-portada--dividida .ui-contenedor > img { animation: ui-aparece 900ms 150ms cubic-bezier(.2, .7, .2, 1) both; }
+  .ui-mov--suave .ui-insignia__punto { animation: ui-late 2s ease-in-out infinite; }
   .ui-mov--suave .ui-tarjeta__imagen { transition: transform 500ms cubic-bezier(.2, .7, .2, 1); }
   .ui-mov--suave .ui-tarjeta:has(a.ui-tarjeta__enlace):hover .ui-tarjeta__imagen { transform: scale(1.04); }
   @supports (animation-timeline: view()) {

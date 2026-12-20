@@ -71,6 +71,7 @@ DEFECTOS: dict[str, tuple[str, ...]] = {
     "noticias": ("elementos",),
     "galeria": ("imagenes",),
     "contacto": ("direccion", "localidad", "telefono", "correo", "horario", "imagen"),
+    "zonas": ("elementos",),
     "pie": ("sitio", "texto", "contacto", "redes"),
 }
 
@@ -92,7 +93,8 @@ BLOQUES: dict[str, Any] = {
         "alcance": ALCANCE,
     }, ["nombre"]),
     "contacto": OBJ({
-        "telefono": T(), "correo": T(), "direccion": T("calle y número"), "localidad": T(), "codigo_postal": T(),
+        "telefono": T(), "whatsapp": T("número de WhatsApp con prefijo, p. ej. +34 600 000 000"),
+        "correo": T(), "direccion": T("calle y número"), "localidad": T(), "codigo_postal": T(),
         "provincia": T(), "pais": T("código de país, por defecto ES"), "horario": HORARIO,
         "imagen": T("foto del local o plano (opcional)"),
     }),
@@ -163,10 +165,14 @@ def aplicar_defectos(tipo: str, d: dict[str, Any], cfg: dict[str, Any]) -> dict[
         if _vacio(d, "latitud") and _vacio(d, "longitud"):
             poner("latitud", alcance.get("latitud"))
             poner("longitud", alcance.get("longitud"))
+    elif tipo == "zonas":
+        alcance = sitio.get("alcance") or {}
+        nombres = [alcance.get("zona") or contacto.get("localidad"), *(alcance.get("zonas") or [])]
+        poner("elementos", [{"nombre": n} for n in nombres if isinstance(n, str) and n.strip()])
     elif tipo == "pie":
         poner("sitio", sitio.get("nombre"))
         poner("texto", f"© {sitio.get('nombre', '')}")
-        poner("contacto", {k: contacto[k] for k in ("telefono", "correo", "direccion") if contacto.get(k)})
+        poner("contacto", {k: contacto[k] for k in ("telefono", "whatsapp", "correo", "direccion") if contacto.get(k)})
         poner("redes", cfg.get("redes"))
     return d
 

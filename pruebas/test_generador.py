@@ -103,7 +103,7 @@ class PruebasGenerador(unittest.TestCase):
             generar_pagina(CTX, [{"tipo": "pie"}], "relativo/carpeta")
 
     def test_catalogo_y_gamas(self) -> None:
-        self.assertEqual(len(listar_componentes()), 21)
+        self.assertEqual(len(listar_componentes()), 23)
         gamas = [g["gama"] for g in listar_gamas()]
         self.assertEqual(len(gamas), 10)
         for g in gamas:

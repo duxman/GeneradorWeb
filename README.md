@@ -114,23 +114,30 @@ Si hace falta una sección que no está en el catálogo, se crea a medida para e
 `contexto` = `{"sitio", "descripcion", "publico", "tono", "idioma"}` (los dos primeros obligatorios).
 Cada componente = `{"tipo": ..., "variante": ..., <sus datos>}`. Ejemplo completo: `ejemplos/muestra.json`.
 
-## Componentes (21)
+## Componentes (23)
 
 | Componente | Variantes |
 |---|---|
 | `cabecera` | simple, centrada (menú plegable en móvil, sin JS) |
-| `portada` | centrada, izquierda, dividida (texto + imagen), imagen (foto a pantalla completa) |
+| `portada` | centrada, izquierda, dividida (texto + imagen), imagen (foto a pantalla completa), partida (panel de color y foto a sangre); `insignia` con punto, `destacado` (palabra resaltada del título), `nota`; los botones a teléfono o WhatsApp llevan icono |
 | `banner` | promocional (bloque con imagen y botón), franja (aviso arriba) |
 | `noticias` | rejilla, lista, destacada (una grande y el resto al lado) |
 | `articulo` | artículo completo con entradilla, autor, fecha, imagen con pie y cita |
-| `tarjetas` | imagen, icono, precio (planes con ventajas) |
+| `tarjetas` | imagen, icono, precio (planes con ventajas), servicio (icono sobre la foto y «Ver más →»), sobre-foto (título encima de la foto) |
+| `ventajas` | franja de ventajas con icono bajo la portada |
+| `zonas` | lista con chincheta o etiquetas; si no lleva zonas, salen de `sitio.alcance` (SEO local) |
 | `galeria` | rejilla, mosaico, carrusel (scroll-snap) + visor a pantalla completa (`galeria.js`, funciona sin JS) |
-| `testimonios`, `cifras`, `faq`, `llamada`, `texto`, `tabla`, `pie` (simple, columnas) | |
+| `faq` | lista, dos-columnas (título a un lado, preguntas en tarjetas) |
+| `llamada` | suave, oscura (franja de lado a lado con teléfono y WhatsApp) |
+| `pie` | simple, columnas; `flotante`: botón fijo de WhatsApp (`contacto.whatsapp`) o llamar |
+| `testimonios`, `cifras`, `texto`, `tabla` | |
 | `formulario` | POST con CSRF, validación en servidor (texto, correo, teléfono, número, fecha, lista) |
 | `productos` | rejilla, compacta, escaparate (precio, oferta, valoración, etiqueta) |
 | `categorias` | imagen, chips |
 | `presupuesto` | opciones con precio (casillas o cantidades), total en vivo con `presupuesto.js` y **recalculado en el servidor** con IVA |
-| `pasos`, `contacto` (teléfono, correo, dirección, horario), `logos` | |
+| `pasos`, `contacto` (teléfono, correo, dirección, horario, mapa y «Cómo llegar»: OpenStreetMap si hay coordenadas, si no Google Maps), `logos` | |
+
+Todas las secciones con título admiten `antetitulo`, un rótulo corto encima del título.
 
 Cada componente es un archivo PHP en `src/componentes/` que recibe un array `$d` (lo que pone su sección en el JSON), así que **también se pueden usar en cualquier página PHP**:
 

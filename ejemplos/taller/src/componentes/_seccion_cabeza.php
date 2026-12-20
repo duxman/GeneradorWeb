@@ -7,6 +7,7 @@ $ver = is_array($d['ver_todo'] ?? null) ? $d['ver_todo'] : null;
 if (txt($d, 'titulo') !== '' || txt($d, 'intro') !== '' || $ver): ?>
   <div class="ui-seccion__cabeza">
     <div>
+      <?php if (txt($d, 'antetitulo') !== ''): ?><p class="ui-antetitulo"><?= e($d['antetitulo']) ?></p><?php endif; ?>
       <?php if (txt($d, 'titulo') !== ''): ?><h2><?= e($d['titulo']) ?></h2><?php endif; ?>
       <?php if (txt($d, 'intro') !== ''): ?><p class="ui-seccion__intro"><?= e($d['intro']) ?></p><?php endif; ?>
     </div>

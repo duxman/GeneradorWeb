@@ -42,6 +42,7 @@
         "horas": "24 horas, todos los días"
       }
     ],
+    "whatsapp": "+34 960 000 222",
     "imagen": "assets/img/ejemplo-oro-interior-1.svg"
   },
   "redes": [
@@ -80,25 +81,25 @@
       "fecha": "2026-12-05",
       "categoria": "Guías",
       "url": "articulo.php?a=cargador-coche",
-      "imagen": "assets/img/ejemplo-oro-paisaje-6.svg"
+      "imagen": "assets/img/ejemplo-oro-paisaje-5.svg"
     }
   ],
   "galeria": [
     {
       "alt": "Cuadro eléctrico nuevo en una vivienda",
-      "src": "assets/img/ejemplo-oro-paisaje-2.svg"
+      "src": "assets/img/ejemplo-oro-paisaje-1.svg"
     },
     {
       "alt": "Iluminación LED en una cocina reformada",
-      "src": "assets/img/ejemplo-oro-paisaje-3.svg"
+      "src": "assets/img/ejemplo-oro-paisaje-2.svg"
     },
     {
       "alt": "Instalación de cargador en garaje",
-      "src": "assets/img/ejemplo-oro-paisaje-4.svg"
+      "src": "assets/img/ejemplo-oro-paisaje-3.svg"
     },
     {
       "alt": "Revisión de una comunidad de vecinos",
-      "src": "assets/img/ejemplo-oro-paisaje-5.svg"
+      "src": "assets/img/ejemplo-oro-paisaje-4.svg"
     }
   ],
   "paginas": {
@@ -125,7 +126,7 @@
         },
         {
           "tipo": "portada",
-          "variante": "dividida",
+          "variante": "partida",
           "titulo": "Electricistas en Valencia, rápidos y sin sorpresas",
           "texto": "Instalaciones nuevas, reformas, boletines y urgencias. Te damos el precio antes de empezar.",
           "botones": [
@@ -134,39 +135,77 @@
               "url": "presupuesto.php"
             },
             {
-              "texto": "Urgencias 24 h",
-              "url": "tel:+34960000222"
+              "texto": "WhatsApp",
+              "url": "https://wa.me/34960000222"
             }
           ],
           "alt": "Electricista revisando un cuadro",
+          "insignia": "Urgencias 24 h · 365 días",
+          "destacado": "rápidos",
+          "nota": "Llegamos en menos de una hora en Valencia ciudad",
           "imagen": "assets/img/ejemplo-oro-paisaje-1.svg"
         },
         {
+          "tipo": "ventajas",
+          "elementos": [
+            {
+              "icono": "reloj",
+              "titulo": "24 horas",
+              "texto": "Todos los días del año"
+            },
+            {
+              "icono": "ubicacion",
+              "titulo": "Valencia y alrededores",
+              "texto": "Torrent, Paterna, Burjassot"
+            },
+            {
+              "icono": "escudo",
+              "titulo": "Instaladores autorizados",
+              "texto": "Boletines oficiales"
+            },
+            {
+              "icono": "euro",
+              "titulo": "Precio cerrado",
+              "texto": "Antes de empezar"
+            }
+          ]
+        },
+        {
           "tipo": "tarjetas",
-          "variante": "icono",
+          "variante": "servicio",
           "titulo": "Servicios",
           "elementos": [
             {
               "titulo": "Urgencias",
               "texto": "Sin luz, saltos de diferencial, averías.",
-              "icono": "rayo"
+              "icono": "rayo",
+              "url": "presupuesto.php",
+              "imagen": "assets/img/ejemplo-oro-paisaje-2.svg"
             },
             {
               "titulo": "Boletines y certificados",
               "texto": "Para dar de alta la luz o subir potencia.",
-              "icono": "documento"
+              "icono": "documento",
+              "url": "presupuesto.php",
+              "imagen": "assets/img/ejemplo-oro-paisaje-3.svg"
             },
             {
               "titulo": "Reformas eléctricas",
               "texto": "Cocinas, baños y viviendas completas.",
-              "icono": "herramienta"
+              "icono": "herramienta",
+              "url": "presupuesto.php",
+              "imagen": "assets/img/ejemplo-oro-paisaje-4.svg"
             },
             {
               "titulo": "Cargadores de coche",
               "texto": "Instalación y legalización.",
-              "icono": "camion"
+              "icono": "camion",
+              "url": "presupuesto.php",
+              "imagen": "assets/img/ejemplo-oro-paisaje-5.svg"
             }
-          ]
+          ],
+          "antetitulo": "Lo que hacemos",
+          "enlace_texto": "Ver servicio"
         },
         {
           "tipo": "cifras",
@@ -187,9 +226,21 @@
           ]
         },
         {
+          "tipo": "zonas",
+          "antetitulo": "Nos desplazamos",
+          "titulo": "En tu zona, cuando lo necesites",
+          "texto": "Atendemos Valencia ciudad y los municipios del área metropolitana.",
+          "boton": {
+            "texto": "Pide cita",
+            "url": "contacto.php"
+          },
+          "imagen": "assets/img/ejemplo-oro-paisaje-6.svg"
+        },
+        {
           "tipo": "galeria",
           "variante": "rejilla",
-          "titulo": "Trabajos recientes"
+          "titulo": "Trabajos recientes",
+          "antetitulo": "Nuestro trabajo"
         },
         {
           "tipo": "testimonios",
@@ -215,7 +266,8 @@
         {
           "tipo": "noticias",
           "titulo": "Guías",
-          "max": 3
+          "max": 3,
+          "antetitulo": "Consejos"
         },
         {
           "tipo": "llamada",
@@ -226,12 +278,14 @@
             "url": "presupuesto.php"
           },
           "boton2": {
-            "texto": "960 000 222",
-            "url": "tel:+34960000222"
-          }
+            "texto": "WhatsApp",
+            "url": "https://wa.me/34960000222"
+          },
+          "variante": "oscura"
         },
         {
-          "tipo": "pie"
+          "tipo": "pie",
+          "flotante": true
         }
       ]
     },
@@ -310,7 +364,7 @@
         },
         {
           "tipo": "faq",
-          "titulo": "Dudas habituales",
+          "titulo": "Preguntas frecuentes",
           "elementos": [
             {
               "pregunta": "¿El precio incluye material?",
@@ -320,7 +374,9 @@
               "pregunta": "¿Cuánto tarda un boletín?",
               "respuesta": "Normalmente 48 horas desde la visita."
             }
-          ]
+          ],
+          "variante": "dos-columnas",
+          "antetitulo": "Dudas habituales"
         },
         {
           "tipo": "pie"
