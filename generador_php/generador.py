@@ -1,8 +1,9 @@
-"""Genera una página PHP a partir del contexto y de la lista de componentes elegidos."""
+"""Genera la web: config/sitio.json con todo lo configurable y páginas PHP que lo leen."""
 
 from __future__ import annotations
 
 import copy
+import json
 import re
 import shutil
 import unicodedata
@@ -10,7 +11,7 @@ from pathlib import Path
 from typing import Any
 
 from .componentes import CATALOGO, ErrorComponente, catalogo_publico, validar
-from .php import texto_php
+from .config import ErrorConfig, esquema_json, nueva_config, subir_datos_generales, validar_config
 from .imagenes import MOTIVOS, N_POR_MOTIVO, escribir as escribir_imagenes
 from .recetas import ESTILOS, GAMAS
 
@@ -62,31 +63,6 @@ def nombre_de(titulo: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", sin_tildes.lower()).strip("-")[:60] or "pagina"
 
 
-# ---------------------------------------------------------------- PHP legible
-
-def php_bonito(valor: Any, nivel: int = 0) -> str:
-    """Literal PHP con sangría, para que la página generada se pueda leer y editar."""
-    pre, pre2 = "    " * nivel, "    " * (nivel + 1)
-    if isinstance(valor, dict):
-        if not valor:
-            return "[]"
-        filas = [f"{pre2}{texto_php(str(k))} => {php_bonito(v, nivel + 1)}," for k, v in valor.items()]
-        return "[\n" + "\n".join(filas) + f"\n{pre}]"
-    if isinstance(valor, list):
-        if not valor:
-            return "[]"
-        if all(not isinstance(v, (dict, list)) for v in valor) and sum(len(str(v)) for v in valor) < 70:
-            return "[" + ", ".join(php_bonito(v) for v in valor) + "]"
-        return "[\n" + "\n".join(f"{pre2}{php_bonito(v, nivel + 1)}," for v in valor) + f"\n{pre}]"
-    if valor is None:
-        return "null"
-    if isinstance(valor, bool):
-        return "true" if valor else "false"
-    if isinstance(valor, (int, float)):
-        return repr(valor)
-    return texto_php(str(valor))
-
-
 # ---------------------------------------------------------------- preparación de datos
 
 class _Ejemplos:
@@ -117,69 +93,6 @@ def _rellenar_imagenes(tipo: str, d: dict[str, Any], ej: _Ejemplos, motivo: str)
                 item[clave] = ej.siguiente(fijo or motivo)
 
 
-def _campos_formulario(i: int, lista: list[dict[str, Any]], campos: dict[str, Any]) -> None:
-    for c in lista:
-        if c["nombre"] in campos:
-            raise ErrorPagina(f"componente {i}: campo repetido {c['nombre']}")
-        tipo_c = c.get("tipo", "text")
-        if tipo_c == "select" and not c.get("opciones"):
-            raise ErrorPagina(f"componente {i}: el campo {c['nombre']} es select y no tiene opciones")
-        campos[c["nombre"]] = {
-            "etiqueta": c["etiqueta"], "tipo": tipo_c, "obligatorio": bool(c.get("obligatorio")),
-            "max": c.get("max", 2000 if tipo_c == "textarea" else 200), "opciones": c.get("opciones", []),
-        }
-
-
-def _preparar(componentes: list[Any], contexto: dict[str, Any], gama: str) -> tuple[list[tuple[str, dict[str, Any]]], dict[str, Any], _Ejemplos]:
-    if not isinstance(componentes, list) or not componentes:
-        raise ErrorPagina("la página necesita al menos un componente")
-    ej = _Ejemplos(gama)
-    salida: list[tuple[str, dict[str, Any]]] = []
-    formularios: dict[str, Any] = {}
-    for i, comp in enumerate(componentes, start=1):
-        if not isinstance(comp, dict) or "tipo" not in comp:
-            raise ErrorPagina(f"componente {i}: falta 'tipo'")
-        tipo = comp["tipo"]
-        if tipo not in CATALOGO:
-            raise ErrorPagina(f"componente {i}: tipo desconocido {tipo!r}; los que hay: {', '.join(CATALOGO)}")
-        d = copy.deepcopy({k: v for k, v in comp.items() if k not in ("tipo", "motivo")})
-        motivo = comp.get("motivo") or contexto.get("motivo") or "paisaje"
-        if motivo not in MOTIVOS:
-            raise ErrorPagina(f"componente {i}: motivo {motivo!r} no existe; usa {', '.join(MOTIVOS)}")
-        if tipo in ("cabecera", "pie") and not d.get("sitio"):
-            d["sitio"] = contexto["sitio"]
-        if tipo == "pie" and not d.get("texto"):
-            d["texto"] = f"© {contexto['sitio']}"
-        try:
-            validar(d, CATALOGO[tipo]["esquema"])
-        except ErrorComponente as err:
-            raise ErrorPagina(f"componente {i} ({tipo}): {err}") from err
-        if tipo == "formulario":
-            fid = f"formulario-{len(formularios) + 1}"
-            campos: dict[str, Any] = {}
-            _campos_formulario(i, d["campos"], campos)
-            d["id"], d["campos"] = fid, campos
-            formularios[fid] = {"campos": campos}
-        elif tipo == "presupuesto":
-            fid = f"formulario-{len(formularios) + 1}"
-            campos = {}
-            precios: dict[str, float] = {}
-            for o in d["opciones"]:
-                if o["campo"] in campos:
-                    raise ErrorPagina(f"componente {i} (presupuesto): opción repetida {o['campo']}")
-                cantidad = o.get("tipo", "casilla") == "cantidad"
-                campos[o["campo"]] = {"etiqueta": o["nombre"], "tipo": "cantidad" if cantidad else "casilla",
-                                      "obligatorio": False, "max": 6, "max_cantidad": o.get("max", 999), "opciones": []}
-                precios[o["campo"]] = float(o["precio"])
-            _campos_formulario(i, d.get("campos", []), campos)
-            contacto = {k: v for k, v in campos.items() if k not in precios}
-            d["id"], d["campos"] = fid, contacto
-            formularios[fid] = {"campos": campos, "precios": precios}
-        _rellenar_imagenes(tipo, d, ej, motivo)
-        salida.append((tipo, d))
-    return salida, formularios, ej
-
-
 def _validar_contexto(contexto: Any) -> dict[str, Any]:
     if not isinstance(contexto, dict):
         raise ErrorPagina("'contexto' es un objeto {sitio, descripcion, publico, tono}")
@@ -190,76 +103,68 @@ def _validar_contexto(contexto: Any) -> dict[str, Any]:
     return contexto
 
 
-def construir_php(contexto: dict[str, Any], componentes: list[Any], nombre: str, gama: str,
-                  titulo: str | None = None, estilo: str = "base") -> tuple[str, dict[str, Any]]:
-    """Devuelve (código PHP, lo que necesita: motivos de imágenes, galería, presupuesto). No escribe nada."""
+def _secciones(componentes: list[Any], contexto: dict[str, Any], ej: _Ejemplos) -> list[dict[str, Any]]:
+    if not isinstance(componentes, list) or not componentes:
+        raise ErrorPagina("la página necesita al menos un componente")
+    salida = []
+    for i, comp in enumerate(componentes, start=1):
+        if not isinstance(comp, dict) or "tipo" not in comp:
+            raise ErrorPagina(f"componente {i}: falta 'tipo'")
+        tipo = comp["tipo"]
+        if tipo not in CATALOGO:
+            raise ErrorPagina(f"componente {i}: tipo desconocido {tipo!r}; los que hay: {', '.join(CATALOGO)}")
+        motivo = comp.get("motivo") or contexto.get("motivo") or "paisaje"
+        if motivo not in MOTIVOS:
+            raise ErrorPagina(f"componente {i}: motivo {motivo!r} no existe; usa {', '.join(MOTIVOS)}")
+        d = {"tipo": tipo, **copy.deepcopy({k: v for k, v in comp.items() if k not in ("tipo", "motivo")})}
+        _rellenar_imagenes(tipo, d, ej, motivo)
+        salida.append(d)
+    return salida
+
+
+def construir_config(contexto: dict[str, Any], componentes: list[Any], gama: str = "marino", estilo: str = "base",
+                     nombre: str = "index", titulo: str | None = None, datos: dict[str, Any] | None = None,
+                     actual: dict[str, Any] | None = None) -> tuple[dict[str, Any], set[str]]:
+    """Devuelve (config/sitio.json con la página añadida, motivos de imágenes de ejemplo usados). No escribe nada.
+
+    Si ya hay una configuración (actual), la página se añade a ella y se respetan sus datos generales y su apariencia.
+    """
     contexto = _validar_contexto(contexto)
     if gama not in GAMAS:
         raise ErrorPagina(f"gama desconocida {gama!r}; las que hay: {', '.join(GAMAS)}")
     if estilo not in ESTILOS:
         raise ErrorPagina(f"estilo desconocido {estilo!r}; los que hay: {', '.join(ESTILOS)}")
-    titulo = titulo or contexto["sitio"]
-    piezas, formularios, ej = _preparar(componentes, contexto, gama)
+    if not _NOMBRE.match(nombre):
+        raise ErrorPagina(f"nombre de página no válido: {nombre!r} (minúsculas, números y guiones)")
+    try:
+        if actual is not None:
+            cfg = copy.deepcopy(actual)
+            gama = cfg.get("apariencia", {}).get("gama", gama)
+        else:
+            cfg = nueva_config(contexto, estilo, gama, datos)
+        ej = _Ejemplos(gama)
+        secciones = _secciones(componentes, contexto, ej)
+        subir_datos_generales(cfg, secciones)
+        cfg["paginas"][nombre] = {"titulo": titulo or contexto["sitio"], "descripcion": contexto["descripcion"],
+                                  "secciones": secciones}
+        validar_config(cfg)
+    except ErrorConfig as err:
+        raise ErrorPagina(str(err)) from err
+    return cfg, set(ej.cuenta)
 
-    # Lo que va antes de <main>: franjas y cabecera iniciales. Lo que va después: pie final.
-    inicio = 0
-    while inicio < len(piezas) and (piezas[inicio][0] == "cabecera" or (piezas[inicio][0] == "banner" and piezas[inicio][1].get("variante") == "franja")):
-        inicio += 1
-    fin = len(piezas)
-    while fin > inicio and piezas[fin - 1][0] == "pie":
-        fin -= 1
 
-    def llamada(tipo: str, d: dict[str, Any]) -> str:
-        extra = ", $estado" if tipo in ("formulario", "presupuesto") else ""
-        return f"<?php componente({texto_php(tipo)}, {php_bonito(d)}{extra}); ?>"
+def json_bonito(cfg: dict[str, Any]) -> str:
+    return json.dumps(cfg, ensure_ascii=False, indent=2) + "\n"
 
-    usa_galeria = any(t == "galeria" for t, _ in piezas)
-    usa_presupuesto = any(t == "presupuesto" for t, _ in piezas)
-    procesar = (f"$estado = procesar_formularios({texto_php(nombre)}, {php_bonito(formularios)});"
-                if formularios else "$estado = [];")
-    seguro = lambda s: s.replace("*/", "* /")  # noqa: E731
-    partes = [
-        "<?php",
-        "",
-        "declare(strict_types=1);",
-        "",
-        "/**",
-        f" * {seguro(titulo)}, generada por generador-php.",
-        f" * Contexto: {seguro(contexto['descripcion'])}",
-        " * Cada bloque es una llamada a componente() con sus datos: cambia los textos aquí mismo.",
-        " * Los componentes están en src/componentes/ y el estilo en assets/css/.",
-        " */",
-        "",
-        "require __DIR__ . '/../src/ayudas.php';",
-        "",
-        "iniciar_sesion_segura();",
-        "enviar_cabeceras_seguridad();",
-        procesar,
-        "?>",
-        "<!DOCTYPE html>",
-        f"<html lang=\"<?= e({texto_php(contexto.get('idioma') or 'es')}) ?>\">",
-        "<head>",
-        '  <meta charset="utf-8">',
-        '  <meta name="viewport" content="width=device-width, initial-scale=1">',
-        f"  <title><?= e({texto_php(titulo)}) ?></title>",
-        f"  <meta name=\"description\" content=\"<?= e({texto_php(contexto['descripcion'])}) ?>\">",
-        '  <link rel="stylesheet" href="assets/css/base.css">',
-        *([f'  <link rel="stylesheet" href="assets/css/estilos/{estilo}.css">'] if estilo != "base" else []),
-        f'  <link rel="stylesheet" href="assets/css/gamas/{gama}.css">',
-        "</head>",
-        "<body>",
-    ]
-    partes += [llamada(t, d) for t, d in piezas[:inicio]]
-    partes.append('<main id="contenido">')
-    partes += [llamada(t, d) for t, d in piezas[inicio:fin]]
-    partes.append("</main>")
-    partes += [llamada(t, d) for t, d in piezas[fin:]]
-    if usa_galeria:
-        partes.append('<script src="assets/js/galeria.js" defer></script>')
-    if usa_presupuesto:
-        partes.append('<script src="assets/js/presupuesto.js" defer></script>')
-    partes += ["</body>", "</html>", ""]
-    return "\n".join(partes), {"motivos": set(ej.cuenta), "galeria": usa_galeria, "presupuesto": usa_presupuesto}
+
+def stub_php(nombre: str) -> str:
+    return (
+        "<?php\n\ndeclare(strict_types=1);\n\n"
+        f"// Página \"{nombre}\". Su contenido está en config/sitio.json, en paginas.{nombre}:\n"
+        "// para cambiar la web se edita ese JSON, no este archivo.\n"
+        "require __DIR__ . '/../src/web.php';\n\n"
+        f"pintar_pagina('{nombre}');\n"
+    )
 
 
 # ---------------------------------------------------------------- escritura
@@ -275,6 +180,12 @@ class _Escritor:
             return
         d.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(origen, d)
+        self.escritos.append(destino)
+
+    def escribir(self, contenido: str, destino: str) -> None:
+        d = self.base / destino
+        d.parent.mkdir(parents=True, exist_ok=True)
+        d.write_text(contenido, encoding="utf-8")
         self.escritos.append(destino)
 
     def texto(self, contenido: str, destino: str) -> None:
@@ -295,65 +206,72 @@ def generar_pagina(
     titulo: str | None = None,
     sobrescribir: bool = False,
     estilo: str = "base",
+    datos: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Escribe la página y lo que necesita en la carpeta del proyecto LAMP.
+    """Escribe (o amplía) la web en la carpeta del proyecto LAMP.
 
     destino/
-      public/<nombre>.php          la página (DocumentRoot de Apache = public/)
-      public/assets/css/           base.css y gamas/<gama>.css, en local
-      public/assets/js/galeria.js  visor de la galería (si hay galería)
-      public/assets/img/           imágenes de ejemplo (si faltó alguna)
-      src/ayudas.php, src/componentes/*.php   piezas reutilizables
-      datos/                       envíos de formularios, fuera de public/
+      config/sitio.json            TODO lo configurable: datos, contacto, menú, noticias, galería, páginas
+      config/sitio.schema.json     esquema para que el editor ayude; config/LEEME.md, el estándar
+      public/<nombre>.php          tres líneas: pinta paginas.<nombre> del JSON (DocumentRoot = public/)
+      public/assets/               css (base, 8 estilos, 10 gamas), js e imágenes
+      src/                         web.php, ayudas.php y componentes/*.php
+      datos/                       envíos de formularios
+    Si config/sitio.json ya existe, la página se añade a él.
     """
-    contexto = _validar_contexto(contexto)
-    nombre = nombre or nombre_de(titulo or contexto["sitio"])
-    if not _NOMBRE.match(nombre):
-        raise ErrorPagina(f"nombre de archivo no válido: {nombre!r} (minúsculas, números y guiones)")
+    nombre = nombre or "index"
     base = Path(destino).expanduser()
     if not base.is_absolute():
         raise ErrorPagina("'destino' tiene que ser una ruta absoluta")
     base = base.resolve()
     if base.exists() and not base.is_dir():
         raise ErrorPagina(f"{base} existe y no es una carpeta")
-    pagina = base / "public" / f"{nombre}.php"
-    if pagina.exists() and not sobrescribir:
-        raise ErrorPagina(f"ya existe {pagina}; pasa sobrescribir=true para reemplazarla")
-
-    codigo, usa = construir_php(contexto, componentes, nombre, gama, titulo, estilo)
+    ruta_cfg = base / "config" / "sitio.json"
+    actual = None
+    if ruta_cfg.exists():
+        try:
+            actual = json.loads(ruta_cfg.read_text(encoding="utf-8"))
+        except json.JSONDecodeError as err:
+            raise ErrorPagina(f"{ruta_cfg} no es un JSON válido: {err}") from err
+        if nombre in actual.get("paginas", {}) and not sobrescribir:
+            raise ErrorPagina(f"la página {nombre!r} ya está en {ruta_cfg}; pasa sobrescribir=true para reemplazarla")
+    cfg, motivos = construir_config(contexto, componentes, gama, estilo, nombre, titulo, datos, actual)
+    gama = cfg["apariencia"]["gama"]
 
     w = _Escritor(base)
-    w.copiar(PLANTILLAS / "ayudas.php", "src/ayudas.php")
+    for f in ("ayudas.php", "web.php"):
+        w.copiar(PLANTILLAS / f, f"src/{f}", siempre=sobrescribir)
     for f in sorted((PLANTILLAS / "componentes").glob("*.php")):
-        w.copiar(f, f"src/componentes/{f.name}")
-    w.copiar(PLANTILLAS / "css" / "base.css", "public/assets/css/base.css")
-    css_gama = PLANTILLAS / "css" / "gamas" / f"{gama}.css"
-    w.copiar(css_gama, f"public/assets/css/gamas/{gama}.css")
-    if estilo != "base":
-        w.copiar(PLANTILLAS / "css" / "estilos" / f"{estilo}.css", f"public/assets/css/estilos/{estilo}.css")
-    for js in ("galeria", "presupuesto"):
-        if usa[js]:
-            w.copiar(PLANTILLAS / "js" / f"{js}.js", f"public/assets/js/{js}.js")
-    if usa["motivos"]:
+        w.copiar(f, f"src/componentes/{f.name}", siempre=sobrescribir)
+    for f in sorted((PLANTILLAS / "css").rglob("*.css")):
+        w.copiar(f, f"public/assets/css/{f.relative_to(PLANTILLAS / 'css').as_posix()}")
+    for f in sorted((PLANTILLAS / "js").glob("*.js")):
+        w.copiar(f, f"public/assets/js/{f.name}")
+    if motivos:
         carpeta = base / "public/assets/img"
-        nuevos = {m for m in usa["motivos"] if not (carpeta / f"ejemplo-{gama}-{m}-1.svg").exists()}
-        for f in escribir_imagenes(carpeta, gama, nuevos, css_gama.read_text(encoding="utf-8")):
+        css_gama = (PLANTILLAS / "css" / "gamas" / f"{gama}.css").read_text(encoding="utf-8")
+        nuevos = {m for m in motivos if not (carpeta / f"ejemplo-{gama}-{m}-1.svg").exists()}
+        for f in escribir_imagenes(carpeta, gama, nuevos, css_gama):
             w.escritos.append(f"public/assets/img/{f}")
     w.texto(HTACCESS_PUBLICO, "public/.htaccess")
-    w.texto(HTACCESS_PRIVADO, "src/.htaccess")
-    w.texto(HTACCESS_PRIVADO, "datos/.htaccess")
+    for privada in ("src", "datos", "config"):
+        w.texto(HTACCESS_PRIVADO, f"{privada}/.htaccess")
+    w.copiar(Path(__file__).parent / "ESTANDAR.md", "config/LEEME.md", siempre=True)
+    w.escribir(json_bonito(esquema_json()), "config/sitio.schema.json")
+    w.escribir(json_bonito(cfg), "config/sitio.json")
+    pagina = base / "public" / f"{nombre}.php"
+    w.escribir(stub_php(nombre), f"public/{nombre}.php")
 
-    pagina.parent.mkdir(parents=True, exist_ok=True)
-    pagina.write_text(codigo, encoding="utf-8")
-    w.escritos.insert(0, f"public/{nombre}.php")
-
-    avisos = []
-    if usa["motivos"]:
-        avisos.append("Hay imágenes de ejemplo (assets/img/ejemplo-*.svg): cámbialas por las reales.")
+    avisos = ["Para cambiar la web edita config/sitio.json (ver config/LEEME.md). Las páginas PHP no se tocan."]
+    if motivos:
+        avisos.append("Hay imágenes de ejemplo (assets/img/ejemplo-*.svg): cámbialas en el JSON por las reales.")
+    if actual is not None:
+        avisos.append("La página se añadió a la configuración que ya había; se mantuvieron sus datos y su apariencia.")
     return {
         "pagina": str(pagina),
+        "config": str(ruta_cfg),
         "archivos_escritos": w.escritos,
         "avisos": avisos,
         "probar": f"php -S localhost:8000 -t {base / 'public'}  y abre http://localhost:8000/{nombre}.php",
-        "apache": f"DocumentRoot debe apuntar a {base / 'public'}; src/ y datos/ quedan fuera.",
+        "apache": f"DocumentRoot debe apuntar a {base / 'public'}; config/, src/ y datos/ quedan fuera.",
     }

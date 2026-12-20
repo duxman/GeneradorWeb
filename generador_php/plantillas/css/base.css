@@ -243,6 +243,11 @@ a:hover { color: var(--c-primario-hover); }
 .ui-pie ul { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--e2); }
 .ui-pie a { color: var(--c-texto-suave); text-decoration: none; }
 .ui-pie a:hover { color: var(--c-primario); text-decoration: underline; }
+.ui-pie .ui-pie__datos { list-style: none; padding: 0; margin: 0 0 var(--e4); display: flex; flex-wrap: wrap; gap: var(--e2) var(--e5); }
+.ui-pie .ui-pie__datos li { display: inline-flex; align-items: center; gap: var(--e2); }
+.ui-pie__datos .ui-icono { width: 1.1em; height: 1.1em; }
+.ui-logo { display: inline-flex; align-items: center; gap: var(--e2); }
+.ui-logo img { height: 2.5rem; width: auto; }
 .ui-pie__legal { border-top: 1px solid var(--c-borde); padding-top: var(--e4); margin: 0; }
 
 

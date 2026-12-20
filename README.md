@@ -1,4 +1,4 @@
-# GeneradorWeb · generador-php (prototipo 0.3)
+# GeneradorWeb · generador-php (prototipo 0.4)
 
 Servidor MCP que recibe el **contexto de la página** (de qué va, para quién) y la **lista de componentes** elegidos, y escribe una página PHP lista para un servidor LAMP. Funciona con Claude Code, GitHub Copilot (VS Code) y OpenAI Codex: los tres lanzan el servidor por stdio.
 
@@ -29,6 +29,12 @@ Para quitarlo: `python3 desinstalar_global.py` (borra solo lo que puso, según `
 
 Instalación por proyecto (alternativa): `pip install .` y las configuraciones de `clientes/`. Opcional: `GENERADOR_PHP_RAIZ` limita dónde puede escribir.
 
+## La web se configura con un JSON
+
+Todo lo configurable está en **`config/sitio.json`**, fuera de `public/`: nombre, título, descripción, logo, teléfono, correo, dirección, horario, redes, menú, noticias, imágenes de la galería, estilo, gama y las secciones de cada página. Para cambiar la web solo se edita ese archivo; las páginas de `public/` son tres líneas que lo leen (`src/web.php`).
+
+El estándar (qué hay que aportar, dónde van las imágenes y un ejemplo completo) está en [`generador_php/ESTANDAR.md`](generador_php/ESTANDAR.md), que se copia a cada proyecto como `config/LEEME.md`. Junto al JSON va `sitio.schema.json`, para que VS Code avise y complete al editar. Comprobarlo: `python -m generador_php validar config/sitio.json`.
+
 ## Herramientas MCP
 
 | Herramienta | Qué hace |
@@ -38,8 +44,10 @@ Instalación por proyecto (alternativa): `pip install .` y las configuraciones d
 | `listar_gamas` | Las 10 gamas de color |
 | `listar_estilos` | Los 8 estilos de página (más `base`) |
 | `listar_propuestas(categoria)` | 16 páginas completas listas para adaptar: 4 de noticias, 4 de tienda, 4 de presupuestos y 4 de negocio |
-| `vista_previa` | Devuelve el PHP sin escribir nada |
-| `generar_pagina(contexto, componentes, destino, gama, estilo, ...)` | Escribe la página en el proyecto |
+| `vista_previa` | Devuelve el `config/sitio.json` que se escribiría, sin escribir nada |
+| `esquema_config` | JSON Schema del estándar de `config/sitio.json` |
+| `validar_config(config)` | Comprueba un `sitio.json` editado a mano |
+| `generar_pagina(contexto, componentes, destino, gama, estilo, datos, nombre, ...)` | Escribe la web en el proyecto; con otro `nombre` añade una página al mismo JSON |
 
 `contexto` = `{"sitio", "descripcion", "publico", "tono", "idioma"}` (los dos primeros obligatorios).
 Cada componente = `{"tipo": ..., "variante": ..., <sus datos>}`. Ejemplo completo: `ejemplos/muestra.json`.
@@ -62,7 +70,7 @@ Cada componente = `{"tipo": ..., "variante": ..., <sus datos>}`. Ejemplo complet
 | `presupuesto` | opciones con precio (casillas o cantidades), total en vivo con `presupuesto.js` y **recalculado en el servidor** con IVA |
 | `pasos`, `contacto` (teléfono, correo, dirección, horario), `logos` | |
 
-Cada componente es un archivo PHP en `src/componentes/` que recibe un array `$d`, así que **se pueden usar en cualquier página PHP** sin el generador:
+Cada componente es un archivo PHP en `src/componentes/` que recibe un array `$d` (lo que pone su sección en el JSON), así que **también se pueden usar en cualquier página PHP**:
 
 ```php
 require __DIR__ . '/../src/ayudas.php';
@@ -93,14 +101,19 @@ marino, esmeralda, terracota, lavanda, coral, oliva, pizarra, oro, ciruela, ment
 ## Qué genera
 
 ```
-public/<nombre>.php        la página: una llamada componente() por bloque, con sus textos
-public/assets/css/         base.css + estilos/<estilo>.css + gamas/<gama>.css, en local
-public/assets/js/          galeria.js y presupuesto.js (si hacen falta)
-public/assets/img/         imágenes de ejemplo (si faltó alguna)
+config/sitio.json          LO ÚNICO QUE SE EDITA: datos, contacto, menú, noticias, galería, apariencia y páginas
+config/sitio.schema.json   esquema para el editor;  config/LEEME.md  el estándar
+public/index.php           tres líneas: pinta paginas.index del JSON (una por página)
+public/assets/css/         base.css, los 8 estilos y las 10 gamas (cambiar de gama es cambiar el JSON)
+public/assets/js/          galeria.js y presupuesto.js
+public/assets/img/         tus imágenes y las de ejemplo
+src/web.php                lee el JSON y pinta las secciones
 src/ayudas.php             escape, sesión segura, CSRF, cabeceras, validación
 src/componentes/*.php      los 21 componentes
-datos/                     envíos del formulario, fuera de public/
+datos/                     envíos de formularios
 ```
+
+`config/`, `src/` y `datos/` llevan un `.htaccess` que impide servirlos; el `DocumentRoot` es `public/`. Otra ubicación del JSON: variable `GENERADORWEB_CONFIG`.
 
 ## Ver la muestra sin servidor
 
@@ -120,7 +133,7 @@ Los componentes no dependen de ninguna librería. Si se quiere un visor o carrus
 
 ## Suposiciones (por confirmar)
 
-1. Servidor en **Python**; los componentes los elige el agente, con `proponer_pagina` como punto de partida.
+1. Servidor en **Python**; los componentes los elige el agente, con `proponer_pagina` como punto de partida. El JSON se lee en cada petición (sin caché), suficiente para webs pequeñas.
 2. Formularios guardan en **JSONL**, no en MySQL; tabla y noticias con **datos fijos** en la página.
 3. PHP **sin framework ni Composer**, un archivo por página.
 4. Probado con un cliente MCP por stdio (SDK 2.3), con el instalador en una carpeta personal de prueba y en Chrome (escritorio, móvil, claro y oscuro). **No probado** en sesión real de Claude Code, Copilot ni Codex, ni en Windows o macOS, ni con el SDK 1.x.

@@ -47,8 +47,8 @@ CATALOGO: dict[str, dict[str, Any]] = {
     "cabecera": {
         "descripcion": "Barra superior fija con el nombre del sitio, menú (plegable en móvil) y un botón opcional.",
         "variantes": {"simple": "logo a la izquierda y menú a la derecha", "centrada": "logo y menú centrados"},
-        "esquema": OBJ({"variante": VARIANTE("simple", "centrada"), "sitio": T("si falta, el del contexto"),
-                        "enlaces": LISTA(ENLACE), "boton": ENLACE}),
+        "esquema": OBJ({"variante": VARIANTE("simple", "centrada"), "sitio": T("si falta, sitio.nombre"),
+                        "logo": IMAGEN, "enlaces": LISTA(ENLACE), "boton": ENLACE}),
     },
     "portada": {
         "descripcion": "Portada (hero) grande al principio: titular, texto y botones.",
@@ -71,7 +71,8 @@ CATALOGO: dict[str, dict[str, Any]] = {
                       "destacada": "la primera grande y el resto al lado (portada de periódico)"},
         "esquema": OBJ({"variante": VARIANTE("rejilla", "lista", "destacada"), **CABEZA,
                         "elementos": LISTA(OBJ({"titulo": T(), "resumen": T(), "fecha": FECHA, "categoria": T(),
-                                                "imagen": IMAGEN, "alt": T(), "url": T()}, ["titulo"]), 1)}, ["elementos"]),
+                                                "imagen": IMAGEN, "alt": T(), "url": T()}, ["titulo"]), 1),
+                        "max": {"type": "integer", "minimum": 1, "description": "cuántas de la lista general 'noticias' mostrar"}}, ["elementos"]),
         "imagenes": [("elementos", "imagen", None, None)],
     },
     "articulo": {
@@ -102,7 +103,8 @@ CATALOGO: dict[str, dict[str, Any]] = {
                       "carrusel": "fila deslizable con el dedo o la rueda"},
         "esquema": OBJ({"variante": VARIANTE("rejilla", "mosaico", "carrusel"), **CABEZA,
                         "imagenes": LISTA(OBJ({"src": IMAGEN, "grande": T("versión grande opcional"),
-                                               "alt": T(), "pie": T()}, ["alt"]), 1)}, ["imagenes"]),
+                                               "alt": T(), "pie": T()}, ["alt"]), 1),
+                        "max": {"type": "integer", "minimum": 1, "description": "cuántas de la lista general 'galeria' mostrar"}}, ["imagenes"]),
         "imagenes": [("imagenes", "src", None, None)],
     },
     "testimonios": {
@@ -206,8 +208,10 @@ CATALOGO: dict[str, dict[str, Any]] = {
     "pie": {
         "descripcion": "Pie de página.",
         "variantes": {"simple": "una línea de texto", "columnas": "columnas de enlaces y la línea legal"},
-        "esquema": OBJ({"variante": VARIANTE("simple", "columnas"), "sitio": T("si falta, el del contexto"), "texto": T(),
-                        "columnas": LISTA(OBJ({"titulo": T(), "enlaces": LISTA(ENLACE)}, ["titulo"]))}),
+        "esquema": OBJ({"variante": VARIANTE("simple", "columnas"), "sitio": T("si falta, sitio.nombre"), "texto": T(),
+                        "columnas": LISTA(OBJ({"titulo": T(), "enlaces": LISTA(ENLACE)}, ["titulo"])),
+                        "contacto": OBJ({"telefono": T(), "correo": T(), "direccion": T()}),
+                        "redes": LISTA(ENLACE)}),
     },
 }
 

@@ -1,4 +1,4 @@
-"""Servidor MCP (stdio) del generador de páginas PHP.
+"""Servidor MCP (stdio) GeneradorWeb: genera webs PHP configurables con un JSON.
 
 Sirve igual para Claude Code, GitHub Copilot en VS Code y OpenAI Codex:
 los tres lanzan el proceso y hablan MCP por la entrada y salida estándar.
@@ -19,15 +19,20 @@ except ImportError:  # SDK de MCP 1.x
     from mcp.server.fastmcp import FastMCP as _Servidor
     from mcp.server.fastmcp.exceptions import ToolError
 
-from .generador import ErrorPagina, construir_php, generar_pagina, listar_componentes, listar_estilos, listar_gamas, nombre_de
+from .config import ErrorConfig, esquema_json, validar_config
+from .generador import ErrorPagina, construir_config, generar_pagina, listar_componentes, listar_estilos, listar_gamas
 from .propuestas import listar_propuestas
 from .recetas import proponer
 
-INSTRUCCIONES = """Genera páginas PHP para un servidor LAMP a partir de un contexto y una lista de componentes.
+INSTRUCCIONES = """Genera webs PHP para un servidor LAMP a partir de un contexto y una lista de componentes.
+Todo lo configurable (datos del negocio, contacto, menú, redes, noticias, galería, estilo, gama y secciones) queda en
+config/sitio.json, fuera de public/: para cambiar la web solo se edita ese JSON (estándar en esquema_config).
 1. Con el contexto del usuario (sitio, descripción, público, tono) llama a proponer_pagina, o mira listar_propuestas (diseños completos de noticias, tienda, presupuestos y negocio) y parte del que más se parezca.
 2. Ajusta la propuesta a lo que haya pedido el usuario (sus componentes mandan) y consulta listar_componentes para los datos de cada uno.
 3. Rellena los datos de cada componente con textos acordes al contexto y en su idioma. Si no hay imágenes reales, omítelas: se ponen de ejemplo.
-4. Llama a generar_pagina con destino = la carpeta del proyecto (ruta absoluta). No uses sobrescribir sin preguntar.
+4. Pide al usuario los datos generales que falten (teléfono, correo, dirección, horario, redes) y pásalos en 'datos'.
+5. Llama a generar_pagina con destino = la carpeta del proyecto (ruta absoluta). No uses sobrescribir sin preguntar.
+   Para otra página del mismo sitio, vuelve a llamarla con otro 'nombre': se añade al mismo JSON.
 Si la petición necesita algo que ningún componente cubre, dilo en vez de inventarlo."""
 
 mcp = _Servidor("generador-php", instructions=INSTRUCCIONES)
@@ -45,7 +50,7 @@ def _comprobar_raiz(destino: str) -> None:
 
 @mcp.tool(name="listar_componentes")
 def _listar_componentes() -> list[dict[str, Any]]:
-    """Catálogo de componentes (cabecera, portada, banner, noticias, articulo, tarjetas, galeria, testimonios, cifras, faq, llamada, texto, formulario, tabla, pie) con sus variantes y el esquema JSON de sus datos."""
+    """Catálogo de componentes (secciones de página) con sus variantes y el esquema JSON de sus datos."""
     return listar_componentes()
 
 
@@ -79,14 +84,29 @@ def _proponer_pagina(contexto: dict[str, Any]) -> dict[str, Any]:
     return proponer(contexto)
 
 
-@mcp.tool(name="vista_previa")
-def _vista_previa(contexto: dict[str, Any], componentes: list[dict[str, Any]], gama: str = "marino", estilo: str = "base") -> str:
-    """Devuelve el código PHP de la página sin escribir nada.
+@mcp.tool(name="esquema_config")
+def _esquema_config() -> dict[str, Any]:
+    """JSON Schema de config/sitio.json: el estándar de lo que hay que aportar (sitio, contacto, redes, menu,
+    apariencia, noticias, galeria y paginas con sus secciones)."""
+    return esquema_json()
 
-    componentes: lista en orden; cada elemento lleva 'tipo', 'variante' si la tiene, y sus datos al mismo nivel.
-    """
+
+@mcp.tool(name="validar_config")
+def _validar_config(config: dict[str, Any]) -> str:
+    """Comprueba un config/sitio.json (por ejemplo, después de editarlo a mano). Devuelve 'correcto' o el primer error con su ruta."""
     try:
-        return construir_php(contexto, componentes, nombre_de(str(contexto.get("sitio", "pagina"))), gama, None, estilo)[0]
+        validar_config(config)
+    except ErrorConfig as err:
+        raise ToolError(str(err)) from err
+    return "correcto"
+
+
+@mcp.tool(name="vista_previa")
+def _vista_previa(contexto: dict[str, Any], componentes: list[dict[str, Any]], gama: str = "marino", estilo: str = "base",
+                  datos: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Devuelve el config/sitio.json que se escribiría, sin escribir nada."""
+    try:
+        return construir_config(contexto, componentes, gama, estilo, "index", None, datos)[0]
     except ErrorPagina as err:
         raise ToolError(str(err)) from err
 
@@ -101,19 +121,23 @@ def _generar_pagina(
     titulo: str | None = None,
     sobrescribir: bool = False,
     estilo: str = "base",
+    datos: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Genera la página PHP y la escribe en la carpeta del proyecto LAMP.
+    """Genera la web en la carpeta del proyecto LAMP: config/sitio.json con todo lo configurable y public/<nombre>.php que lo lee.
 
     contexto: {"sitio", "descripcion", "publico", "tono", "idioma"}; sitio y descripcion son obligatorios.
-    componentes: lista en orden; cada elemento lleva 'tipo', 'variante' si la tiene, y sus datos al mismo nivel,
-      p. ej. {"tipo": "noticias", "variante": "destacada", "titulo": "Actualidad", "elementos": [...]}.
-    destino: ruta absoluta de la carpeta del proyecto; se crean public/, src/ y datos/.
-    gama: una de listar_gamas. estilo: uno de listar_estilos. nombre: archivo sin .php (por defecto, del título o del sitio).
-    titulo: título de la página (por defecto, el sitio). sobrescribir: reemplaza la página si ya existe.
+    componentes: secciones en orden; cada una lleva 'tipo', 'variante' si la tiene, y sus datos al mismo nivel.
+      Cabecera, portada, noticias, galeria, contacto y pie toman de los datos generales lo que no lleven.
+    datos: datos generales del sitio: {"sitio": {"titulo", "descripcion", "logo"}, "contacto": {"telefono", "correo",
+      "direccion", "horario": [{"dias", "horas"}]}, "redes": [{"texto", "url"}], "menu": [{"texto", "url"}],
+      "noticias": [...], "galeria": [{"src", "alt", "pie"}]}.
+    destino: ruta absoluta del proyecto; se crean config/, public/, src/ y datos/.
+    gama: una de listar_gamas. estilo: uno de listar_estilos (si ya hay config, manda la suya).
+    nombre: página sin .php (por defecto index). sobrescribir: reemplaza la página si ya está en el JSON.
     """
     try:
         _comprobar_raiz(destino)
-        return generar_pagina(contexto, componentes, destino, gama, nombre, titulo, sobrescribir, estilo)
+        return generar_pagina(contexto, componentes, destino, gama, nombre, titulo, sobrescribir, estilo, datos)
     except ErrorPagina as err:
         raise ToolError(str(err)) from err
 

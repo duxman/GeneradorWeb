@@ -43,7 +43,7 @@ async def main() -> None:
             print("error:", res.is_error)
             print(res.content[0].text[:300])
             mal = await sesion.call_tool("generar_pagina", {
-                "contexto": {"sitio": "x", "descripcion": "y"}, "componentes": [{"tipo": "carrusel"}], "destino": destino})
+                "contexto": {"sitio": "x", "descripcion": "y"}, "componentes": [{"tipo": "carrusel"}], "destino": destino, "nombre": "mala"})
             print("error esperado:", mal.is_error, mal.content[0].text[:160])
 
 
