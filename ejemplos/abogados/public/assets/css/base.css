@@ -254,6 +254,14 @@ a:hover { color: var(--c-primario-hover); }
 .ui-zonas--etiquetas li > * { display: inline-block; padding: var(--e2) var(--e4); border: 1px solid var(--c-borde); border-radius: var(--r-full); background: var(--c-superficie); color: var(--c-texto); font-size: var(--t-sm); text-decoration: none; }
 .ui-zonas--etiquetas a:hover { border-color: var(--c-primario); color: var(--c-primario); }
 
+/* ---------- Botón de modo claro / oscuro ---------- */
+.ui-modo { display: inline-grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 1px solid var(--c-borde); border-radius: 50%; background: var(--c-superficie); color: var(--c-texto); cursor: pointer; margin-left: auto; }
+.ui-modo[hidden] { display: none; }
+.ui-modo:hover { border-color: var(--c-primario); color: var(--c-primario); }
+.ui-modo .ui-icono { width: 20px; height: 20px; grid-area: 1 / 1; }
+.ui-modo[aria-pressed="true"] .ui-icono:first-child, .ui-modo[aria-pressed="false"] .ui-icono:last-child { display: none; }
+.ui-cabecera__fila:has(.ui-modo:not([hidden])) .ui-modo + .ui-menu { margin-left: 0; }
+
 /* ---------- Botón flotante (pie.flotante) ---------- */
 .ui-flotante { position: fixed; right: var(--e4); bottom: var(--e4); z-index: 60; display: inline-flex; align-items: center; gap: var(--e2); padding: var(--e3) var(--e4); border-radius: var(--r-full); background: var(--c-primario); color: var(--c-sobre-primario); font-weight: 700; font-size: var(--t-sm); text-decoration: none; box-shadow: var(--sombra-2); }
 .ui-flotante:hover { background: var(--c-primario-hover); color: var(--c-sobre-primario); }
@@ -433,6 +441,27 @@ a.ui-ventaja__titulo:hover { color: var(--c-primario); }
 .ui-tarjeta--sobre-foto :is(h3, .ui-tarjeta__enlace, .ui-tarjeta__enlace:hover) { color: #fff; }
 .ui-tarjeta--sobre-foto .ui-tarjeta__cuerpo p { color: rgb(255 255 255 / .86); }
 .ui-tarjeta__flecha { position: absolute; top: var(--e4); right: var(--e4); z-index: 2; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: rgb(255 255 255 / .92); color: #111; }
+/* Bento: el primero ocupa 2×2 y uno de cada cuatro, dos columnas; los que no tienen foto van de color */
+.ui-rejilla--mosaico { grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); grid-auto-rows: minmax(220px, auto); grid-auto-flow: dense; }
+@media (min-width: 900px) {
+  .ui-rejilla--mosaico { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .ui-rejilla--mosaico > :first-child { grid-column: span 2; grid-row: span 2; }
+  /* el último se estira para cerrar la última fila sin huecos */
+  .ui-rejilla--mosaico > :last-child:nth-child(4n) { grid-column: span 2; }
+  .ui-rejilla--mosaico > :last-child:nth-child(4n + 2) { grid-column: span 4; }
+  .ui-rejilla--mosaico > :last-child:nth-child(4n + 3) { grid-column: span 3; }
+  .ui-rejilla--mosaico:has(> :nth-child(2):last-child) > :last-child { grid-column: span 2; grid-row: span 2; }
+  .ui-rejilla--mosaico:has(> :nth-child(3):last-child) > :not(:first-child) { grid-column: span 2; }
+}
+.ui-rejilla--mosaico .ui-tarjeta--sobre-foto { min-height: 220px; }
+.ui-rejilla--mosaico > :first-child h3 { font-size: var(--t-xl); }
+.ui-tarjeta--color::before { display: none; }
+.ui-tarjeta--color:nth-child(3n + 2) { background: var(--c-acento); }
+.ui-tarjeta--color:nth-child(3n + 2) :is(h3, .ui-tarjeta__enlace, .ui-tarjeta__enlace:hover, .ui-tarjeta__cuerpo p) { color: var(--c-sobre-acento); }
+.ui-tarjeta--color:nth-child(3n) { background: var(--c-superficie-alt); }
+.ui-tarjeta--color:nth-child(3n) :is(h3, .ui-tarjeta__enlace, .ui-tarjeta__enlace:hover) { color: var(--c-texto); }
+.ui-tarjeta--color:nth-child(3n) .ui-tarjeta__cuerpo p { color: var(--c-texto-suave); }
+.ui-tarjeta--color:nth-child(3n + 1) :is(h3, .ui-tarjeta__enlace, .ui-tarjeta__enlace:hover, .ui-tarjeta__cuerpo p) { color: var(--c-sobre-primario); }
 .ui-tarjeta__flecha .ui-icono { width: 18px; height: 18px; transform: rotate(-45deg); }
 
 /* ---------- Relieve: ritmo y profundidad (apariencia.relieve y apariencia.separador) ----------

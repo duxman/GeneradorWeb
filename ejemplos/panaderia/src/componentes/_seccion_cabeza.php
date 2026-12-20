@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 /** Cabecera común de sección: título, intro y enlace "ver todo". Lo incluyen otros componentes. */
 $ver = is_array($d['ver_todo'] ?? null) ? $d['ver_todo'] : null;
-if (txt($d, 'titulo') !== '' || txt($d, 'intro') !== '' || $ver): ?>
+if (txt($d, 'antetitulo') !== '' || txt($d, 'titulo') !== '' || txt($d, 'intro') !== '' || $ver): ?>
   <div class="ui-seccion__cabeza">
     <div>
       <?php if (txt($d, 'antetitulo') !== ''): ?><p class="ui-antetitulo"><?= e($d['antetitulo']) ?></p><?php endif; ?>

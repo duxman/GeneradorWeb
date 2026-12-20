@@ -83,6 +83,7 @@ function con_datos_del_sitio(string $tipo, array $d, array $cfg): array
             if ($vacio('sitio')) { $d['sitio'] = txt($sitio, 'nombre'); }
             if ($vacio('logo') && txt($sitio, 'logo') !== '') { $d['logo'] = $sitio['logo']; }
             if ($vacio('enlaces')) { $d['enlaces'] = bloque($cfg, 'menu'); }
+            if (!isset($d['selector_modo']) && !empty(bloque($cfg, 'apariencia')['selector_modo'])) { $d['selector_modo'] = true; }
             break;
         case 'portada':
             if ($vacio('titulo')) { $d['titulo'] = txt($sitio, 'titulo', txt($sitio, 'nombre')); }
@@ -604,6 +605,9 @@ function pintar_pagina(string $id, string $publico = '', ?array $pagina_fija = n
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title><?= e($titulo) ?></title>
 <?php pintar_meta_seo($seo); ?>
+<?php if (!empty($ap['selector_modo'])): ?>
+  <script src="assets/js/modo.js"></script>
+<?php endif; ?>
   <link rel="stylesheet" href="assets/css/base.css">
 <?php if ($estilo !== ''): ?>
   <link rel="stylesheet" href="assets/css/estilos/<?= e($estilo) ?>.css">

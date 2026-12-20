@@ -102,23 +102,36 @@
         },
         {
           "tipo": "tarjetas",
-          "variante": "imagen",
+          "variante": "mosaico",
           "titulo": "Servicios",
           "elementos": [
             {
               "titulo": "Revisión completa",
               "texto": "Aceite, filtros y 40 puntos de control.",
-              "alt": "Mecánico cambiando el aceite"
+              "alt": "Mecánico cambiando el aceite",
+              "url": "precios.php"
             },
             {
               "titulo": "Frenos",
               "texto": "Pastillas, discos y líquido.",
-              "alt": "Disco de freno"
+              "alt": "Disco de freno",
+              "url": "precios.php"
             },
             {
               "titulo": "Neumáticos",
               "texto": "Montaje, equilibrado y alineación.",
-              "alt": "Neumáticos nuevos"
+              "alt": "Neumáticos nuevos",
+              "url": "precios.php"
+            },
+            {
+              "titulo": "Pre-ITV",
+              "texto": "Revisamos lo que mira la ITV y te acompañamos.",
+              "url": "precios.php"
+            },
+            {
+              "titulo": "Aire acondicionado",
+              "texto": "Carga de gas y revisión del circuito.",
+              "url": "precios.php"
             }
           ]
         },

@@ -10,19 +10,20 @@ declare(strict_types=1);
  *                 precio, periodo, ventajas [texto], boton {texto, url}, destacada}]
  */
 $v = txt($d, 'variante', 'imagen');
-$con_foto = in_array($v, ['imagen', 'servicio', 'sobre-foto'], true);
+$con_foto = in_array($v, ['imagen', 'servicio', 'sobre-foto', 'mosaico'], true);
+$sobre = $v === 'sobre-foto' || $v === 'mosaico';
 ?>
 <section class="ui-seccion<?= !empty($d['fondo_alt']) ? ' ui-seccion--alt' : '' ?>">
   <div class="ui-contenedor">
     <?php require __DIR__ . '/_seccion_cabeza.php'; ?>
-    <div class="ui-rejilla">
+    <div class="ui-rejilla<?= $v === 'mosaico' ? ' ui-rejilla--mosaico' : '' ?>">
       <?php foreach (lista($d, 'elementos') as $t): ?>
         <?php $boton = is_array($t['boton'] ?? null) ? $t['boton'] : null; ?>
-        <article class="ui-tarjeta<?= $v !== 'imagen' && $v !== 'icono' ? ' ui-tarjeta--' . e($v) : '' ?><?= !empty($t['destacada']) ? ' ui-tarjeta--destacada' : '' ?>">
+        <article class="ui-tarjeta<?= $v !== 'imagen' && $v !== 'icono' ? ' ui-tarjeta--' . e($v) : '' ?><?= $v === 'mosaico' ? ' ui-tarjeta--sobre-foto' . (txt($t, 'imagen') === '' ? ' ui-tarjeta--color' : '') : '' ?><?= !empty($t['destacada']) ? ' ui-tarjeta--destacada' : '' ?>">
           <?php if ($con_foto && txt($t, 'imagen') !== ''): ?>
             <img class="ui-tarjeta__imagen" src="<?= e(url_segura($t['imagen'])) ?>" alt="<?= e(txt($t, 'alt')) ?>" loading="lazy" width="640" height="400">
           <?php endif; ?>
-          <?php if ($v === 'sobre-foto' && txt($t, 'url') !== ''): ?><span class="ui-tarjeta__flecha" aria-hidden="true"><?= icono('flecha') ?></span><?php endif; ?>
+          <?php if ($sobre && txt($t, 'url') !== ''): ?><span class="ui-tarjeta__flecha" aria-hidden="true"><?= icono('flecha') ?></span><?php endif; ?>
           <div class="ui-tarjeta__cuerpo">
             <?php if ($v === 'servicio' && icono(txt($t, 'icono')) !== ''): ?><span class="ui-tarjeta__insignia" aria-hidden="true"><?= icono($t['icono']) ?></span><?php endif; ?>
             <?php if ($v === 'icono'): ?><span class="ui-tarjeta__icono" aria-hidden="true"><?= icono(txt($t, 'icono')) ?: e(mb_substr(txt($t, 'icono', mb_substr(txt($t, 'titulo'), 0, 1)), 0, 2)) ?></span><?php endif; ?>

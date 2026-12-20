@@ -65,7 +65,8 @@
   "apariencia": {
     "estilo": "elegante",
     "gama": "pizarra",
-    "modo": "auto"
+    "modo": "auto",
+    "selector_modo": true
   },
   "noticias": [
     {
@@ -202,6 +203,12 @@
           ]
         },
         {
+          "tipo": "zonas",
+          "variante": "etiquetas",
+          "titulo": "Atendemos en toda la provincia",
+          "texto": "Con cita en el despacho de Zaragoza o por videollamada desde cualquier localidad."
+        },
+        {
           "tipo": "noticias",
           "variante": "lista",
           "titulo": "Del blog",
@@ -223,7 +230,8 @@
               "pregunta": "¿Puedo hacerlo todo a distancia?",
               "respuesta": "Sí, firmamos y nos reunimos por vídeo si lo prefieres."
             }
-          ]
+          ],
+          "variante": "dos-columnas"
         },
         {
           "tipo": "llamada",
@@ -236,7 +244,8 @@
           "boton2": {
             "texto": "Llámanos",
             "url": "tel:+34976000111"
-          }
+          },
+          "variante": "oscura"
         },
         {
           "tipo": "pie",

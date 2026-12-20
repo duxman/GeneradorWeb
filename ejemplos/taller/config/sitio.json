@@ -72,7 +72,7 @@
       "fecha": "2026-12-01",
       "categoria": "Consejos",
       "url": "articulo.php?a=preparar-itv",
-      "imagen": "assets/img/ejemplo-marino-paisaje-4.svg"
+      "imagen": "assets/img/ejemplo-marino-paisaje-6.svg"
     }
   ],
   "galeria": [],
@@ -108,26 +108,41 @@
         },
         {
           "tipo": "tarjetas",
-          "variante": "imagen",
+          "variante": "mosaico",
           "titulo": "Servicios",
           "elementos": [
             {
               "titulo": "Revisión completa",
               "texto": "Aceite, filtros y 40 puntos de control.",
               "alt": "Mecánico cambiando el aceite",
+              "url": "precios.php",
               "imagen": "assets/img/ejemplo-marino-paisaje-1.svg"
             },
             {
               "titulo": "Frenos",
               "texto": "Pastillas, discos y líquido.",
               "alt": "Disco de freno",
+              "url": "precios.php",
               "imagen": "assets/img/ejemplo-marino-paisaje-2.svg"
             },
             {
               "titulo": "Neumáticos",
               "texto": "Montaje, equilibrado y alineación.",
               "alt": "Neumáticos nuevos",
+              "url": "precios.php",
               "imagen": "assets/img/ejemplo-marino-paisaje-3.svg"
+            },
+            {
+              "titulo": "Pre-ITV",
+              "texto": "Revisamos lo que mira la ITV y te acompañamos.",
+              "url": "precios.php",
+              "imagen": "assets/img/ejemplo-marino-paisaje-4.svg"
+            },
+            {
+              "titulo": "Aire acondicionado",
+              "texto": "Carga de gas y revisión del circuito.",
+              "url": "precios.php",
+              "imagen": "assets/img/ejemplo-marino-paisaje-5.svg"
             }
           ]
         },

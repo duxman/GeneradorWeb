@@ -123,12 +123,13 @@ Cada componente = `{"tipo": ..., "variante": ..., <sus datos>}`. Ejemplo complet
 | `banner` | promocional (bloque con imagen y botón), franja (aviso arriba) |
 | `noticias` | rejilla, lista, destacada (una grande y el resto al lado) |
 | `articulo` | artículo completo con entradilla, autor, fecha, imagen con pie y cita |
-| `tarjetas` | imagen, icono, precio (planes con ventajas), servicio (icono sobre la foto y «Ver más →»), sobre-foto (título encima de la foto) |
+| `tarjetas` | imagen, icono, precio (planes con ventajas), servicio (icono sobre la foto y «Ver más →»), sobre-foto (título encima de la foto), mosaico (bento: uno grande y el resto alrededor, sin huecos) |
 | `ventajas` | franja de ventajas con icono bajo la portada |
 | `zonas` | lista con chincheta o etiquetas; si no lleva zonas, salen de `sitio.alcance` (SEO local) |
 | `galeria` | rejilla, mosaico, carrusel (scroll-snap) + visor a pantalla completa (`galeria.js`, funciona sin JS) |
 | `faq` | lista, dos-columnas (título a un lado, preguntas en tarjetas) |
 | `llamada` | suave, oscura (franja de lado a lado con teléfono y WhatsApp) |
+| `cabecera` (además) | `selector_modo` o `apariencia.selector_modo`: botón de modo claro/oscuro que recuerda la elección |
 | `pie` | simple, columnas; `flotante`: botón fijo de WhatsApp (`contacto.whatsapp`) o llamar |
 | `testimonios`, `cifras`, `texto`, `tabla` | |
 | `formulario` | POST con CSRF, validación en servidor (texto, correo, teléfono, número, fecha, lista) |

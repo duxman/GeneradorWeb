@@ -309,6 +309,10 @@
           ],
           "description": "forma del borde de las secciones con fondo; por defecto, la del estilo"
         },
+        "selector_modo": {
+          "type": "boolean",
+          "description": "botón en la cabecera para cambiar entre modo claro y oscuro"
+        },
         "movimiento": {
           "type": "string",
           "enum": [
@@ -559,6 +563,10 @@
                           "texto",
                           "url"
                         ]
+                      },
+                      "selector_modo": {
+                        "type": "boolean",
+                        "description": "botón de modo claro/oscuro (si falta, apariencia.selector_modo)"
                       }
                     },
                     "required": [
@@ -906,7 +914,8 @@
                           "icono",
                           "precio",
                           "servicio",
-                          "sobre-foto"
+                          "sobre-foto",
+                          "mosaico"
                         ],
                         "description": "por defecto imagen"
                       },

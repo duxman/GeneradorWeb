@@ -124,6 +124,37 @@ class PruebasSeo(unittest.TestCase):
         (self.base / "config/sitio.json").write_text(json.dumps(cfg, ensure_ascii=False))
         self.assertNotIn("<iframe", php(self.base, "contacto.php"))
 
+    def test_componentes_nuevos(self) -> None:
+        cfg = json.loads((self.base / "config/sitio.json").read_text())
+        cfg["sitio"]["alcance"] = {"nivel": "comarcal", "zona": "Huesca", "zonas": ["Jaca"]}
+        cfg["contacto"]["whatsapp"] = "+34 600 111 222"
+        cfg["apariencia"]["selector_modo"] = True
+        cfg["paginas"]["index"]["secciones"] = [
+            {"tipo": "cabecera"},
+            {"tipo": "portada", "variante": "partida", "titulo": "Pan de verdad en Huesca", "destacado": "verdad",
+             "insignia": "Abierto hoy", "imagen": "assets/img/logo/logo.svg",
+             "botones": [{"texto": "Escríbenos", "url": "https://wa.me/34600111222"}]},
+            {"tipo": "ventajas", "elementos": [{"icono": "reloj", "titulo": "Cada mañana"}]},
+            {"tipo": "tarjetas", "variante": "mosaico", "antetitulo": "Lo nuestro",
+             "elementos": [{"titulo": "Pan", "url": "#"}, {"titulo": "Bollos"}]},
+            {"tipo": "zonas"},
+            {"tipo": "llamada", "variante": "oscura", "titulo": "¿Hablamos?", "boton": {"texto": "Llamar", "url": "tel:+34974000000"}},
+            {"tipo": "pie", "flotante": True}]
+        (self.base / "config/sitio.json").write_text(json.dumps(cfg, ensure_ascii=False))
+        html = php(self.base, "index.php")
+        self.assertIn('<em class="ui-destacado">verdad</em>', html)
+        self.assertIn('<script src="assets/js/modo.js"></script>', html)
+        self.assertIn("data-cambiar-modo", html)
+        self.assertIn("ui-portada--partida", html)
+        self.assertIn('class="ui-ventajas"', html)
+        self.assertIn("ui-rejilla--mosaico", html)
+        self.assertIn('<p class="ui-antetitulo">Lo nuestro</p>', html)
+        self.assertEqual(re.findall(r"<span>(Huesca|Jaca)</span>", html), ["Huesca", "Jaca"])
+        self.assertIn('class="ui-llamada ui-llamada--oscura"', html)
+        self.assertIn('<a class="ui-flotante" href="https://wa.me/34600111222"', html)
+        self.assertIn("M4 20l1.3-3.9", html)  # icono de WhatsApp en el botón de la portada
+        self.assertTrue((self.base / "public/assets/js/modo.js").is_file())
+
     def test_alcance_geografico(self) -> None:
         cfg = json.loads((self.base / "config/sitio.json").read_text())
         self.assertIn("sitio.alcance.nivel", " ".join(revisar_seo(cfg)))

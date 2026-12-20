@@ -283,7 +283,8 @@ def leer_encargo(texto: str) -> dict[str, Any]:
     contacto = _leer_bloque(bloques.get("s2", []), esq_contacto, "Contacto", errores)
     apariencia = _leer_bloque(bloques.get("s3", []), BLOQUES["apariencia"] | {"properties": {
         "estilo": {"type": "string"}, "gama": {"type": "string"}, "modo": {"type": "string"},
-        "relieve": {"type": "string"}, "separador": {"type": "string"}, "movimiento": {"type": "string"}}}, "Apariencia", errores)
+        "relieve": {"type": "string"}, "separador": {"type": "string"}, "movimiento": {"type": "string"},
+        "selector_modo": {"type": "boolean"}}}, "Apariencia", errores)
     listas = _leer_bloque(bloques.get("s4", []), {"type": "object", "properties": {
         "noticias": BLOQUES["noticias"], "galeria": BLOQUES["galeria"]}}, "Listas generales", errores)
     esq_pagina = {"type": "object", "properties": {"titulo": {"type": "string"}, "descripcion": {"type": "string"},
@@ -579,7 +580,7 @@ def generar_desde_encargo(destino: str, archivo: str | None = None, sobrescribir
     css_gama = (PLANTILLAS / "css" / "gamas" / f"{rev['gama']}.css").read_text(encoding="utf-8")
     pendiente = guardar_pendiente(base, imagenes_ia, articulos_ia, css_gama, secciones_pendientes(e),
                                   (e.get("ia") or {}).get("opciones"))
-    extra = {k: v for k, v in e["apariencia"].items() if k in ("relieve", "separador", "movimiento") and v}
+    extra = {k: v for k, v in e["apariencia"].items() if k in ("relieve", "separador", "movimiento", "selector_modo") and v}
     if e["apariencia"].get("modo") in ("claro", "oscuro"):
         extra["modo"] = e["apariencia"]["modo"]
     if extra:

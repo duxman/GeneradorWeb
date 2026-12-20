@@ -109,6 +109,7 @@ BLOQUES: dict[str, Any] = {
                                    "intenso: más contraste y trama; plano: sin nada de eso"},
         "separador": {"type": "string", "enum": ["ninguno", "curva", "diagonal", "onda", "zigzag"],
                       "description": "forma del borde de las secciones con fondo; por defecto, la del estilo"},
+        "selector_modo": {"type": "boolean", "description": "botón en la cabecera para cambiar entre modo claro y oscuro"},
         "movimiento": {"type": "string", "enum": ["suave", "ninguno"],
                        "description": "suave (por defecto): la portada entra al cargar y las secciones aparecen al "
                                       "llegar a ellas; ninguno: todo quieto"},
@@ -151,6 +152,8 @@ def aplicar_defectos(tipo: str, d: dict[str, Any], cfg: dict[str, Any]) -> dict[
         poner("sitio", sitio.get("nombre"))
         poner("logo", sitio.get("logo"))
         poner("enlaces", cfg.get("menu"))
+        if "selector_modo" not in d and (cfg.get("apariencia") or {}).get("selector_modo"):
+            d["selector_modo"] = True
     elif tipo == "portada":
         poner("titulo", sitio.get("titulo") or sitio.get("nombre"))
         poner("texto", sitio.get("descripcion"))

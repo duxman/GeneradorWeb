@@ -70,7 +70,8 @@
   "apariencia": {
     "estilo": "elegante",
     "gama": "pizarra",
-    "modo": "auto"
+    "modo": "auto",
+    "selector_modo": true
   },
   "noticias": [
     {
@@ -79,21 +80,21 @@
       "fecha": "2026-12-10",
       "categoria": "Familia",
       "url": "articulo.php?a=custodia-compartida",
-      "imagen": "assets/img/ejemplo-pizarra-paisaje-1.svg"
+      "imagen": "assets/img/ejemplo-pizarra-paisaje-2.svg"
     },
     {
       "titulo": "Nuevo plazo para reclamar horas extra",
       "resumen": "Qué cambia con la última sentencia del Supremo.",
       "fecha": "2026-11-22",
       "categoria": "Laboral",
-      "imagen": "assets/img/ejemplo-pizarra-paisaje-2.svg"
+      "imagen": "assets/img/ejemplo-pizarra-paisaje-3.svg"
     },
     {
       "titulo": "Herencias: aceptar a beneficio de inventario",
       "resumen": "Cuándo conviene y cuánto cuesta.",
       "fecha": "2026-10-30",
       "categoria": "Herencias",
-      "imagen": "assets/img/ejemplo-pizarra-paisaje-3.svg"
+      "imagen": "assets/img/ejemplo-pizarra-paisaje-4.svg"
     }
   ],
   "galeria": [],
@@ -209,6 +210,13 @@
           ]
         },
         {
+          "tipo": "zonas",
+          "variante": "etiquetas",
+          "titulo": "Atendemos en toda la provincia",
+          "texto": "Con cita en el despacho de Zaragoza o por videollamada desde cualquier localidad.",
+          "imagen": "assets/img/ejemplo-pizarra-paisaje-1.svg"
+        },
+        {
           "tipo": "noticias",
           "variante": "lista",
           "titulo": "Del blog",
@@ -230,7 +238,8 @@
               "pregunta": "¿Puedo hacerlo todo a distancia?",
               "respuesta": "Sí, firmamos y nos reunimos por vídeo si lo prefieres."
             }
-          ]
+          ],
+          "variante": "dos-columnas"
         },
         {
           "tipo": "llamada",
@@ -243,7 +252,8 @@
           "boton2": {
             "texto": "Llámanos",
             "url": "tel:+34976000111"
-          }
+          },
+          "variante": "oscura"
         },
         {
           "tipo": "pie",
