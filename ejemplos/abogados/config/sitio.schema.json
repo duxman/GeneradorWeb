@@ -284,6 +284,26 @@
             "oscuro"
           ],
           "description": "auto sigue al sistema"
+        },
+        "relieve": {
+          "type": "string",
+          "enum": [
+            "plano",
+            "suave",
+            "intenso"
+          ],
+          "description": "suave (por defecto): fondos alternos entre secciones y portada con luces; intenso: más contraste y trama; plano: sin nada de eso"
+        },
+        "separador": {
+          "type": "string",
+          "enum": [
+            "ninguno",
+            "curva",
+            "diagonal",
+            "onda",
+            "zigzag"
+          ],
+          "description": "forma del borde de las secciones con fondo; por defecto, la del estilo"
         }
       },
       "required": []

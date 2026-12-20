@@ -274,6 +274,56 @@ function etiquetas_geo(array $cfg): array
     return array_filter($geo, static fn ($v) => $v !== '');
 }
 
+/** Secciones que admiten fondo alterno (fondo_alt). */
+const CON_FONDO_ALTERNO = ['categorias', 'cifras', 'contacto', 'faq', 'formulario', 'galeria', 'noticias', 'pasos',
+    'presupuesto', 'productos', 'tabla', 'tarjetas', 'testimonios', 'texto'];
+
+/** Separador entre secciones que va mejor con cada estilo si sitio.json no dice otro. */
+const SEPARADOR_DEL_ESTILO = ['comercial' => 'diagonal', 'elegante' => 'curva', 'brutal' => 'zigzag'];
+
+/**
+ * Relieve (plano|suave|intenso) y separador (ninguno|curva|diagonal|onda|zigzag) de apariencia, con sus valores
+ * por defecto: relieve suave y el separador propio del estilo.
+ *
+ * @param array<string, mixed> $ap apariencia.
+ * @return array{0: string, 1: string}
+ */
+function relieve_de(array $ap, string $estilo): array
+{
+    $relieve = in_array(txt($ap, 'relieve'), ['plano', 'suave', 'intenso'], true) ? $ap['relieve'] : 'suave';
+    $sep = txt($ap, 'separador');
+    if (!in_array($sep, ['ninguno', 'curva', 'diagonal', 'onda', 'zigzag'], true)) {
+        $sep = SEPARADOR_DEL_ESTILO[$estilo] ?? 'ninguno';
+    }
+    return [$relieve, $relieve === 'plano' ? 'ninguno' : $sep];
+}
+
+/**
+ * Da ritmo a la página: con relieve suave o intenso, las secciones que no dicen nada de fondo_alt van
+ * alternando el fondo (una sí, otra no), para que no salga todo del mismo color.
+ *
+ * @param array<int, array{0: string, 1: array<string, mixed>}> $piezas
+ * @return array<int, array{0: string, 1: array<string, mixed>}>
+ */
+function alternar_fondos(array $piezas, string $relieve): array
+{
+    if ($relieve === 'plano') {
+        return $piezas;
+    }
+    $n = 0;
+    foreach ($piezas as $i => [$tipo, $d]) {
+        if (!in_array($tipo, CON_FONDO_ALTERNO, true)) {
+            $n = 0; // tras una portada, banner o llamada se empieza de nuevo
+            continue;
+        }
+        if (!array_key_exists('fondo_alt', $d)) {
+            $piezas[$i][1]['fondo_alt'] = $n % 2 === 1;
+        }
+        $n = !empty($piezas[$i][1]['fondo_alt']) ? 0 : $n + 1;
+    }
+    return $piezas;
+}
+
 /**
  * Zona a la que da servicio el negocio, para schema.org (areaServed), según sitio.alcance.
  *
@@ -512,6 +562,7 @@ function pintar_pagina(string $id, string $publico = '', ?array $pagina_fija = n
     $estilo = preg_match('/^[a-z]+$/', $estilo) === 1 && is_file("$css/estilos/$estilo.css") ? $estilo : '';
     $gama = preg_match('/^[a-z]+$/', $gama) === 1 && is_file("$css/gamas/$gama.css") ? $gama : 'marino';
     $modo = in_array(txt($ap, 'modo'), ['claro', 'oscuro'], true) ? $ap['modo'] : '';
+    [$relieve, $separador] = relieve_de($ap, $estilo);
 
     [$piezas, $formularios] = preparar_secciones(lista($pagina, 'secciones'), $cfg, $internos);
     iniciar_sesion_segura();
@@ -551,8 +602,9 @@ function pintar_pagina(string $id, string $publico = '', ?array $pagina_fija = n
 <?php endforeach; ?>
   <link rel="stylesheet" href="assets/css/gamas/<?= e($gama) ?>.css">
 </head>
-<body>
+<body class="ui-relieve--<?= e($relieve) ?> ui-sep--<?= e($separador) ?>">
 <?php
+    $piezas = alternar_fondos($piezas, $relieve);
     foreach ($piezas as $i => [$tipo, $d]) {
         if ($i === $inicio) {
             echo "<main id=\"contenido\">\n";

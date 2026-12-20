@@ -358,4 +358,39 @@ a:hover { color: var(--c-primario-hover); }
 .ui-presupuesto__total strong { font: 700 var(--t-2xl)/1.1 var(--f-titulos); color: var(--c-primario); }
 @media (max-width: 560px) { .ui-opcion:has(.ui-opcion__cantidad) { grid-template-columns: minmax(0, 1fr) 80px; } .ui-opcion:has(.ui-opcion__cantidad) .ui-opcion__precio { grid-row: 2; } }
 
+/* ---------- Relieve: ritmo y profundidad (apariencia.relieve y apariencia.separador) ----------
+   <body class="ui-relieve--plano|suave|intenso ui-sep--ninguno|curva|diagonal|onda|zigzag">.
+   Con relieve suave o intenso, web.php alterna fondo_alt entre secciones seguidas. */
+:root { --sep-alto: clamp(18px, 3vw, 44px); }
+.ui-relieve--intenso .ui-seccion--alt { background: var(--c-primario-suave); }
+:is(.ui-sep--curva, .ui-sep--diagonal, .ui-sep--onda, .ui-sep--zigzag) .ui-seccion--alt { position: relative; margin-block: var(--sep-alto); margin-inline: 0; border-radius: 0; border-block: 0; }
+:is(.ui-sep--curva, .ui-sep--diagonal, .ui-sep--onda, .ui-sep--zigzag) .ui-seccion--alt::before,
+:is(.ui-sep--curva, .ui-sep--diagonal, .ui-sep--onda, .ui-sep--zigzag) .ui-seccion--alt::after {
+  content: ""; position: absolute; left: 0; right: 0; height: var(--sep-alto); background: inherit; pointer-events: none;
+  -webkit-mask: var(--sep-forma) center / 100% 100% no-repeat; mask: var(--sep-forma) center / 100% 100% no-repeat;
+}
+:is(.ui-sep--curva, .ui-sep--diagonal, .ui-sep--onda, .ui-sep--zigzag) .ui-seccion--alt::before { bottom: 100%; }
+:is(.ui-sep--curva, .ui-sep--diagonal, .ui-sep--onda, .ui-sep--zigzag) .ui-seccion--alt::after { top: 100%; transform: scale(-1, -1); }
+.ui-sep--curva { --sep-forma: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 60' preserveAspectRatio='none'><path d='M0 60Q600 0 1200 60Z'/></svg>"); }
+.ui-sep--diagonal { --sep-forma: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 60' preserveAspectRatio='none'><path d='M0 60L1200 0V60Z'/></svg>"); }
+.ui-sep--onda { --sep-forma: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 60' preserveAspectRatio='none'><path d='M0 34C150 4 300 4 450 30S750 60 900 30 1100 8 1200 22V60H0Z'/></svg>"); }
+.ui-sep--zigzag { --sep-forma: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 20' preserveAspectRatio='none'><path d='M0 20L20 0 40 20Z'/></svg>"); }
+.ui-sep--zigzag .ui-seccion--alt::before, .ui-sep--zigzag .ui-seccion--alt::after { --sep-alto: 14px; height: 14px; -webkit-mask-size: 28px 14px; mask-size: 28px 14px; -webkit-mask-repeat: repeat-x; mask-repeat: repeat-x; }
+.ui-sep--zigzag .ui-seccion--alt { margin-block: 14px; }
+
+/* Portada con profundidad: dos luces de la gama detrás del texto; con relieve intenso, además, una trama de puntos. */
+.ui-relieve--suave .ui-portada:not(.ui-portada--imagen), .ui-relieve--intenso .ui-portada:not(.ui-portada--imagen) { position: relative; isolation: isolate; overflow: hidden; }
+.ui-relieve--suave .ui-portada:not(.ui-portada--imagen)::before, .ui-relieve--intenso .ui-portada:not(.ui-portada--imagen)::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(ellipse 50% 70% at 92% 8%, color-mix(in srgb, var(--c-acento) 30%, transparent), transparent 70%),
+    radial-gradient(ellipse 40% 60% at 4% 100%, color-mix(in srgb, var(--c-primario) 22%, transparent), transparent 70%);
+}
+.ui-relieve--intenso .ui-portada:not(.ui-portada--imagen)::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .35;
+  background: radial-gradient(currentColor 1px, transparent 1.6px) 0 0 / 22px 22px;
+  -webkit-mask: linear-gradient(105deg, transparent 35%, black); mask: linear-gradient(105deg, transparent 35%, black);
+}
+.ui-relieve--suave .ui-portada--dividida img, .ui-relieve--intenso .ui-portada--dividida img { position: relative; }
+
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }

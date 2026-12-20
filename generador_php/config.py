@@ -102,6 +102,11 @@ BLOQUES: dict[str, Any] = {
         "estilo": {"type": "string", "enum": list(ESTILOS)},
         "gama": {"type": "string", "enum": list(GAMAS)},
         "modo": {"type": "string", "enum": ["auto", "claro", "oscuro"], "description": "auto sigue al sistema"},
+        "relieve": {"type": "string", "enum": ["plano", "suave", "intenso"],
+                    "description": "suave (por defecto): fondos alternos entre secciones y portada con luces; "
+                                   "intenso: más contraste y trama; plano: sin nada de eso"},
+        "separador": {"type": "string", "enum": ["ninguno", "curva", "diagonal", "onda", "zigzag"],
+                      "description": "forma del borde de las secciones con fondo; por defecto, la del estilo"},
     }),
     "noticias": LISTA(NOTICIA),
     "articulos": LISTA(OBJ({

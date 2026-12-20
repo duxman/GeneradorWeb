@@ -48,7 +48,7 @@ def main() -> None:
     with tempfile.TemporaryDirectory() as t:
         generar_pagina(CONTEXTO, COMPONENTES, t, "marino", "index", "Tu negocio", False, "base")
         html = subprocess.run(["php", "index.php"], cwd=f"{t}/public", capture_output=True, text=True, check=True).stdout
-    cuerpo = html.split("<body>", 1)[1].rsplit("</body>", 1)[0]
+    cuerpo = re.split(r"<body[^>]*>", html, maxsplit=1)[1].rsplit("</body>", 1)[0]
     cuerpo = re.sub(r"<script\b.*?</script>\s*", "", cuerpo, flags=re.S)
     cuerpo = re.sub(r'<a class="ui-saltar"[^>]*>.*?</a>\s*', "", cuerpo, flags=re.S)
     n = iter(range(1, 100))

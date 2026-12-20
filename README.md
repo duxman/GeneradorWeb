@@ -147,6 +147,8 @@ Un estilo cambia la forma (tipografía, bordes, espaciado, cabecera, tarjetas); 
 
 editorial, revista, minimal, brutal, elegante, amable, tech, comercial.
 
+Para que las páginas no sean planas, `apariencia.relieve` (`suave` por defecto, `intenso` o `plano`) alterna el fondo de las secciones seguidas y da profundidad a la portada, y `apariencia.separador` (`curva`, `diagonal`, `onda`, `zigzag` o `ninguno`) da forma al borde de las secciones con fondo. Por defecto, comercial usa diagonal, elegante curva y brutal zigzag.
+
 | Tipo | Propuestas (estilo · gama) |
 |---|---|
 | Noticias | diario (editorial · marino), revista (revista · coral), tech (tech · pizarra), boletín (minimal · oliva) |

@@ -92,6 +92,23 @@ class PruebasSeo(unittest.TestCase):
         for esperado in ("sitio.url", "palabra_clave", "descripcion: tiene", "poco texto", "redes"):
             self.assertIn(esperado, texto)
 
+    def test_relieve_y_separador(self) -> None:
+        html = php(self.base, "index.php")
+        self.assertIn('<body class="ui-relieve--suave ui-sep--ninguno">', html)
+        cfg = json.loads((self.base / "config/sitio.json").read_text())
+        pag = cfg["paginas"]["index"]["secciones"]
+        pag[2:2] = [{"tipo": "texto", "parrafos": ["Uno."]}, {"tipo": "texto", "parrafos": ["Dos."]}]
+        cfg["apariencia"].update({"separador": "onda"})
+        (self.base / "config/sitio.json").write_text(json.dumps(cfg, ensure_ascii=False))
+        html = php(self.base, "index.php")
+        self.assertIn('class="ui-relieve--suave ui-sep--onda"', html)
+        self.assertEqual(html.count("ui-seccion--alt"), 1)  # texto, texto (alterno), faq
+        cfg["apariencia"]["relieve"] = "plano"
+        (self.base / "config/sitio.json").write_text(json.dumps(cfg, ensure_ascii=False))
+        html = php(self.base, "index.php")
+        self.assertIn('class="ui-relieve--plano ui-sep--ninguno"', html)
+        self.assertNotIn("ui-seccion--alt", html)
+
     def test_alcance_geografico(self) -> None:
         cfg = json.loads((self.base / "config/sitio.json").read_text())
         self.assertIn("sitio.alcance.nivel", " ".join(revisar_seo(cfg)))

@@ -53,7 +53,8 @@
   "apariencia": {
     "estilo": "amable",
     "gama": "terracota",
-    "modo": "auto"
+    "modo": "auto",
+    "separador": "onda"
   },
   "noticias": [
     {

@@ -114,7 +114,9 @@ def plantilla_encargo() -> str:
     L += _bloque_campos(contacto)
     L += ["- redes:", "  - texto: Instagram | url: https://", "- menu:", "  - texto: Inicio | url: ./", ""]
     L += ["## 3. Apariencia", f"- estilo*:  <!-- {' | '.join(ESTILOS)} -->", f"- gama*:  <!-- {' | '.join(GAMAS)} -->",
-          "- modo: auto  <!-- auto | claro | oscuro -->", ""]
+          "- modo: auto  <!-- auto | claro | oscuro -->",
+          "- relieve: suave  <!-- suave | intenso | plano -->",
+          "- separador:  <!-- curva | diagonal | onda | zigzag | ninguno; vacío = el del estilo -->", ""]
     L += ["## 4. Listas generales (las usan las secciones de noticias y galería)", "- noticias:",
           f"  - {_campos_item(BLOQUES['noticias']['items'])}", "- galeria:",
           f"  - {_campos_item(BLOQUES['galeria']['items'])}", ""]
@@ -279,7 +281,8 @@ def leer_encargo(texto: str) -> dict[str, Any]:
                                                       "menu": BLOQUES["menu"]}}
     contacto = _leer_bloque(bloques.get("s2", []), esq_contacto, "Contacto", errores)
     apariencia = _leer_bloque(bloques.get("s3", []), BLOQUES["apariencia"] | {"properties": {
-        "estilo": {"type": "string"}, "gama": {"type": "string"}, "modo": {"type": "string"}}}, "Apariencia", errores)
+        "estilo": {"type": "string"}, "gama": {"type": "string"}, "modo": {"type": "string"},
+        "relieve": {"type": "string"}, "separador": {"type": "string"}}}, "Apariencia", errores)
     listas = _leer_bloque(bloques.get("s4", []), {"type": "object", "properties": {
         "noticias": BLOQUES["noticias"], "galeria": BLOQUES["galeria"]}}, "Listas generales", errores)
     esq_pagina = {"type": "object", "properties": {"titulo": {"type": "string"}, "descripcion": {"type": "string"},
@@ -413,6 +416,10 @@ def revisar_encargo(texto: Any, destino: str | None = None) -> dict[str, Any]:
         faltan.append(f"Apariencia › gama: elige una de {', '.join(GAMAS)}" + (f" («{gama}» no existe)" if gama else ""))
     if e["apariencia"].get("modo", "auto") not in ("auto", "claro", "oscuro"):
         faltan.append("Apariencia › modo: auto, claro u oscuro")
+    if e["apariencia"].get("relieve", "suave") not in ("plano", "suave", "intenso"):
+        faltan.append("Apariencia › relieve: plano, suave o intenso")
+    if e["apariencia"].get("separador", "curva") not in ("ninguno", "curva", "diagonal", "onda", "zigzag"):
+        faltan.append("Apariencia › separador: ninguno, curva, diagonal, onda o zigzag")
     if not e["paginas"]:
         faltan.append("Falta al menos un bloque «## Página: index»")
     for p in e["paginas"]:
@@ -569,11 +576,13 @@ def generar_desde_encargo(destino: str, archivo: str | None = None, sobrescribir
     css_gama = (PLANTILLAS / "css" / "gamas" / f"{rev['gama']}.css").read_text(encoding="utf-8")
     pendiente = guardar_pendiente(base, imagenes_ia, articulos_ia, css_gama, secciones_pendientes(e),
                                   (e.get("ia") or {}).get("opciones"))
-    modo = e["apariencia"].get("modo")
-    if modo in ("claro", "oscuro"):
+    extra = {k: v for k, v in e["apariencia"].items() if k in ("relieve", "separador") and v}
+    if e["apariencia"].get("modo") in ("claro", "oscuro"):
+        extra["modo"] = e["apariencia"]["modo"]
+    if extra:
         f = base / "config/sitio.json"
         cfg = json.loads(f.read_text(encoding="utf-8"))
-        cfg["apariencia"]["modo"] = modo
+        cfg["apariencia"].update(extra)
         f.write_text(json.dumps(cfg, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return {"paginas": [r["pagina"] for r in resultados], "config": resultados[0]["config"],
             "seo": resultados[-1]["seo"], "conviene": rev["conviene"], "imagenes_a_entregar": rev["imagenes_a_entregar"],
