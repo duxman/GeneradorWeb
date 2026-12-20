@@ -323,9 +323,10 @@ function csrf_valido(): bool
  *
  * @param string $pagina Identificador de la página (para el archivo de datos).
  * @param array<string, array<string, mixed>> $formularios Definición de los formularios.
+ * @param string $almacen jsonl o sqlite (formularios.almacen en sitio.json).
  * @return array<string, array{enviado: bool, errores: array<string, string>, valores: array<string, string>, general: string}>
  */
-function procesar_formularios(string $pagina, array $formularios): array
+function procesar_formularios(string $pagina, array $formularios, string $almacen = 'jsonl'): array
 {
     $estado = [];
     foreach ($formularios as $id => $_) {
@@ -413,7 +414,7 @@ function procesar_formularios(string $pagina, array $formularios): array
         }
     }
     if ($errores === []) {
-        guardar_envio($pagina, $id, $valores);
+        guardar_envio($pagina, $id, $valores, $almacen);
         $estado[$id]['enviado'] = true;
         return $estado;
     }
@@ -444,23 +445,91 @@ function calcular_presupuesto(array $def, array $valores): float
 }
 
 /**
- * Guarda un envío válido como una línea JSON fuera de la carpeta pública.
- *
- * @param string $pagina Identificador de la página.
- * @param string $formulario Identificador del formulario.
- * @param array<string, string> $valores Valores ya validados.
- * @return void
- * @throws RuntimeException Si no se puede escribir.
+ * Dónde se guardan los envíos de los formularios. Todo pasa por aquí: cambiar de almacén no toca los componentes.
  */
-function guardar_envio(string $pagina, string $formulario, array $valores): void
+interface AlmacenEnvios
+{
+    /**
+     * @param array<string, string> $valores Valores ya validados.
+     * @throws RuntimeException Si no se puede guardar.
+     */
+    public function guardar(string $pagina, string $formulario, array $valores): void;
+}
+
+/** Un archivo JSONL por formulario (datos/<pagina>-<formulario>.jsonl), una línea por envío, con bloqueo. */
+final class AlmacenJsonl implements AlmacenEnvios
+{
+    public function __construct(private string $carpeta)
+    {
+    }
+
+    public function guardar(string $pagina, string $formulario, array $valores): void
+    {
+        $linea = json_encode(['fecha' => date('c'), 'valores' => $valores], JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+        $archivo = $this->carpeta . '/' . $pagina . '-' . $formulario . '.jsonl';
+        if (file_put_contents($archivo, $linea . "\n", FILE_APPEND | LOCK_EX) === false) {
+            throw new RuntimeException('No se pudo guardar el envío.');
+        }
+    }
+}
+
+/** SQLite (datos/envios.sqlite): una tabla con fecha, página, formulario y los valores en JSON. */
+final class AlmacenSqlite implements AlmacenEnvios
+{
+    private PDO $bd;
+
+    public function __construct(string $archivo)
+    {
+        $this->bd = new PDO('sqlite:' . $archivo, null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+        $this->bd->exec('PRAGMA busy_timeout = 5000');
+        $this->bd->exec('CREATE TABLE IF NOT EXISTS envios (id INTEGER PRIMARY KEY AUTOINCREMENT, fecha TEXT NOT NULL, '
+            . 'pagina TEXT NOT NULL, formulario TEXT NOT NULL, valores TEXT NOT NULL)');
+    }
+
+    public function guardar(string $pagina, string $formulario, array $valores): void
+    {
+        $consulta = $this->bd->prepare('INSERT INTO envios (fecha, pagina, formulario, valores) VALUES (?, ?, ?, ?)');
+        $consulta->execute([date('c'), $pagina, $formulario,
+            json_encode($valores, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR)]);
+    }
+}
+
+/**
+ * El almacén elegido en sitio.json (formularios.almacen: jsonl por defecto, o sqlite). Si se pide sqlite y el
+ * hosting no tiene pdo_sqlite, se usa jsonl y se anota en el registro de errores de PHP.
+ *
+ * @param string $almacen jsonl o sqlite.
+ */
+function almacen_envios(string $almacen = 'jsonl'): AlmacenEnvios
 {
     $carpeta = __DIR__ . '/../datos';
     if (!is_dir($carpeta) && !mkdir($carpeta, 0750, true) && !is_dir($carpeta)) {
         throw new RuntimeException('No se pudo crear la carpeta de datos.');
     }
-    $linea = json_encode(['fecha' => date('c'), 'valores' => $valores], JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
-    $archivo = $carpeta . '/' . $pagina . '-' . $formulario . '.jsonl';
-    if (file_put_contents($archivo, $linea . "\n", FILE_APPEND | LOCK_EX) === false) {
-        throw new RuntimeException('No se pudo guardar el envío.');
+    if ($almacen === 'sqlite') {
+        if (extension_loaded('pdo_sqlite')) {
+            return new AlmacenSqlite($carpeta . '/envios.sqlite');
+        }
+        error_log('GeneradorWeb: formularios.almacen = sqlite, pero falta pdo_sqlite; se guarda en JSONL.');
+    }
+    return new AlmacenJsonl($carpeta);
+}
+
+/**
+ * Guarda un envío válido fuera de la carpeta pública, en el almacén configurado.
+ *
+ * @param string $pagina Identificador de la página.
+ * @param string $formulario Identificador del formulario.
+ * @param array<string, string> $valores Valores ya validados.
+ * @param string $almacen jsonl o sqlite (formularios.almacen en sitio.json).
+ * @return void
+ * @throws RuntimeException Si no se puede escribir.
+ */
+function guardar_envio(string $pagina, string $formulario, array $valores, string $almacen = 'jsonl'): void
+{
+    try {
+        almacen_envios($almacen)->guardar($pagina, $formulario, $valores);
+    } catch (PDOException $e) {
+        throw new RuntimeException('No se pudo guardar el envío.', 0, $e);
     }
 }

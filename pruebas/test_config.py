@@ -3,6 +3,7 @@
 import http.cookiejar
 import json
 import re
+import shutil
 import socket
 import subprocess
 import sys
@@ -172,6 +173,46 @@ class PruebaFormularioDesdeJson(unittest.TestCase):
         finally:
             srv.terminate()
             srv.wait()
+
+
+
+@unittest.skipUnless(shutil.which("php"), "sin php")
+class AlmacenDeEnvios(unittest.TestCase):
+    """Los formularios guardan a través de AlmacenEnvios: JSONL (por defecto) o SQLite."""
+
+    def setUp(self) -> None:
+        self.t = tempfile.TemporaryDirectory()
+        self.base = Path(self.t.name)
+        (self.base / "src").mkdir()
+        shutil.copyfile(RAIZ / "generador_php/plantillas/ayudas.php", self.base / "src/ayudas.php")
+
+    def tearDown(self) -> None:
+        self.t.cleanup()
+
+    def guardar(self, almacen: str, n: int = 1) -> subprocess.Popen:
+        codigo = ("require 'src/ayudas.php';"
+                  f"for ($i = 0; $i < {n}; $i++) {{ guardar_envio('index', 'contacto', ['nombre' => 'Ana ñ', 'n' => (string) $i], '{almacen}'); }}")
+        return subprocess.Popen(["php", "-r", codigo], cwd=self.base, stderr=subprocess.PIPE)
+
+    def test_jsonl_con_escrituras_a_la_vez(self) -> None:
+        procesos = [self.guardar("jsonl", 50) for _ in range(8)]  # 8 procesos a la vez, 50 envíos cada uno
+        for p in procesos:
+            self.assertEqual(p.wait(), 0, p.stderr.read())
+        lineas = (self.base / "datos/index-contacto.jsonl").read_text(encoding="utf-8").splitlines()
+        self.assertEqual(len(lineas), 400)
+        self.assertTrue(all(json.loads(x)["valores"]["nombre"] == "Ana ñ" for x in lineas))
+
+    def test_sqlite(self) -> None:
+        if subprocess.run(["php", "-r", "exit(extension_loaded('pdo_sqlite') ? 0 : 1);"]).returncode:
+            self.skipTest("sin pdo_sqlite")
+        for p in [self.guardar("sqlite", 25) for _ in range(4)]:
+            self.assertEqual(p.wait(), 0, p.stderr.read())
+        import sqlite3
+        with sqlite3.connect(self.base / "datos/envios.sqlite") as bd:
+            filas = bd.execute("SELECT pagina, formulario, valores FROM envios").fetchall()
+        self.assertEqual(len(filas), 100)
+        self.assertEqual(json.loads(filas[0][2])["nombre"], "Ana ñ")
+        self.assertFalse((self.base / "datos/index-contacto.jsonl").exists())
 
 
 if __name__ == "__main__":

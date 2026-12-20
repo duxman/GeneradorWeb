@@ -7,3 +7,4 @@ dist/
 ejemplos/*/datos/*.jsonl
 ejemplos/*/.despliegue/
 ejemplos/*/datos/cache/
+ejemplos/*/datos/*.sqlite

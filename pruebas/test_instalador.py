@@ -1,6 +1,7 @@
 """Pruebas del instalador global en una carpeta personal falsa (--home)."""
 
 import json
+import os
 import sys
 import tempfile
 import tomllib
@@ -63,8 +64,8 @@ class PruebasInstalador(unittest.TestCase):
 
     def test_asistente_ia_guiado(self) -> None:
         from unittest import mock
-        # sí · OpenRouter · clave vacía y luego rara → usarla · otro modelo · no probar
-        respuestas = iter(["1", "1", "2", "5", "mi/modelo", "2"])
+        # sí · OpenRouter · clave vacía y luego rara → usarla · otro modelo · en la configuración · no probar
+        respuestas = iter(["1", "1", "2", "5", "mi/modelo", "1", "2"])
         claves = iter(["", "clave-rara"])
         ins = instalar_global.Instalador(self.home, False, False)
         with mock.patch("builtins.print"):
@@ -82,6 +83,43 @@ class PruebasInstalador(unittest.TestCase):
         for eleccion, esperado in (("3", None), ("2", {})):
             with mock.patch("builtins.print"):
                 self.assertEqual(instalar_global.asistente_ia(ins, preguntar=lambda _: eleccion, secreto=lambda _: ""), esperado)
+
+    def test_clave_en_el_gestor_de_claves(self) -> None:
+        from unittest import mock
+        # sí · OpenRouter · clave · primer modelo · en el gestor de claves · no probar
+        respuestas = iter(["1", "1", "1", "2", "2"])
+        ins = instalar_global.Instalador(self.home, False, False)
+        with mock.patch("builtins.print"):
+            env = instalar_global.asistente_ia(ins, preguntar=lambda _: next(respuestas), secreto=lambda _: "sk-or-secreta")
+        self.assertNotIn("OPENROUTER_API_KEY", env)
+        self.assertEqual(env["GENERADORWEB_CLAVE_EN"], "keyring")
+        self.assertEqual(env[instalar_global.KEYRING], ("OPENROUTER_API_KEY", "sk-or-secreta"))
+        guardadas = []
+        with mock.patch.object(instalar_global, "asistente_ia", return_value=dict(env)), \
+                mock.patch.object(instalar_global, "guardar_en_keyring", side_effect=lambda i, py, v, c: guardadas.append((v, c)) or True), \
+                mock.patch("builtins.print"):
+            self.instalar("--configurar-ia")
+        self.assertEqual(guardadas, [("OPENROUTER_API_KEY", "sk-or-secreta")])
+        texto = (self.home / ".claude.json").read_text()
+        self.assertNotIn("sk-or-secreta", texto)  # la clave no queda en ningún archivo de configuración
+        self.assertEqual(json.loads(texto)["mcpServers"]["GeneradorWeb"]["env"]["GENERADORWEB_CLAVE_EN"], "keyring")
+        # si el gestor falla, vuelve a la configuración como antes
+        with mock.patch.object(instalar_global, "asistente_ia", return_value=dict(env)), \
+                mock.patch.object(instalar_global, "guardar_en_keyring", return_value=False), mock.patch("builtins.print"):
+            self.instalar("--configurar-ia")
+        guardado = json.loads((self.home / ".claude.json").read_text())["mcpServers"]["GeneradorWeb"]["env"]
+        self.assertEqual(guardado["OPENROUTER_API_KEY"], "sk-or-secreta")
+        self.assertNotIn("GENERADORWEB_CLAVE_EN", guardado)
+
+    def test_ia_lee_la_clave_del_gestor(self) -> None:
+        import types
+        from unittest import mock
+        from generador_php import ia
+        falso = types.SimpleNamespace(get_password=lambda servicio, v: "sk-del-gestor" if (servicio, v) == ("generadorweb", "OPENROUTER_API_KEY") else None)
+        with mock.patch.dict(sys.modules, {"keyring": falso}), mock.patch.dict(os.environ, {"GENERADORWEB_CLAVE_EN": "keyring"}, clear=True):
+            self.assertEqual(ia.proveedor()["clave"], "sk-del-gestor")
+        with mock.patch.dict(sys.modules, {"keyring": falso}), mock.patch.dict(os.environ, {}, clear=True):
+            self.assertIsNone(ia.proveedor())  # sin GENERADORWEB_CLAVE_EN=keyring no se consulta el gestor
 
     def test_complementos_de_diseno(self) -> None:
         from unittest import mock

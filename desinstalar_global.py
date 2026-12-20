@@ -10,6 +10,8 @@ from __future__ import annotations
 import argparse
 import json
 import shutil
+import subprocess
+import os
 import sys
 from pathlib import Path
 
@@ -60,6 +62,13 @@ def main(argv: list[str] | None = None) -> int:
                 if ruta.name == "SKILL.md" and not any(ruta.parent.iterdir()):
                     ruta.parent.rmdir()
 
+    python = base / "venv" / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+    if python.exists():  # claves de IA guardadas en el gestor de claves del sistema, si se eligió así
+        print(f"{pre}borra las claves de GeneradorWeb del gestor de claves (si las hay)")
+        if not a.simular:
+            subprocess.run([str(python), "-c", "import keyring\nfor v in ('OPENROUTER_API_KEY', 'OPENAI_API_KEY', "
+                            "'GEMINI_API_KEY'):\n    try:\n        keyring.delete_password('generadorweb', v)\n"
+                            "    except Exception:\n        pass"], capture_output=True)
     print(f"{pre}borra {base}")
     if not a.simular:
         shutil.rmtree(base)

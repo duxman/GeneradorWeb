@@ -692,7 +692,8 @@ function pintar_pagina(string $id, string $publico = '', ?array $pagina_fija = n
     [$piezas, $formularios] = preparar_secciones(lista($pagina, 'secciones'), $cfg, $internos);
     iniciar_sesion_segura();
     enviar_cabeceras_seguridad();
-    $estado = $formularios ? procesar_formularios($id, $formularios) : [];
+    $almacen = txt(bloque($cfg, 'formularios'), 'almacen', 'jsonl') === 'sqlite' ? 'sqlite' : 'jsonl';
+    $estado = $formularios ? procesar_formularios($id, $formularios, $almacen) : [];
 
     // Antes de <main>: franjas y cabecera iniciales. Después: el pie final.
     $inicio = 0;

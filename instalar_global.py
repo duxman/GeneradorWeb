@@ -216,7 +216,8 @@ def instalar_codigo(ins: Instalador, sin_venv: bool) -> tuple[str, dict]:
 # ---------- clientes ----------
 
 VARIABLES_IA = ("OPENROUTER_API_KEY", "OPENAI_API_KEY", "GEMINI_API_KEY", "GENERADORWEB_IMAGENES",
-                "GENERADORWEB_MODELO_IMAGEN")
+                "GENERADORWEB_MODELO_IMAGEN", "GENERADORWEB_CLAVE_EN")
+KEYRING = "_guardar_en_keyring"  # marca interna: (variable, clave) que hay que guardar en el gestor de claves
 
 
 IA_OPCIONES = [
@@ -272,7 +273,9 @@ def asistente_ia(ins: Instalador, preguntar=input, secreto=getpass.getpass) -> d
     anterior = env_ia_anterior(ins)
     opciones = ["Sí, configurarla ahora", "No, usar imágenes de ejemplo"]
     if anterior:
-        opciones.append("Dejar la que ya tengo (" + ", ".join(k for k in anterior if k.endswith("_KEY")) + ")")
+        donde = ("en el gestor de claves del sistema" if anterior.get("GENERADORWEB_CLAVE_EN") == "keyring"
+                 else ", ".join(k for k in anterior if k.endswith("_KEY")))
+        opciones.append(f"Dejar la que ya tengo ({donde})")
     r = elegir("¿Quieres crear imágenes con IA?", opciones, 3 if anterior else 1)
     if r == 2:
         return {}
@@ -285,7 +288,7 @@ def asistente_ia(ins: Instalador, preguntar=input, secreto=getpass.getpass) -> d
 
     print(f"\n=== Paso 3 de 4: clave de {nombre} ===")
     print(f"Si no la tienes, créala en {web} (y añade saldo a la cuenta).")
-    print("Pégala aquí; no se verá en pantalla ni se guarda en ningún proyecto, solo en la configuración MCP de tus clientes.")
+    print("Pégala aquí; no se verá en pantalla ni se guarda en ningún proyecto.")
     while True:
         clave = secreto(f"{var}: ").strip()
         if not clave:
@@ -300,6 +303,12 @@ def asistente_ia(ins: Instalador, preguntar=input, secreto=getpass.getpass) -> d
     m = elegir("¿Qué modelo?", [f"{mid}: {txt}" for mid, txt in modelos] + ["Otro (lo escribo yo)"])
     modelo = modelos[m - 1][0] if m <= len(modelos) else (preguntar("Identificador del modelo: ").strip() or modelos[0][0])
     env = {var: clave, "GENERADORWEB_IMAGENES": nombre, "GENERADORWEB_MODELO_IMAGEN": modelo}
+
+    print("\n=== ¿Dónde guardo la clave? ===")
+    donde = elegir("Elige", [
+        "En la configuración de Claude Code, Copilot y Codex (lo más sencillo; queda en un archivo de tu carpeta personal)",
+        "En el gestor de claves del sistema (Administrador de credenciales en Windows, Llavero en Mac): más seguro "
+        "si compartes el ordenador. Instala el paquete keyring"])
 
     if not ins.simular and elegir("\n¿Probarla ahora creando una imagen pequeña? (cuesta lo que una imagen)", ["Sí", "No"], 2) == 1:
         ia = _cargar_ia()
@@ -321,7 +330,27 @@ def asistente_ia(ins: Instalador, preguntar=input, secreto=getpass.getpass) -> d
                     os.environ.pop(k, None)
                 else:
                     os.environ[k] = v
+    if donde == 2:  # la clave no va a la configuración MCP: se guarda en el gestor al instalar (main)
+        env = {k: v for k, v in env.items() if k != var}
+        env["GENERADORWEB_CLAVE_EN"] = "keyring"
+        env[KEYRING] = (var, clave)
     return env
+
+
+def guardar_en_keyring(ins: Instalador, python: str, var: str, clave: str) -> bool:
+    """Instala keyring en el entorno de GeneradorWeb y guarda la clave (pasada por la entrada estándar, nunca en la
+    línea de órdenes). Devuelve False si no se pudo."""
+    ins.log(f"guarda {var} en el gestor de claves del sistema (servicio generadorweb)")
+    if ins.simular:
+        return True
+    try:
+        subprocess.run([python, "-m", "pip", "install", "--quiet", "keyring"], check=True)
+        subprocess.run([python, "-c", "import sys, keyring; keyring.set_password('generadorweb', sys.argv[1], "
+                        "sys.stdin.read().strip())", var], input=clave, text=True, check=True)
+        return True
+    except (subprocess.CalledProcessError, OSError) as ex:
+        print(f"   No se pudo guardar en el gestor de claves ({ex}).")
+        return False
 
 
 # Skills de diseño de terceros que /GeneradorWeb aprovecha si están instaladas (se instalan con npx, a nivel de usuario).
@@ -449,6 +478,11 @@ def main(argv: list[str] | None = None) -> int:
         if nuevo is not None:
             ia_env = nuevo
     python, env = instalar_codigo(ins, a.sin_venv)
+    pendiente = ia_env.pop(KEYRING, None)
+    if pendiente and not guardar_en_keyring(ins, python, *pendiente):
+        print("   La guardo en la configuración de tus programas, como antes.")
+        ia_env.pop("GENERADORWEB_CLAVE_EN", None)
+        ia_env[pendiente[0]] = pendiente[1]
     env = {**env, **ia_env}
     instalar_clientes(ins, clientes, python, env)
     if a.complementos or (not a.sin_preguntas and not a.simular and not a.configurar_ia and sys.stdin.isatty()):

@@ -199,7 +199,7 @@ Te pide el texto o la foto, te dice dónde dejarla y la añade a la web.
 ## 8. Actualizar, activar la IA o desinstalar
 
 - **Actualizar a una versión nueva:** descarga el ZIP otra vez (apartado 2), descomprímelo encima del anterior y repite el paso 4. Tus claves se conservan. **Antes, cierra tu asistente** (Claude Code, VS Code, Codex).
-- **Activar o cambiar las fotos con IA:** en la carpeta de GeneradorWeb, escribe
+- **Activar o cambiar las fotos con IA:** en la carpeta de GeneradorWeb, escribe lo de abajo. Te pregunta también **dónde guardar la clave**: en la configuración de tus programas (lo más sencillo) o en el gestor de claves de Windows o Mac (más seguro si compartes el ordenador).
   - **Windows:** `py instalar_global.py --configurar-ia`
   - **Mac:** `python3 instalar_global.py --configurar-ia`
 - **Desinstalar:** `py desinstalar_global.py` (Windows) o `python3 desinstalar_global.py` (Mac). Solo borra lo que puso GeneradorWeb.

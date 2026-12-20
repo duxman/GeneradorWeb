@@ -123,6 +123,10 @@ portada: si
 
 **Noticias breves**: en la lista general `noticias`. **Galería**: la imagen se deja en `public/assets/img/galeria/` (jpg o webp, de 1200 a 2000 px de ancho, menos de 500 KB) y se añade a `galeria` con su `alt`.
 
+## Formularios
+
+Los envíos se guardan en `datos/`, fuera de `public/` y sin subirse nunca al hosting desde tu ordenador. Por defecto, un archivo por formulario (`datos/<página>-<formulario>.jsonl`, una línea por envío). Con `"formularios": {"almacen": "sqlite"}` van a `datos/envios.sqlite`, si el hosting tiene SQLite (si no, siguen en JSONL).
+
 ## Encargo del diseñador
 
 Lo más sencillo es el editor visual `editor-encargo.html` (lo crea `crear_editor_encargo` o `python -m generador_php editor-encargo <proyecto>`): se abre en el navegador y se rellena con clics; dice en todo momento qué falta y descarga `encargo.json`, que se deja en la raíz del proyecto. No se sube al hosting. Para ver la web antes de tener todos los textos, «Rellenar lo que falta con ejemplos» (o `generar_desde_encargo` con `rellenar_ejemplos`) pone lorem ipsum donde falte; luego se cambia en `config/sitio.json`.

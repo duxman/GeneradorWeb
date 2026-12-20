@@ -118,6 +118,11 @@ BLOQUES: dict[str, Any] = {
         "palabra_clave": T(),
     }, ["slug", "archivo", "titulo", "resumen", "fecha"])),
     "galeria": LISTA(FOTO),
+    "formularios": OBJ({
+        "almacen": {"type": "string", "enum": ["jsonl", "sqlite"],
+                    "description": "dónde se guardan los envíos: jsonl (por defecto, un archivo por formulario en datos/) "
+                                   "o sqlite (datos/envios.sqlite; necesita pdo_sqlite en el hosting, si no, se usa jsonl)"},
+    }),
     "paginas": {"type": "object", "description": "clave = nombre del archivo en public/ (index, contacto...)"},
 }
 OBLIGATORIOS = ["version", "sitio", "paginas"]

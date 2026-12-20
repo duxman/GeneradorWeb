@@ -39,14 +39,27 @@ class ErrorIA(RuntimeError):
     """No se pudo generar la imagen (sin clave, error del proveedor...)."""
 
 
+def _de_keyring(variable: str) -> str | None:
+    """La clave guardada en el gestor de claves del sistema (instalar_global.py la deja ahí si se elige),
+    solo si GENERADORWEB_CLAVE_EN=keyring. Sin el paquete keyring o sin clave, None."""
+    if os.environ.get("GENERADORWEB_CLAVE_EN", "").strip().lower() != "keyring":
+        return None
+    try:
+        import keyring  # opcional: solo se instala si se elige guardar la clave así
+        return keyring.get_password("generadorweb", variable) or None
+    except Exception:  # noqa: BLE001  cualquier fallo del gestor equivale a no tener clave
+        return None
+
+
 def proveedor() -> dict[str, Any] | None:
-    """El proveedor configurado, o None si no hay ninguna clave."""
+    """El proveedor configurado, o None si no hay ninguna clave (en el entorno o en el gestor de claves)."""
     elegido = os.environ.get("GENERADORWEB_IMAGENES", "").strip().lower()
     orden = [elegido] if elegido else list(PROVEEDORES)
     for nombre in orden:
         p = PROVEEDORES.get(nombre)
-        if p and os.environ.get(p["clave"]):
-            return {"nombre": nombre, "clave": os.environ[p["clave"]],
+        clave = p and (os.environ.get(p["clave"]) or _de_keyring(p["clave"]))
+        if clave:
+            return {"nombre": nombre, "clave": clave,
                     "modelo": os.environ.get("GENERADORWEB_MODELO_IMAGEN") or p["modelo"],
                     "url": (os.environ.get("GENERADORWEB_IA_URL") or p["url"]).rstrip("/")}
     return None
