@@ -1,0 +1,97 @@
+{
+  "contexto": {
+    "sitio": "La Gaceta del Valle",
+    "descripcion": "Periódico digital del valle: noticias locales, reportajes, fotos y agenda de eventos.",
+    "publico": "vecinos y visitantes del valle",
+    "tono": "cercano"
+  },
+  "gama": "marino",
+  "nombre": "muestra",
+  "titulo": "La Gaceta del Valle · Muestra de componentes",
+  "componentes": [
+    {"tipo": "banner", "variante": "franja", "titulo": "Última hora:", "texto": "Corte de tráfico en la carretera del puerto hasta las 18:00.", "boton": {"texto": "Más información", "url": "#noticias"}},
+    {"tipo": "cabecera", "variante": "simple",
+     "enlaces": [{"texto": "Portada", "url": "#"}, {"texto": "Noticias", "url": "#noticias"}, {"texto": "Fotos", "url": "#fotos"}, {"texto": "Agenda", "url": "#agenda"}],
+     "boton": {"texto": "Suscríbete", "url": "#suscripcion"}},
+    {"tipo": "portada", "variante": "centrada", "antetitulo": "Edición de diciembre",
+     "titulo": "Todo lo que pasa en el valle, contado por sus vecinos",
+     "texto": "Noticias locales, reportajes y la agenda de la semana, cada mañana.",
+     "botones": [{"texto": "Leer la portada", "url": "#noticias"}, {"texto": "Enviar una noticia", "url": "#contacto"}]},
+    {"tipo": "noticias", "variante": "destacada", "titulo": "Portada", "intro": "Lo más leído hoy.", "ver_todo": {"texto": "Todas las noticias", "url": "#"},
+     "elementos": [
+       {"titulo": "El mercado de invierno vuelve a la plaza mayor con cuarenta puestos", "resumen": "Productores del valle venderán queso, miel y embutidos todos los sábados hasta febrero.", "fecha": "2026-12-19", "categoria": "Local", "url": "#"},
+       {"titulo": "La biblioteca amplía su horario en Navidad", "resumen": "Abrirá también los domingos por la mañana.", "fecha": "2026-12-18", "categoria": "Cultura", "url": "#"},
+       {"titulo": "Nueva ruta senderista hasta el mirador", "resumen": "Ocho kilómetros señalizados y aptos para familias.", "fecha": "2026-12-17", "categoria": "Naturaleza", "url": "#"}
+     ]},
+    {"tipo": "noticias", "variante": "rejilla", "titulo": "Más noticias", "fondo_alt": true,
+     "elementos": [
+       {"titulo": "El equipo juvenil gana la liga comarcal", "resumen": "Tercer título en cinco años.", "fecha": "2026-12-16", "categoria": "Deportes", "url": "#"},
+       {"titulo": "Abren las inscripciones del taller de cerámica", "resumen": "Plazas limitadas, a partir de 12 años.", "fecha": "2026-12-15", "categoria": "Cultura", "url": "#"},
+       {"titulo": "Mejoras en el alumbrado del barrio alto", "resumen": "Farolas LED en doce calles.", "fecha": "2026-12-14", "categoria": "Local", "url": "#"}
+     ]},
+    {"tipo": "noticias", "variante": "lista", "titulo": "Breves",
+     "elementos": [
+       {"titulo": "El ayuntamiento publica el calendario fiscal de 2027", "resumen": "Los recibos se podrán fraccionar en tres pagos.", "fecha": "2026-12-13", "categoria": "Local", "url": "#"},
+       {"titulo": "Concierto solidario en la iglesia de San Pedro", "resumen": "La recaudación irá al banco de alimentos.", "fecha": "2026-12-12", "categoria": "Agenda", "url": "#"}
+     ]},
+    {"tipo": "articulo", "categoria": "Reportaje", "titulo": "Los últimos pastores del valle",
+     "entradilla": "Tres familias mantienen la trashumancia como hace cien años. Las acompañamos durante una semana.",
+     "autor": "Marta Ruiz", "fecha": "2026-12-10", "pie_imagen": "El rebaño cruza el puente viejo al amanecer.",
+     "parrafos": ["A las seis de la mañana, el valle todavía duerme. Juan ya ha contado sus ovejas dos veces.", "La ruta dura doce días y atraviesa cuatro municipios. Cada año hay menos pastos libres y más carreteras que cruzar.", "Aun así, los tres hermanos tienen claro que seguirán mientras puedan."],
+     "cita": {"texto": "El monte no se aprende en los libros: se aprende andándolo.", "autor": "Juan, pastor"}},
+    {"tipo": "galeria", "variante": "mosaico", "titulo": "Fotos de la semana", "intro": "Enviadas por los lectores.", "fondo_alt": true,
+     "imagenes": [{"alt": "Nieve en el puerto", "pie": "Nieve en el puerto"}, {"alt": "Mercado en la plaza", "pie": "Mercado"}, {"alt": "Puente viejo"}, {"alt": "Atardecer en el embalse", "pie": "Embalse"}, {"alt": "Fiesta de la cosecha"}, {"alt": "Bosque en otoño", "pie": "Hayedo"}]},
+    {"tipo": "galeria", "variante": "carrusel", "titulo": "Carrusel",
+     "imagenes": [{"alt": "Foto 1", "pie": "Desliza →"}, {"alt": "Foto 2"}, {"alt": "Foto 3"}, {"alt": "Foto 4"}]},
+    {"tipo": "galeria", "variante": "rejilla", "titulo": "Rejilla",
+     "imagenes": [{"alt": "Foto A"}, {"alt": "Foto B"}, {"alt": "Foto C"}, {"alt": "Foto D"}]},
+    {"tipo": "banner", "variante": "promocional", "titulo": "Suscríbete por 2 € al mes", "texto": "Apoya el periodismo local y recibe la edición en papel cada domingo.", "boton": {"texto": "Quiero suscribirme", "url": "#suscripcion"}},
+    {"tipo": "tarjetas", "variante": "imagen", "titulo": "Reportajes", "ver_todo": {"texto": "Ver todos", "url": "#"},
+     "elementos": [
+       {"titulo": "Ruta de los molinos", "texto": "Seis molinos restaurados en un paseo de dos horas.", "etiqueta": "Rutas", "url": "#"},
+       {"titulo": "Cocina de abuela", "texto": "Las recetas que se están perdiendo.", "etiqueta": "Gastronomía", "url": "#"},
+       {"titulo": "El valle desde el aire", "texto": "Fotografías con dron del invierno.", "etiqueta": "Fotos", "url": "#"}
+     ]},
+    {"tipo": "tarjetas", "variante": "icono", "titulo": "Servicios para lectores", "fondo_alt": true,
+     "elementos": [
+       {"icono": "✉", "titulo": "Boletín diario", "texto": "Las noticias del día en tu correo a las 8:00."},
+       {"icono": "📷", "titulo": "Envía tus fotos", "texto": "Publicamos las mejores cada semana."},
+       {"icono": "📅", "titulo": "Agenda", "texto": "Todos los eventos del valle en un sitio."}
+     ]},
+    {"tipo": "tarjetas", "variante": "precio", "titulo": "Suscripciones",
+     "elementos": [
+       {"titulo": "Digital", "precio": "2 €", "periodo": "/mes", "ventajas": ["Acceso a todo", "Boletín diario"], "boton": {"texto": "Elegir", "url": "#"}},
+       {"titulo": "Papel + digital", "etiqueta": "La más elegida", "precio": "6 €", "periodo": "/mes", "ventajas": ["Todo lo digital", "Edición del domingo en casa", "Archivo histórico"], "boton": {"texto": "Elegir", "url": "#"}, "destacada": true},
+       {"titulo": "Mecenas", "precio": "15 €", "periodo": "/mes", "ventajas": ["Todo lo anterior", "Tu nombre en la web"], "boton": {"texto": "Elegir", "url": "#"}}
+     ]},
+    {"tipo": "cifras", "titulo": "La Gaceta en números", "fondo_alt": true,
+     "elementos": [{"valor": "25", "texto": "años informando"}, {"valor": "12.000", "texto": "lectores al día"}, {"valor": "3.400", "texto": "suscriptores"}, {"valor": "8", "texto": "periodistas"}]},
+    {"tipo": "testimonios", "titulo": "Lo que dicen los lectores",
+     "elementos": [
+       {"texto": "Es lo primero que leo cada mañana con el café.", "nombre": "Carmen", "cargo": "Lectora desde 2010"},
+       {"texto": "Gracias a la agenda no me pierdo ninguna fiesta.", "nombre": "Pablo", "cargo": "Suscriptor"}
+     ]},
+    {"tipo": "tabla", "titulo": "Agenda de la semana", "columnas": ["Día", "Evento", "Lugar"],
+     "filas": [["Lunes", "Cineclub", "Casa de cultura"], ["Miércoles", "Taller de cerámica", "Escuela"], ["Sábado", "Mercado de invierno", "Plaza mayor"]]},
+    {"tipo": "faq", "titulo": "Preguntas frecuentes", "fondo_alt": true,
+     "elementos": [
+       {"pregunta": "¿Cómo envío una noticia?", "respuesta": "Con el formulario de contacto de esta página."},
+       {"pregunta": "¿Puedo darme de baja cuando quiera?", "respuesta": "Sí, sin permanencia."}
+     ]},
+    {"tipo": "texto", "titulo": "Quiénes somos", "parrafos": ["La Gaceta del Valle es un periódico independiente hecho por y para los vecinos."]},
+    {"tipo": "formulario", "titulo": "Envíanos una noticia", "intro": "Te contestamos en 48 horas.", "boton": "Enviar", "mensaje_ok": "¡Gracias! La revisaremos pronto.",
+     "campos": [
+       {"nombre": "nombre", "etiqueta": "Nombre", "obligatorio": true, "max": 100},
+       {"nombre": "correo", "etiqueta": "Correo", "tipo": "email", "obligatorio": true},
+       {"nombre": "telefono", "etiqueta": "Teléfono", "tipo": "tel"},
+       {"nombre": "seccion", "etiqueta": "Sección", "tipo": "select", "opciones": ["Local", "Cultura", "Deportes", "Agenda"]},
+       {"nombre": "noticia", "etiqueta": "Noticia", "tipo": "textarea", "obligatorio": true}
+     ]},
+    {"tipo": "llamada", "titulo": "¿Tienes una historia que contar?", "texto": "Escríbenos: el periódico lo hacen sus lectores.", "boton": {"texto": "Contactar", "url": "#"}, "boton2": {"texto": "Ver la agenda", "url": "#"}},
+    {"tipo": "pie", "variante": "columnas", "texto": "© 2026 La Gaceta del Valle. Todos los derechos reservados.",
+     "columnas": [
+       {"titulo": "Secciones", "enlaces": [{"texto": "Local", "url": "#"}, {"texto": "Cultura", "url": "#"}, {"texto": "Deportes", "url": "#"}]},
+       {"titulo": "La Gaceta", "enlaces": [{"texto": "Quiénes somos", "url": "#"}, {"texto": "Contacto", "url": "#"}, {"texto": "Aviso legal", "url": "#"}]}
+     ]}
+  ]
+}

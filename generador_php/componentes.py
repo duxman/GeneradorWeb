@@ -1,0 +1,205 @@
+"""Catálogo de componentes: descripción, variantes y esquema JSON de sus datos.
+
+Cada componente es un archivo PHP reutilizable en plantillas/componentes/<tipo>.php
+que recibe un array $d. El generador valida aquí los datos con el mismo esquema que
+publica el servidor MCP, y escribe en la página una llamada componente('<tipo>', [...]).
+"""
+
+from __future__ import annotations
+
+import re
+from typing import Any
+
+
+class ErrorComponente(ValueError):
+    """Datos de un componente que no cumplen su esquema."""
+
+
+# ---------------------------------------------------------------- piezas de esquema
+
+def T(desc: str = "", **kw: Any) -> dict[str, Any]:
+    return {"type": "string", **({"description": desc} if desc else {}), **kw}
+
+
+B = {"type": "boolean"}
+ENLACE = {"type": "object", "properties": {"texto": T(), "url": T("http(s)://, /ruta, #ancla o ruta relativa")}, "required": ["texto", "url"]}
+IMAGEN = T("ruta relativa (assets/img/x.jpg) o https://; si falta, se pone una imagen de ejemplo")
+FECHA = T("AAAA-MM-DD", pattern=r"^\d{4}-\d{2}-\d{2}$")
+CABEZA = {"titulo": T(), "intro": T(), "ver_todo": ENLACE, "fondo_alt": B}
+
+
+def OBJ(props: dict[str, Any], req: list[str] | None = None) -> dict[str, Any]:
+    return {"type": "object", "properties": props, "required": req or []}
+
+
+def LISTA(items: dict[str, Any], minimo: int = 0) -> dict[str, Any]:
+    return {"type": "array", "items": items, **({"minItems": minimo} if minimo else {})}
+
+
+def VARIANTE(*valores: str) -> dict[str, Any]:
+    return {"type": "string", "enum": list(valores), "description": f"por defecto {valores[0]}"}
+
+
+# ---------------------------------------------------------------- catálogo
+# imagenes: rutas (clave de lista, clave de imagen) que se rellenan con imágenes de ejemplo si faltan.
+
+CATALOGO: dict[str, dict[str, Any]] = {
+    "cabecera": {
+        "descripcion": "Barra superior fija con el nombre del sitio, menú (plegable en móvil) y un botón opcional.",
+        "variantes": {"simple": "logo a la izquierda y menú a la derecha", "centrada": "logo y menú centrados"},
+        "esquema": OBJ({"variante": VARIANTE("simple", "centrada"), "sitio": T("si falta, el del contexto"),
+                        "enlaces": LISTA(ENLACE), "boton": ENLACE}),
+    },
+    "portada": {
+        "descripcion": "Portada (hero) grande al principio: titular, texto y botones.",
+        "variantes": {"centrada": "degradado de la gama y texto centrado", "izquierda": "degradado y texto a la izquierda",
+                      "dividida": "texto a un lado e imagen al otro", "imagen": "foto a pantalla completa con el texto encima"},
+        "esquema": OBJ({"variante": VARIANTE("centrada", "izquierda", "dividida", "imagen"), "antetitulo": T(),
+                        "titulo": T(), "texto": T(), "imagen": IMAGEN, "alt": T(), "botones": LISTA(ENLACE)}, ["titulo"]),
+        "imagenes": [(None, "imagen", ("dividida", "imagen"))],
+    },
+    "banner": {
+        "descripcion": "Banner publicitario o de aviso.",
+        "variantes": {"promocional": "bloque de color con imagen y botón", "franja": "franja fina de aviso (ponla antes de la cabecera)"},
+        "esquema": OBJ({"variante": VARIANTE("promocional", "franja"), "titulo": T(), "texto": T(),
+                        "imagen": IMAGEN, "alt": T(), "boton": ENLACE}, ["titulo"]),
+        "imagenes": [(None, "imagen", ("promocional",))],
+    },
+    "noticias": {
+        "descripcion": "Listado de noticias con imagen, categoría, fecha y resumen.",
+        "variantes": {"rejilla": "tarjetas en columnas", "lista": "una debajo de otra con la imagen al lado",
+                      "destacada": "la primera grande y el resto al lado (portada de periódico)"},
+        "esquema": OBJ({"variante": VARIANTE("rejilla", "lista", "destacada"), **CABEZA,
+                        "elementos": LISTA(OBJ({"titulo": T(), "resumen": T(), "fecha": FECHA, "categoria": T(),
+                                                "imagen": IMAGEN, "alt": T(), "url": T()}, ["titulo"]), 1)}, ["elementos"]),
+        "imagenes": [("elementos", "imagen", None)],
+    },
+    "articulo": {
+        "descripcion": "Artículo completo para leer: categoría, titular, entradilla, autor, fecha, imagen con pie, párrafos y cita destacada.",
+        "variantes": {},
+        "esquema": OBJ({"categoria": T(), "titulo": T(), "entradilla": T(), "autor": T(), "fecha": FECHA,
+                        "imagen": IMAGEN, "alt": T(), "pie_imagen": T(), "parrafos": LISTA(T(), 1),
+                        "cita": OBJ({"texto": T(), "autor": T()}, ["texto"]),
+                        "cita_tras": {"type": "integer", "description": "párrafo tras el que va la cita (por defecto 1)"}},
+                       ["titulo", "parrafos"]),
+        "imagenes": [(None, "imagen", None)],
+    },
+    "tarjetas": {
+        "descripcion": "Rejilla de tarjetas para servicios, productos, artículos relacionados o planes de precios.",
+        "variantes": {"imagen": "tarjeta con foto arriba", "icono": "tarjeta con icono o inicial (servicios, ventajas)",
+                      "precio": "planes de precios con lista de ventajas y botón"},
+        "esquema": OBJ({"variante": VARIANTE("imagen", "icono", "precio"), **CABEZA,
+                        "elementos": LISTA(OBJ({"titulo": T(), "texto": T(), "imagen": IMAGEN, "alt": T(),
+                                                "icono": T("1 o 2 caracteres o un emoji"), "etiqueta": T(), "url": T(),
+                                                "precio": T("p. ej. 29 €"), "periodo": T("p. ej. /mes"),
+                                                "ventajas": LISTA(T()), "boton": ENLACE, "destacada": B}, ["titulo"]), 1)},
+                       ["elementos"]),
+        "imagenes": [("elementos", "imagen", ("imagen",))],
+    },
+    "galeria": {
+        "descripcion": "Galería de imágenes con visor a pantalla completa (flechas, Esc).",
+        "variantes": {"rejilla": "cuadrados iguales", "mosaico": "tamaños variados, estilo revista",
+                      "carrusel": "fila deslizable con el dedo o la rueda"},
+        "esquema": OBJ({"variante": VARIANTE("rejilla", "mosaico", "carrusel"), **CABEZA,
+                        "imagenes": LISTA(OBJ({"src": IMAGEN, "grande": T("versión grande opcional"),
+                                               "alt": T(), "pie": T()}, ["alt"]), 1)}, ["imagenes"]),
+        "imagenes": [("imagenes", "src", None)],
+    },
+    "testimonios": {
+        "descripcion": "Opiniones de clientes o usuarios con nombre, cargo y foto opcional.",
+        "variantes": {},
+        "esquema": OBJ({**CABEZA, "elementos": LISTA(OBJ({"texto": T(), "nombre": T(), "cargo": T(), "foto": IMAGEN},
+                                                         ["texto", "nombre"]), 1)}, ["elementos"]),
+    },
+    "cifras": {
+        "descripcion": "Cifras destacadas (años, clientes, premios...).",
+        "variantes": {},
+        "esquema": OBJ({**CABEZA, "elementos": LISTA(OBJ({"valor": T(), "texto": T()}, ["valor", "texto"]), 1)}, ["elementos"]),
+    },
+    "faq": {
+        "descripcion": "Preguntas frecuentes plegables.",
+        "variantes": {},
+        "esquema": OBJ({**CABEZA, "elementos": LISTA(OBJ({"pregunta": T(), "respuesta": T()}, ["pregunta", "respuesta"]), 1)},
+                       ["elementos"]),
+    },
+    "llamada": {
+        "descripcion": "Llamada a la acción: titular, texto y uno o dos botones.",
+        "variantes": {},
+        "esquema": OBJ({"titulo": T(), "texto": T(), "boton": ENLACE, "boton2": ENLACE}, ["titulo"]),
+    },
+    "texto": {
+        "descripcion": "Sección de texto plano con título opcional.",
+        "variantes": {},
+        "esquema": OBJ({"titulo": T(), "fondo_alt": B, "parrafos": LISTA(T(), 1)}, ["parrafos"]),
+    },
+    "formulario": {
+        "descripcion": "Formulario por POST con CSRF y validación en el servidor; guarda los envíos válidos en datos/.",
+        "variantes": {},
+        "esquema": OBJ({**CABEZA, "boton": T(), "mensaje_ok": T(),
+                        "campos": LISTA(OBJ({"nombre": T("minúsculas, números y _", pattern=r"^[a-z][a-z0-9_]{0,40}$"),
+                                             "etiqueta": T(),
+                                             "tipo": {"type": "string", "enum": ["text", "email", "tel", "number", "date", "textarea", "select"]},
+                                             "obligatorio": B, "max": {"type": "integer", "minimum": 1},
+                                             "opciones": LISTA(T())}, ["nombre", "etiqueta"]), 1)}, ["campos"]),
+    },
+    "tabla": {
+        "descripcion": "Tabla de datos con cabecera de columnas.",
+        "variantes": {},
+        "esquema": OBJ({**CABEZA, "columnas": LISTA(T(), 1), "filas": LISTA({"type": "array", "items": {"type": ["string", "number"]}}),
+                        "texto_vacia": T()}, ["columnas"]),
+    },
+    "pie": {
+        "descripcion": "Pie de página.",
+        "variantes": {"simple": "una línea de texto", "columnas": "columnas de enlaces y la línea legal"},
+        "esquema": OBJ({"variante": VARIANTE("simple", "columnas"), "sitio": T("si falta, el del contexto"), "texto": T(),
+                        "columnas": LISTA(OBJ({"titulo": T(), "enlaces": LISTA(ENLACE)}, ["titulo"]))}),
+    },
+}
+
+
+# ---------------------------------------------------------------- validador mínimo de esquemas
+
+_TIPOS = {"string": str, "integer": int, "number": (int, float), "boolean": bool, "array": list, "object": dict}
+
+
+def _es(valor: Any, tipo: str) -> bool:
+    if tipo in ("integer", "number") and isinstance(valor, bool):
+        return False
+    return isinstance(valor, _TIPOS[tipo])
+
+
+def validar(valor: Any, esq: dict[str, Any], ruta: str = "") -> None:
+    """Comprueba tipo, enum, pattern, required, propiedades conocidas, items y mínimos."""
+    tipos = esq.get("type")
+    tipos = tipos if isinstance(tipos, list) else [tipos] if tipos else []
+    if tipos and not any(_es(valor, t) for t in tipos):
+        raise ErrorComponente(f"{ruta or 'valor'}: se esperaba {' o '.join(tipos)}")
+    if "enum" in esq and valor not in esq["enum"]:
+        raise ErrorComponente(f"{ruta}: {valor!r} no es válido; usa {', '.join(esq['enum'])}")
+    if "pattern" in esq and isinstance(valor, str) and not re.match(esq["pattern"], valor):
+        raise ErrorComponente(f"{ruta}: {valor!r} no tiene el formato esperado ({esq.get('description', esq['pattern'])})")
+    if "minimum" in esq and valor < esq["minimum"]:
+        raise ErrorComponente(f"{ruta}: mínimo {esq['minimum']}")
+    if isinstance(valor, dict) and "properties" in esq:
+        for clave in esq.get("required", []):
+            if clave not in valor or valor[clave] in ("", None, []):
+                raise ErrorComponente(f"{ruta + '.' if ruta else ''}{clave}: falta")
+        for clave, v in valor.items():
+            if clave not in esq["properties"]:
+                raise ErrorComponente(f"{ruta + '.' if ruta else ''}{clave}: no existe en este componente; "
+                                      f"las claves son {', '.join(esq['properties'])}")
+            validar(v, esq["properties"][clave], f"{ruta + '.' if ruta else ''}{clave}")
+    if isinstance(valor, list):
+        if len(valor) < esq.get("minItems", 0):
+            raise ErrorComponente(f"{ruta}: necesita al menos {esq['minItems']} elemento(s)")
+        if "items" in esq:
+            for i, v in enumerate(valor):
+                validar(v, esq["items"], f"{ruta}[{i}]")
+
+
+def catalogo_publico() -> list[dict[str, Any]]:
+    """Lo que ve el agente: tipo, descripción, variantes y esquema."""
+    return [
+        {"tipo": tipo, "descripcion": c["descripcion"], "variantes": c["variantes"], "datos": c["esquema"]}
+        for tipo, c in CATALOGO.items()
+    ]

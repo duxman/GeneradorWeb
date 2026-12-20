@@ -1,0 +1,74 @@
+/* Gama «coral»: Rojo coral con acento azul. Eventos, ocio.
+   Generada por herramientas/crear_gamas.py. Solo colores; los componentes están en base.css.
+   Modo: sigue al sistema; se fija con <html data-modo="claro"> o <html data-modo="oscuro">. */
+
+:root {
+  color-scheme: light;
+  --c-fondo: #fefafb;
+  --c-superficie: #ffffff;
+  --c-superficie-alt: #fbf1f3;
+  --c-texto: #1f131b;
+  --c-texto-suave: #5f5364;
+  --c-borde: #dfd0d9;
+  --c-primario: #be123c;
+  --c-primario-hover: #a20f33;
+  --c-primario-suave: #f6dee4;
+  --c-sobre-primario: #ffffff;
+  --c-acento: #1d4ed8;
+  --c-acento-suave: #dfe6fa;
+  --c-sobre-acento: #ffffff;
+  --c-portada-1: #be123c;
+  --c-portada-2: #1d4ed8;
+  --c-sobre-portada: #ffffff;
+  --c-sombra: rgb(15 18 30 / 0.10);
+  --c-error: #b91c1c;
+  --c-ok: #15803d;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-modo="claro"]) {
+    color-scheme: dark;
+    --c-fondo: #1a161b;
+    --c-superficie: #28232c;
+    --c-superficie-alt: #322d3d;
+    --c-texto: #eef0f6;
+    --c-texto-suave: #b0adbe;
+    --c-borde: #45404f;
+    --c-primario: #fda4af;
+    --c-primario-hover: #fdb2bb;
+    --c-primario-suave: #46353e;
+    --c-sobre-primario: #0b0d12;
+    --c-acento: #93c5fd;
+    --c-acento-suave: #373a49;
+    --c-sobre-acento: #0b0d12;
+    --c-portada-1: #69484f;
+    --c-portada-2: #384254;
+    --c-sobre-portada: #ffffff;
+    --c-sombra: rgb(0 0 0 / 0.45);
+    --c-error: #fca5a5;
+    --c-ok: #86efac;
+  }
+}
+
+:root[data-modo="oscuro"] {
+  color-scheme: dark;
+  --c-fondo: #1a161b;
+  --c-superficie: #28232c;
+  --c-superficie-alt: #322d3d;
+  --c-texto: #eef0f6;
+  --c-texto-suave: #b0adbe;
+  --c-borde: #45404f;
+  --c-primario: #fda4af;
+  --c-primario-hover: #fdb2bb;
+  --c-primario-suave: #46353e;
+  --c-sobre-primario: #0b0d12;
+  --c-acento: #93c5fd;
+  --c-acento-suave: #373a49;
+  --c-sobre-acento: #0b0d12;
+  --c-portada-1: #69484f;
+  --c-portada-2: #384254;
+  --c-sobre-portada: #ffffff;
+  --c-sombra: rgb(0 0 0 / 0.45);
+  --c-error: #fca5a5;
+  --c-ok: #86efac;
+}

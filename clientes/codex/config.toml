@@ -1,0 +1,4 @@
+# Añadir a ~/.codex/config.toml
+[mcp_servers.generador-php]
+command = "generador-php-mcp"
+args = []

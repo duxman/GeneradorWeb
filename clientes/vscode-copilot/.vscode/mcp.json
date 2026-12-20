@@ -1,0 +1,9 @@
+{
+  "servers": {
+    "generador-php": {
+      "type": "stdio",
+      "command": "generador-php-mcp",
+      "args": []
+    }
+  }
+}
