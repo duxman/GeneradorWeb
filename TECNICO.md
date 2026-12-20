@@ -192,6 +192,8 @@ src/componentes/*.php      los 23 componentes
 datos/                     envíos de formularios
 ```
 
+**Caché:** `config()` compila `sitio.json` a `datos/cache/config-*.php` (var_export, escritura atómica) y lo vuelve a hacer cuando cambian la fecha o el tamaño del JSON; OPcache lo guarda en memoria. No hay que hacer nada al editar el JSON. Si `datos/` no se puede escribir, se lee el JSON en cada visita. La caché no se sube al hosting ni va a git.
+
 `config/`, `src/` y `datos/` llevan un `.htaccess` que impide servirlos; el `DocumentRoot` es `public/`. Otra ubicación del JSON: variable `GENERADORWEB_CONFIG`.
 
 ## Reglas compartidas (fuente única)

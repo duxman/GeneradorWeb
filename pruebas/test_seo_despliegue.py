@@ -3,6 +3,7 @@
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -109,6 +110,32 @@ class PruebasSeo(unittest.TestCase):
         html = php(self.base, "index.php")
         self.assertIn('class="ui-relieve--plano ui-sep--ninguno ui-mov--suave"', html)
         self.assertNotIn("ui-seccion--alt", html)
+
+    def test_cache_de_la_configuracion(self) -> None:
+        cache = list((self.base / "datos/cache").glob("config-*.php")) if (self.base / "datos/cache").exists() else []
+        for f in cache:
+            f.unlink()
+        html = php(self.base, "index.php")
+        cache = list((self.base / "datos/cache").glob("config-*.php"))
+        self.assertEqual(len(cache), 1)
+        self.assertIn("return array", cache[0].read_text(encoding="utf-8"))
+        self.assertEqual(php(self.base, "index.php"), html)  # desde la caché, igual
+        cfg = json.loads((self.base / "config/sitio.json").read_text(encoding="utf-8"))
+        cfg["sitio"]["nombre"] = "Nombre cambiado"
+        ruta = self.base / "config/sitio.json"
+        ruta.write_text(json.dumps(cfg, ensure_ascii=False), encoding="utf-8")
+        os.utime(ruta, (os.path.getmtime(ruta) + 5, os.path.getmtime(ruta) + 5))
+        self.assertIn("Nombre cambiado", php(self.base, "index.php"))  # el JSON manda: la caché se rehace
+        # una caché rota o de otra versión no se usa
+        cache[0].write_text("<?php return 'basura';", encoding="utf-8")
+        self.assertIn("Nombre cambiado", php(self.base, "index.php"))
+        # si no se puede crear la caché (aquí, un archivo ocupa el nombre de la carpeta), se lee el JSON como antes
+        shutil.rmtree(self.base / "datos/cache")
+        (self.base / "datos/cache").write_text("no soy una carpeta", encoding="utf-8")
+        try:
+            self.assertIn("Nombre cambiado", php(self.base, "index.php"))
+        finally:
+            (self.base / "datos/cache").unlink()
 
     def test_mapa_en_contacto(self) -> None:
         generar_pagina(CTX, [{"tipo": "contacto"}], str(self.base), nombre="contacto", titulo="Contacto")

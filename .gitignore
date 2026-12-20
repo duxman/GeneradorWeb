@@ -6,3 +6,4 @@ dist/
 .venv/
 ejemplos/*/datos/*.jsonl
 ejemplos/*/.despliegue/
+ejemplos/*/datos/cache/

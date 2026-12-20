@@ -24,18 +24,13 @@ function ruta_config(): string
 }
 
 /**
- * Lee y comprueba la configuración (una vez por petición).
+ * Lee y comprueba config/sitio.json (sin caché).
  *
  * @return array<string, mixed>
  * @throws RuntimeException Si falta o no es válida.
  */
-function config(): array
+function leer_config_json(string $ruta): array
 {
-    static $cfg = null;
-    if ($cfg !== null) {
-        return $cfg;
-    }
-    $ruta = ruta_config();
     $texto = is_file($ruta) ? file_get_contents($ruta) : false;
     if ($texto === false) {
         throw new RuntimeException('No se encuentra la configuración en ' . $ruta);
@@ -49,7 +44,70 @@ function config(): array
         || !is_array($datos['paginas'] ?? null)) {
         throw new RuntimeException('config/sitio.json necesita sitio.nombre y paginas.');
     }
-    return $cfg = $datos;
+    return $datos;
+}
+
+/** Archivo de caché de la configuración: datos/cache/, fuera de public/ y sin subir al hosting. */
+function ruta_cache_config(string $ruta): string
+{
+    return __DIR__ . '/../datos/cache/config-' . substr(sha1($ruta), 0, 12) . '.php';
+}
+
+/**
+ * Configuración de la web, compilada a PHP para no decodificar el JSON en cada visita.
+ *
+ * sitio.json sigue siendo lo único que se edita. La primera visita tras cambiarlo (otra fecha de modificación u
+ * otro tamaño) lo lee, lo comprueba y deja datos/cache/config-*.php, que OPcache guarda en memoria. Si datos/ no
+ * se puede escribir, se lee el JSON cada vez, como antes.
+ *
+ * @return array<string, mixed>
+ * @throws RuntimeException Si falta o no es válida.
+ */
+function config(): array
+{
+    static $cfg = null;
+    if ($cfg !== null) {
+        return $cfg;
+    }
+    $ruta = ruta_config();
+    clearstatcache(true, $ruta);
+    $info = @stat($ruta);
+    if ($info === false) {
+        throw new RuntimeException('No se encuentra la configuración en ' . $ruta);
+    }
+    $marca = $info['mtime'] . '-' . $info['size'];
+    $cache = ruta_cache_config($ruta);
+    if (is_file($cache)) {
+        $c = include $cache;
+        if (is_array($c) && ($c['marca'] ?? null) === $marca && is_array($c['cfg'] ?? null)) {
+            return $cfg = $c['cfg'];
+        }
+    }
+    $cfg = leer_config_json($ruta);
+    guardar_cache_config($cache, $marca, $cfg);
+    return $cfg;
+}
+
+/** Escribe la caché de forma atómica (archivo temporal + rename). Si no se puede, no pasa nada. */
+function guardar_cache_config(string $cache, string $marca, array $cfg): void
+{
+    $carpeta = dirname($cache);
+    if (!is_dir($carpeta) && !@mkdir($carpeta, 0775, true) && !is_dir($carpeta)) {
+        return;
+    }
+    $tmp = $carpeta . '/.' . basename($cache) . '.' . bin2hex(random_bytes(4));
+    $php = "<?php\n// Generado desde config/sitio.json. No se edita: se rehace solo al cambiar el JSON.\nreturn "
+        . var_export(['marca' => $marca, 'cfg' => $cfg], true) . ";\n";
+    if (@file_put_contents($tmp, $php, LOCK_EX) === false) {
+        return;
+    }
+    if (!@rename($tmp, $cache)) {
+        @unlink($tmp);
+        return;
+    }
+    if (function_exists('opcache_invalidate')) {
+        opcache_invalidate($cache, true);
+    }
 }
 
 /**
