@@ -10,6 +10,8 @@ Uso:
   python3 instalar_global.py --clientes claude,codex
   python3 instalar_global.py --sin-venv      usa este Python (necesita `pip install mcp`)
   python3 instalar_global.py --forzar        sobrescribe comandos que no son de GeneradorWeb
+  python3 instalar_global.py --claves-ia     copia OPENROUTER_API_KEY, OPENAI_API_KEY o GEMINI_API_KEY de tu entorno
+                                             a la configuración MCP de cada cliente (para crear imágenes con IA)
 
 Para quitarlo: python3 desinstalar_global.py
 """
@@ -198,6 +200,20 @@ def instalar_codigo(ins: Instalador, sin_venv: bool) -> tuple[str, dict]:
 
 # ---------- clientes ----------
 
+VARIABLES_IA = ("OPENROUTER_API_KEY", "OPENAI_API_KEY", "GEMINI_API_KEY", "GENERADORWEB_IMAGENES",
+                "GENERADORWEB_MODELO_IMAGEN")
+
+
+def claves_ia(ins: Instalador) -> dict:
+    """Las variables de IA que haya en el entorno de quien instala. Nunca se muestran ni se guardan en un proyecto."""
+    env = {k: os.environ[k] for k in VARIABLES_IA if os.environ.get(k)}
+    if env:
+        ins.log("añade a la configuración MCP: " + ", ".join(env))
+    else:
+        ins.log("AVISO: --claves-ia sin ninguna variable en el entorno (p. ej. export OPENROUTER_API_KEY=...)")
+    return env
+
+
 def instalar_clientes(ins: Instalador, clientes: list[str], python: str, env: dict) -> None:
     h = ins.home
     args = ["-m", "generador_php"]
@@ -245,6 +261,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--simular", action="store_true", help="no escribe nada, solo informa")
     p.add_argument("--forzar", action="store_true", help="sobrescribe comandos ajenos (con copia de seguridad)")
     p.add_argument("--sin-venv", action="store_true", help="usa este Python en vez de crear un entorno")
+    p.add_argument("--claves-ia", action="store_true",
+                   help="copia las claves de IA de imágenes de tu entorno a la configuración MCP de los clientes")
     a = p.parse_args(argv)
 
     clientes = [c.strip() for c in a.clientes.split(",") if c.strip()]
@@ -254,6 +272,8 @@ def main(argv: list[str] | None = None) -> int:
 
     ins = Instalador(a.home.expanduser().resolve(), a.simular, a.forzar)
     python, env = instalar_codigo(ins, a.sin_venv)
+    if a.claves_ia:
+        env = {**env, **claves_ia(ins)}
     instalar_clientes(ins, clientes, python, env)
 
     if not ins.simular:

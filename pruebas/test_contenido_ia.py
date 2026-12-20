@@ -33,6 +33,9 @@ class Simulado(BaseHTTPRequestHandler):
         if "generateContent" in self.path:
             r = {"candidates": [{"content": {"parts": [{"text": "aquí está"},
                  {"inlineData": {"mimeType": "image/png", "data": base64.b64encode(PNG).decode()}}]}}]}
+        elif self.path == "/api/v1/images":
+            r = {"created": 1, "data": [{"b64_json": base64.b64encode(PNG).decode(), "media_type": "image/png"}],
+                 "usage": {"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0, "cost": 0.03}}
         else:
             r = {"data": [{"b64_json": base64.b64encode(JPEG).decode()}]}
         datos = json.dumps(r).encode()
@@ -78,7 +81,7 @@ class ContenidoIA(unittest.TestCase):
         shutil.rmtree(self.base, ignore_errors=True)
 
     def entorno(self, **kw):
-        limpio = {k: v for k, v in os.environ.items() if k not in ("OPENAI_API_KEY", "GEMINI_API_KEY", "GENERADORWEB_IMAGENES")}
+        limpio = {k: v for k, v in os.environ.items() if k not in ("OPENAI_API_KEY", "GEMINI_API_KEY", "OPENROUTER_API_KEY", "GENERADORWEB_IMAGENES")}
         return mock.patch.dict(os.environ, {**limpio, "GENERADORWEB_IA_URL": self.url, **kw}, clear=True)
 
     def test_revision_y_falta_texto(self):
@@ -158,6 +161,27 @@ class ContenidoIA(unittest.TestCase):
             self.assertIn("-ia", e["imagen"])
             self.assertIn("inline_data", json.loads(PETICIONES[-1]["cuerpo"])["contents"][0]["parts"][0])
             self.assertIn(e["imagen"], (self.base / "config/sitio.json").read_text(encoding="utf-8"))
+
+    def test_openrouter(self):
+        with self.entorno(OPENROUTER_API_KEY="or-prueba"):
+            self.assertEqual(estado()["proveedor"], "openrouter")
+            generar_desde_encargo(str(self.base))
+            r = generar_imagenes(str(self.base), ids=[1])
+            self.assertEqual(r["errores"], [])
+            self.assertTrue(r["hechas"][0]["imagen"].endswith(".png"))
+            pet = PETICIONES[-1]
+            self.assertEqual(pet["ruta"], "/api/v1/images")
+            self.assertEqual(pet["cabeceras"]["Authorization"], "Bearer or-prueba")
+            cuerpo = json.loads(pet["cuerpo"])
+            self.assertEqual(cuerpo["model"], "google/gemini-2.5-flash-image")
+            self.assertIn(cuerpo["aspect_ratio"], ("16:9", "3:2", "1:1"))
+            e = editar_imagen(str(self.base), r["hechas"][0]["imagen"], "Más luz")
+            ref = json.loads(PETICIONES[-1]["cuerpo"])["input_references"][0]
+            self.assertTrue(ref["image_url"]["url"].startswith("data:image/png;base64,"))
+            self.assertIn("-ia", e["imagen"])
+        with self.entorno(OPENROUTER_API_KEY="or", OPENAI_API_KEY="sk", GENERADORWEB_IMAGENES="openrouter",
+                          GENERADORWEB_MODELO_IMAGEN="openai/gpt-image-2"):
+            self.assertEqual(estado(), {"disponible": True, "proveedor": "openrouter", "modelo": "openai/gpt-image-2"})
 
     def test_sin_clave_no_rompe(self):
         with self.entorno():

@@ -184,7 +184,7 @@ function campoImagen(nombre,esq,obj,cambiar,etiqueta){const marca="_manual_"+nom
   else{const t=h("textarea",{rows:2,placeholder:modo==="generar"?"Describe la imagen: qué sale, dónde, luz, encuadre… (p. ej. «mostrador con pan recién hecho, luz de mañana»)":"Qué cambiar en tu foto (p. ej. «quita los cables, cielo azul, luz cálida»)"});
     t.value=ia.texto||"";t.addEventListener("input",e=>{ia.texto=e.target.value;guardar();});
     if(modo==="editar")caja.append(h("div",{class:"fila-img"},ia.foto?miniatura(ia.foto):null,subir((d,n)=>{ia.foto=d;ia.nombre=n;})));
-    caja.append(t,h("small",{},modo==="generar"?"La crea la IA al montar la web (necesita clave de OpenAI o Gemini; cada imagen cuesta dinero y se confirma antes).":"La IA retoca tu foto con estas indicaciones; el original se guarda aparte."));}
+    caja.append(t,h("small",{},modo==="generar"?"La crea la IA al montar la web (necesita clave de OpenAI, Gemini u OpenRouter; cada imagen cuesta dinero y se confirma antes).":"La IA retoca tu foto con estas indicaciones; el original se guarda aparte."));}
   return caja;}
 function objeto(esq,obj,alCambiar,raiz=false){const req=new Set(raiz||!vacioV(obj)?esq.required||[]:[]);const caja=h("div",{class:"dos"});
   for(const[k,s]of Object.entries(esq.properties||{}))caja.append(campo(k,s,obj,req.has(k),alCambiar));return caja;}
@@ -340,7 +340,7 @@ revisar(){const r=revisar();const enlace=f=>h("a",{href:"#",on:{click:e=>{e.prev
       (r.conIA||r.todasIA||r.articulos)?h("div",{class:"tarjeta"},h("h3",{},"Con IA"),h("ul",{class:"problemas"},
         h("li",{},`Imágenes que pides crear o retocar: ${r.conIA}`+(r.todasIA?` (+ ${r.automaticas} automáticas)`:"")),
         h("li",{},`Artículos a escribir: ${r.articulos}`)),
-        h("p",{class:"sub",style:"margin:8px 0 0"},"Los artículos los escribe el asistente. Las imágenes necesitan una clave de OpenAI o Gemini en GeneradorWeb, cuestan dinero y te dirá cuántas son antes de crearlas.")):null),
+        h("p",{class:"sub",style:"margin:8px 0 0"},"Los artículos los escribe el asistente. Las imágenes necesitan una clave de OpenAI, Gemini u OpenRouter en GeneradorWeb, cuestan dinero y te dirá cuántas son antes de crearlas.")):null),
     r.faltan.length?h("div",{class:"tarjeta",style:"margin-top:12px"},h("p",{style:"margin:0 0 8px"},"¿Quieres ver ya cómo queda? Rellena lo que falta con texto de ejemplo (lorem ipsum) y cámbialo luego por el real."),
       h("button",{type:"button",class:"btn",on:{click:rellenarEjemplos}},"Rellenar lo que falta con ejemplos")):null,
     h("div",{class:"pie-acc"},h("button",{type:"button",class:"btn pri",on:{click:exportar}},"Descargar encargo.json"),

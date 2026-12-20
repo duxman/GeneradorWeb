@@ -52,7 +52,7 @@ En el editor, cada imagen tiene cuatro opciones: **Automática** (imagen de ejem
 
 Al crear la web, lo que hay que generar se marca con una imagen provisional y se apunta en `contenido-pendiente.json` (raíz del proyecto, no se sube). Después, `plan_de_contenido` dice qué queda: el asistente escribe los artículos con el formato de siempre, y `generar_imagenes` crea las imágenes y cambia las rutas provisionales en `config/sitio.json` y en los artículos. `editar_imagen` retoca cualquier imagen ya puesta (el original queda en `originales/`).
 
-Las imágenes necesitan una clave en el entorno del servidor MCP: `OPENAI_API_KEY` (modelo por defecto `gpt-image-2.6-flare`) o `GEMINI_API_KEY` (`gemini-3.1-flash-image`). Opcionales: `GENERADORWEB_IMAGENES` (`openai` o `gemini`, si están las dos) y `GENERADORWEB_MODELO_IMAGEN`. La clave nunca se guarda en el proyecto. Cada imagen cuesta dinero: el asistente dice cuántas son y espera el visto bueno antes de crearlas. Sin clave, la web funciona con las imágenes de ejemplo.
+Las imágenes necesitan una clave en el entorno del servidor MCP: `OPENAI_API_KEY` (modelo por defecto `gpt-image-2.6-flare`) `GEMINI_API_KEY` (`gemini-3.1-flash-image`) u `OPENROUTER_API_KEY` (`google/gemini-2.5-flash-image`; vale cualquier modelo de imagen de OpenRouter, como `openai/gpt-image-2` o `black-forest-labs/flux.2-pro`). Opcionales: `GENERADORWEB_IMAGENES` (`openai`, `gemini` u `openrouter`, si hay varias) y `GENERADORWEB_MODELO_IMAGEN`. Lo más fácil: `export OPENROUTER_API_KEY=sk-or-...` (en Windows `set`) y `python3 instalar_global.py --claves-ia`, que la copia al bloque `env` del servidor en la configuración MCP de cada cliente (también se puede poner a mano ahí). La clave nunca se guarda en el proyecto. Cada imagen cuesta dinero: el asistente dice cuántas son y espera el visto bueno antes de crearlas. Sin clave, la web funciona con las imágenes de ejemplo.
 
 ## Contenido: /GeneradorWebContenido
 
@@ -91,7 +91,7 @@ Si hace falta una sección que no está en el catálogo, se crea a medida para e
 | `crear_editor_encargo` / `crear_plantilla_encargo` / `revisar_encargo` / `generar_desde_encargo` | Encargo del diseñador: editor visual (encargo.json) o plantilla Markdown, qué falta y creación |
 | `formato_articulo` / `crear_articulo` / `revisar_articulo` / `registrar_articulo` | Artículos HTML con formato revisado |
 | `anadir_noticia` / `anadir_imagen_galeria` / `revisar_contenido` | Noticias, galería y revisión de todo el contenido |
-| `plan_de_contenido` / `generar_imagenes(destino, ids, textos)` / `editar_imagen(destino, imagen, texto)` | Artículos e imágenes pendientes del encargo; crear imágenes con IA (OpenAI o Gemini) y retocar una existente |
+| `plan_de_contenido` / `generar_imagenes(destino, ids, textos)` / `editar_imagen(destino, imagen, texto)` | Artículos e imágenes pendientes del encargo; crear imágenes con IA (OpenAI, Gemini u OpenRouter) y retocar una existente |
 | `preparar_despliegue(destino, servidor, usuario, protocolo, ...)` | Crea los scripts para subir la web al hosting (no sube nada) |
 | `generar_pagina(contexto, componentes, destino, gama, estilo, datos, nombre, ...)` | Escribe la web en el proyecto; con otro `nombre` añade una página al mismo JSON |
 

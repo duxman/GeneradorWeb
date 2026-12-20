@@ -3,6 +3,8 @@
 Proveedores (se elige con la clave que haya en el entorno del servidor MCP, o con GENERADORWEB_IMAGENES):
   openai  OPENAI_API_KEY   POST /v1/images/generations y /v1/images/edits   (modelo por defecto gpt-image-2.6-flare)
   gemini  GEMINI_API_KEY   POST /v1beta/models/<modelo>:generateContent     (modelo por defecto gemini-3.1-flash-image)
+  openrouter  OPENROUTER_API_KEY   POST /api/v1/images   (modelo por defecto google/gemini-2.5-flash-image; vale
+              cualquiera de su lista de modelos de imagen, p. ej. openai/gpt-image-2 o black-forest-labs/flux.2-pro)
 GENERADORWEB_MODELO_IMAGEN cambia el modelo. GENERADORWEB_IA_URL cambia la dirección base (para pruebas).
 Las claves nunca se guardan en el proyecto. Cada imagen generada cuesta dinero en la cuenta del proveedor.
 Solo usa la biblioteca estándar.
@@ -24,6 +26,8 @@ PROVEEDORES = {
     "openai": {"clave": "OPENAI_API_KEY", "modelo": "gpt-image-2.6-flare", "url": "https://api.openai.com"},
     "gemini": {"clave": "GEMINI_API_KEY", "modelo": "gemini-3.1-flash-image",
                "url": "https://generativelanguage.googleapis.com"},
+    "openrouter": {"clave": "OPENROUTER_API_KEY", "modelo": "google/gemini-2.5-flash-image",
+                   "url": "https://openrouter.ai"},
 }
 # proporción → tamaño de OpenAI y aspectRatio de Gemini
 PROPORCIONES = {"horizontal": ("1536x1024", "3:2"), "cuadrada": ("1024x1024", "1:1"), "vertical": ("1024x1536", "2:3"),
@@ -53,8 +57,8 @@ def estado() -> dict[str, Any]:
     if p:
         return {"disponible": True, "proveedor": p["nombre"], "modelo": p["modelo"]}
     return {"disponible": False,
-            "como_activarlo": "Añade OPENAI_API_KEY o GEMINI_API_KEY al entorno del servidor MCP (en la configuración "
-                              "del cliente, sección env) y reinícialo. Opcional: GENERADORWEB_IMAGENES=openai|gemini y "
+            "como_activarlo": "Añade OPENAI_API_KEY, GEMINI_API_KEY u OPENROUTER_API_KEY al entorno del servidor MCP (en la configuración "
+                              "del cliente, sección env; o exporta la variable y ejecuta instalar_global.py --claves-ia) y reinícialo. Opcional: GENERADORWEB_IMAGENES=openai|gemini|openrouter y "
                               "GENERADORWEB_MODELO_IMAGEN. Mientras tanto las imágenes siguen siendo las de ejemplo."}
 
 
@@ -118,6 +122,22 @@ def _gemini(p: dict[str, Any], texto: str, proporcion: str, base: Path | None) -
     raise ErrorIA(f"Gemini no devolvió ninguna imagen: {str(r)[:300]}")
 
 
+def _openrouter(p: dict[str, Any], texto: str, proporcion: str, base: Path | None) -> tuple[bytes, str]:
+    datos: dict[str, Any] = {"model": p["modelo"], "prompt": texto, "n": 1,
+                             "aspect_ratio": PROPORCIONES.get(proporcion, PROPORCIONES["horizontal"])[1]}
+    if base is not None:
+        tipo = mimetypes.guess_type(base.name)[0] or "image/jpeg"
+        url = f"data:{tipo};base64," + base64.b64encode(base.read_bytes()).decode()
+        datos["input_references"] = [{"type": "image_url", "image_url": {"url": url}}]
+    r = _pedir(f"{p['url']}/api/v1/images", json.dumps(datos).encode(),
+               {"Authorization": f"Bearer {p['clave']}", "Content-Type": "application/json", "X-Title": "GeneradorWeb"})
+    try:
+        img = r["data"][0]
+        return base64.b64decode(img["b64_json"]), img.get("media_type") or "image/png"
+    except (KeyError, IndexError, TypeError, ValueError) as err:
+        raise ErrorIA(f"respuesta inesperada de OpenRouter: {str(r)[:300]}") from err
+
+
 def crear_imagen(texto: str, destino_sin_extension: Path, proporcion: str = "horizontal",
                  base: Path | None = None) -> Path:
     """Genera (o, con base, modifica) una imagen y la guarda. Devuelve la ruta final, con su extensión."""
@@ -128,7 +148,7 @@ def crear_imagen(texto: str, destino_sin_extension: Path, proporcion: str = "hor
         raise ErrorIA("falta el texto que describe la imagen o el cambio")
     if base is not None and not base.is_file():
         raise ErrorIA(f"no existe la foto de partida {base}")
-    datos, tipo = (_openai if p["nombre"] == "openai" else _gemini)(p, texto, proporcion, base)
+    datos, tipo = {"openai": _openai, "gemini": _gemini, "openrouter": _openrouter}[p["nombre"]](p, texto, proporcion, base)
     final = destino_sin_extension.with_suffix(EXTENSIONES.get(tipo, ".png"))
     final.parent.mkdir(parents=True, exist_ok=True)
     final.write_bytes(datos)

@@ -44,7 +44,7 @@ config/sitio.json, fuera de public/: para cambiar la web solo se edita ese JSON 
    descarga encargo.json); crear_plantilla_encargo solo si prefiere el Markdown.
    Tras generar_desde_encargo, si 'siguiente' lo pide: plan_de_contenido. Escribe tú cada artículo pendiente con
    crear_articulo (siguiendo su 'encargo' y el formato). Para las imágenes con IA, di al usuario cuántas son y que
-   cuestan dinero en su cuenta de OpenAI o Gemini; con su visto bueno, generar_imagenes. Si no hay clave, explica
+   cuestan dinero en su cuenta de OpenAI, Gemini u OpenRouter; con su visto bueno, generar_imagenes. Si no hay clave, explica
    cómo añadirla (plan_de_contenido.ia.como_activarlo) y sigue: se quedan las imágenes de ejemplo.
    AL EMPEZAR sin encargo, antes de generar nada: llama a opciones_de_inicio y ENSEÑA al usuario los estilos, las gamas, las
    propuestas que encajan con su web y el catálogo de componentes (si quiere verlos, crear_muestrario). PREGUNTA qué
@@ -286,7 +286,7 @@ def _plan_de_contenido(destino: str) -> dict[str, Any]:
 
 @mcp.tool(name="generar_imagenes")
 def _generar_imagenes(destino: str, ids: list[int] | None = None, textos: dict[str, str] | None = None) -> dict[str, Any]:
-    """Genera con IA (OpenAI o Gemini, según la clave del entorno) las imágenes pendientes del encargo, o solo las de
+    """Genera con IA (OpenAI, Gemini u OpenRouter, según la clave del entorno) las imágenes pendientes del encargo, o solo las de
     ids, y pone su ruta final en config/sitio.json y en los artículos. textos: {id: descripción nueva} para cambiar
     la descripción o rehacer una. CUESTA DINERO en la cuenta del usuario: di antes cuántas son y espera su visto bueno."""
     try:

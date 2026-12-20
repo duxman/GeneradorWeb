@@ -49,6 +49,18 @@ class PruebasInstalador(unittest.TestCase):
         self.assertIn("name: generadorweb", (h / ".claude/skills/generadorweb/SKILL.md").read_text())
         self.assertTrue((h / ".generadorweb/codigo/generador_php/plantillas/css/estilos/tech.css").exists())
 
+    def test_claves_ia_solo_si_se_pide(self) -> None:
+        from unittest import mock
+        with mock.patch.dict("os.environ", {"OPENROUTER_API_KEY": "sk-or-prueba"}):
+            self.instalar()
+            self.assertNotIn("OPENROUTER_API_KEY", (self.home / ".claude.json").read_text())
+            self.instalar("--claves-ia")
+        env = json.loads((self.home / ".claude.json").read_text())["mcpServers"]["GeneradorWeb"]["env"]
+        self.assertEqual(env["OPENROUTER_API_KEY"], "sk-or-prueba")
+        self.assertIn("PYTHONPATH", env)
+        toml = tomllib.loads((self.home / ".codex/config.toml").read_text())
+        self.assertEqual(toml["mcp_servers"]["GeneradorWeb"]["env"]["OPENROUTER_API_KEY"], "sk-or-prueba")
+
     def test_desinstala_y_deja_lo_ajeno(self) -> None:
         self.instalar()
         desinstalar_global.main(["--home", str(self.home)])

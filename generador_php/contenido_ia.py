@@ -120,7 +120,7 @@ def revisar(e: dict[str, Any]) -> tuple[list[str], list[str], dict[str, Any]]:
     resumen = {"imagenes_con_ia": generar, "fotos_subidas": sum(p["modo"] == "archivo" for p in ia["imagenes"]),
                "todas_con_ia": ia["opciones"].get("imagenes") == "generar", "articulos_a_escribir": len(ia["articulos"])}
     if (generar or resumen["todas_con_ia"]) and not estado()["disponible"]:
-        conviene.append("Imágenes con IA: no hay clave de OpenAI ni de Gemini en el servidor; hasta que la haya se "
+        conviene.append("Imágenes con IA: no hay clave de OpenAI, Gemini ni OpenRouter en el servidor; hasta que la haya se "
                         "quedan las de ejemplo (generar_imagenes las crea después)")
     return faltan, conviene, resumen
 
