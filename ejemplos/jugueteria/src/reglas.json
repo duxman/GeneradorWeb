@@ -1,0 +1,180 @@
+{
+ "version": 1,
+ "defectos": {
+  "cabecera": [
+   {
+    "campo": "sitio",
+    "de": [
+     "sitio.nombre"
+    ]
+   },
+   {
+    "campo": "logo",
+    "de": [
+     "sitio.logo"
+    ]
+   },
+   {
+    "campo": "enlaces",
+    "de": [
+     "menu"
+    ]
+   },
+   {
+    "campo": "selector_modo",
+    "de": [
+     "apariencia.selector_modo"
+    ],
+    "si_no_existe": true
+   }
+  ],
+  "portada": [
+   {
+    "campo": "titulo",
+    "de": [
+     "sitio.titulo",
+     "sitio.nombre"
+    ]
+   },
+   {
+    "campo": "texto",
+    "de": [
+     "sitio.descripcion"
+    ]
+   }
+  ],
+  "noticias": [
+   {
+    "campo": "elementos",
+    "de": [
+     "noticias"
+    ],
+    "max": "max"
+   }
+  ],
+  "galeria": [
+   {
+    "campo": "imagenes",
+    "de": [
+     "galeria"
+    ],
+    "max": "max"
+   }
+  ],
+  "contacto": [
+   {
+    "campo": "direccion",
+    "de": [
+     "contacto.direccion"
+    ]
+   },
+   {
+    "campo": "localidad",
+    "de": [
+     "contacto.localidad"
+    ]
+   },
+   {
+    "campo": "telefono",
+    "de": [
+     "contacto.telefono"
+    ]
+   },
+   {
+    "campo": "correo",
+    "de": [
+     "contacto.correo"
+    ]
+   },
+   {
+    "campo": "horario",
+    "de": [
+     "contacto.horario"
+    ]
+   },
+   {
+    "campo": "imagen",
+    "de": [
+     "contacto.imagen"
+    ]
+   },
+   {
+    "grupo": {
+     "latitud": "sitio.alcance.latitud",
+     "longitud": "sitio.alcance.longitud"
+    },
+    "numerico": true
+   }
+  ],
+  "zonas": [
+   {
+    "campo": "elementos",
+    "nombres": {
+     "primero": [
+      "sitio.alcance.zona",
+      "contacto.localidad"
+     ],
+     "lista": "sitio.alcance.zonas"
+    }
+   }
+  ],
+  "pie": [
+   {
+    "campo": "sitio",
+    "de": [
+     "sitio.nombre"
+    ]
+   },
+   {
+    "campo": "texto",
+    "plantilla": "© {año} {sitio.nombre}"
+   },
+   {
+    "campo": "contacto",
+    "elegir": {
+     "de": "contacto",
+     "claves": [
+      "telefono",
+      "whatsapp",
+      "correo",
+      "direccion"
+     ]
+    }
+   },
+   {
+    "campo": "redes",
+    "de": [
+     "redes"
+    ]
+   }
+  ]
+ },
+ "apariencia": {
+  "relieve": "suave",
+  "separador_por_estilo": {
+   "comercial": "diagonal",
+   "retro": "diagonal",
+   "elegante": "curva",
+   "calido": "curva",
+   "brutal": "zigzag",
+   "collage": "onda"
+  },
+  "con_fondo_alterno": [
+   "categorias",
+   "cifras",
+   "contacto",
+   "faq",
+   "formulario",
+   "galeria",
+   "noticias",
+   "pasos",
+   "presupuesto",
+   "productos",
+   "tabla",
+   "tarjetas",
+   "testimonios",
+   "texto",
+   "zonas"
+  ]
+ }
+}

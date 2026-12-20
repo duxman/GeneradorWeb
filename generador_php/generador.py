@@ -295,7 +295,7 @@ def generar_pagina(
     gama = cfg["apariencia"]["gama"]
 
     w = _Escritor(base)
-    for f in ("ayudas.php", "web.php"):
+    for f in ("ayudas.php", "web.php", "reglas.json"):  # reglas.json va con web.php: se copian juntos
         w.copiar(PLANTILLAS / f, f"src/{f}", siempre=sobrescribir)
     for f in sorted((PLANTILLAS / "componentes").glob("*.php")):
         w.copiar(f, f"src/componentes/{f.name}", siempre=sobrescribir)

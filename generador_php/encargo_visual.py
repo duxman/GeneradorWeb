@@ -17,6 +17,7 @@ from .componentes import CATALOGO
 from .config import BLOQUES, TIPOS_NEGOCIO, TIPOS_NEGOCIO_ES
 from .imagenes import svg
 from .recetas import ESTILOS, GAMAS
+from .reglas import REGLAS
 
 ARCHIVO = "editor-encargo.html"
 _PLANTILLAS = Path(__file__).parent / "plantillas"
@@ -54,6 +55,7 @@ def datos_editor() -> dict[str, Any]:
                                    "description": "No cambia el aspecto de la web: le dice a Google qué clase de negocio es, "
                                                   "para salir en búsquedas locales y en Google Maps."}
     return {
+        "reglas": REGLAS,
         "componentes": {k: {"descripcion": v["descripcion"], "variantes": v["variantes"] or {}, "esquema": v["esquema"]}
                         for k, v in CATALOGO.items()},
         "imagenes": {k: [[lista, clave, list(variantes or [])] for lista, clave, variantes, _ in v.get("imagenes", [])]

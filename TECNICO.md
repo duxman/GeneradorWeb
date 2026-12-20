@@ -186,12 +186,17 @@ public/assets/css/         base.css, los 12 estilos y las 12 gamas (cambiar de g
 public/assets/js/          galeria.js, presupuesto.js, carrusel.js, mapa.js y modo.js
 public/assets/img/         tus imágenes y las de ejemplo
 src/web.php                lee el JSON y pinta las secciones
+src/reglas.json            reglas compartidas con el generador (no se edita)
 src/ayudas.php             escape, sesión segura, CSRF, cabeceras, validación
 src/componentes/*.php      los 23 componentes
 datos/                     envíos de formularios
 ```
 
 `config/`, `src/` y `datos/` llevan un `.htaccess` que impide servirlos; el `DocumentRoot` es `public/`. Otra ubicación del JSON: variable `GENERADORWEB_CONFIG`.
+
+## Reglas compartidas (fuente única)
+
+Los valores por defecto de cada sección (qué sale del bloque `sitio`, `contacto`, `menu`…), el separador de cada estilo y las secciones que alternan fondo están **solo** en [`generador_php/reglas.py`](generador_php/reglas.py), de forma declarativa. De ahí sale `plantillas/reglas.json`, que se copia a cada web como `src/reglas.json` (lo lee `web.php`) y va incrustado en el editor del encargo. Python, PHP y JavaScript tienen cada uno un intérprete pequeño de esas reglas, y `pruebas/test_reglas.py` comprueba que los tres dan el mismo resultado con los mismos datos. Para cambiar una regla: se edita `reglas.py` y se ejecuta `python -m generador_php.reglas`.
 
 ## PHP en local
 

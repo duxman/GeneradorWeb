@@ -65,64 +65,123 @@ function bloque(array $cfg, string $clave): array
 }
 
 /**
- * Completa los datos de una sección con los datos generales del sitio, sin pisar lo que ya tenga.
- * Mismas reglas que aplicar_defectos() en el generador (generador_php/config.py).
+ * Reglas compartidas con el generador y el editor del encargo: src/reglas.json, que se genera desde
+ * generador_php/reglas.py. No se edita a mano.
  *
- * @param string $tipo Tipo de componente.
- * @param array<string, mixed> $d Datos de la sección.
- * @param array<string, mixed> $cfg Configuración.
+ * @return array<string, mixed>
+ */
+function reglas(): array
+{
+    static $r = null;
+    if ($r === null) {
+        $r = json_decode((string) file_get_contents(__DIR__ . '/reglas.json'), true, 64, JSON_THROW_ON_ERROR);
+    }
+    return $r;
+}
+
+/** Valor de una ruta con puntos (sitio.alcance.zona) dentro de la configuración, o null. */
+function valor_en(array $cfg, string $ruta): mixed
+{
+    $v = $cfg;
+    foreach (explode('.', $ruta) as $parte) {
+        if (!is_array($v) || !array_key_exists($parte, $v)) {
+            return null;
+        }
+        $v = $v[$parte];
+    }
+    return $v;
+}
+
+function es_vacio(mixed $v): bool
+{
+    return $v === null || $v === '' || $v === [];
+}
+
+/** @param array<int, string> $rutas */
+function primero_no_vacio(array $cfg, array $rutas): mixed
+{
+    foreach ($rutas as $ruta) {
+        $v = valor_en($cfg, $ruta);
+        if (!es_vacio($v)) {
+            return $v;
+        }
+    }
+    return null;
+}
+
+/**
+ * Completa una sección con los datos generales del sitio (teléfono, menú, noticias...) sin pisar los suyos,
+ * según reglas.json (defectos). Es el mismo intérprete que generador_php/reglas.py:aplicar.
+ *
+ * @param array<string, mixed> $d
+ * @param array<string, mixed> $cfg
  * @return array<string, mixed>
  */
 function con_datos_del_sitio(string $tipo, array $d, array $cfg): array
 {
-    $sitio = bloque($cfg, 'sitio');
-    $contacto = bloque($cfg, 'contacto');
-    $vacio = static fn (string $k): bool => !isset($d[$k]) || $d[$k] === '' || $d[$k] === [];
-    switch ($tipo) {
-        case 'cabecera':
-            if ($vacio('sitio')) { $d['sitio'] = txt($sitio, 'nombre'); }
-            if ($vacio('logo') && txt($sitio, 'logo') !== '') { $d['logo'] = $sitio['logo']; }
-            if ($vacio('enlaces')) { $d['enlaces'] = bloque($cfg, 'menu'); }
-            if (!isset($d['selector_modo']) && !empty(bloque($cfg, 'apariencia')['selector_modo'])) { $d['selector_modo'] = true; }
-            break;
-        case 'portada':
-            if ($vacio('titulo')) { $d['titulo'] = txt($sitio, 'titulo', txt($sitio, 'nombre')); }
-            if ($vacio('texto')) { $d['texto'] = txt($sitio, 'descripcion'); }
-            break;
-        case 'noticias':
-        case 'galeria':
-            $clave = $tipo === 'noticias' ? 'elementos' : 'imagenes';
-            if ($vacio($clave)) {
-                $todo = bloque($cfg, $tipo);
-                $max = (int) ($d['max'] ?? 0);
-                $d[$clave] = $max > 0 ? array_slice($todo, 0, $max) : $todo;
+    $texto = static fn (mixed $v): string => is_string($v) ? trim($v) : '';
+    foreach (reglas()['defectos'][$tipo] ?? [] as $r) {
+        if (isset($r['grupo'])) {
+            $fuentes = [];
+            foreach ($r['grupo'] as $campo => $ruta) {
+                $fuentes[$campo] = valor_en($cfg, $ruta);
             }
-            break;
-        case 'contacto':
-            foreach (['direccion', 'localidad', 'telefono', 'correo', 'horario'] as $k) {
-                if ($vacio($k) && isset($contacto[$k])) { $d[$k] = $contacto[$k]; }
+            $libres = array_filter(array_keys($fuentes), static fn ($c) => es_vacio($d[$c] ?? null));
+            $numeros = array_filter($fuentes, static fn ($v) => is_numeric($v));
+            if (count($libres) === count($fuentes) && count($numeros) === count($fuentes)) {
+                foreach ($fuentes as $campo => $v) {
+                    $d[$campo] = $v;
+                }
             }
-            $alcance = bloque($sitio, 'alcance');
-            if ($vacio('latitud') && $vacio('longitud') && is_numeric($alcance['latitud'] ?? null) && is_numeric($alcance['longitud'] ?? null)) {
-                $d['latitud'] = $alcance['latitud'];
-                $d['longitud'] = $alcance['longitud'];
+            continue;
+        }
+        $campo = $r['campo'];
+        if (!empty($r['si_no_existe'])) {
+            if (!array_key_exists($campo, $d)) {
+                $v = primero_no_vacio($cfg, $r['de']);
+                if ($v) {
+                    $d[$campo] = $v;
+                }
             }
-            if ($vacio('imagen') && txt($contacto, 'imagen') !== '') { $d['imagen'] = $contacto['imagen']; }
-            break;
-        case 'zonas':
-            if ($vacio('elementos')) {
-                $alcance = bloque($sitio, 'alcance');
-                $nombres = array_merge([txt($alcance, 'zona', txt($contacto, 'localidad'))], lista($alcance, 'zonas'));
-                $d['elementos'] = array_values(array_map(static fn ($n) => ['nombre' => trim($n)],
-                    array_filter($nombres, static fn ($n) => is_string($n) && trim($n) !== '')));
+            continue;
+        }
+        if (!es_vacio($d[$campo] ?? null)) {
+            continue;
+        }
+        if (isset($r['de'])) {
+            $v = primero_no_vacio($cfg, $r['de']);
+            $max = isset($r['max']) ? ($d[$r['max']] ?? null) : null;
+            if (is_array($v) && array_is_list($v) && is_int($max) && $max > 0) {
+                $v = array_slice($v, 0, $max);
             }
-            break;
-        case 'pie':
-            if ($vacio('sitio')) { $d['sitio'] = txt($sitio, 'nombre'); }
-            if ($vacio('texto')) { $d['texto'] = '© ' . date('Y') . ' ' . txt($sitio, 'nombre'); }
-            if ($vacio('contacto')) { $d['contacto'] = $contacto; }
-            if ($vacio('redes')) { $d['redes'] = bloque($cfg, 'redes'); }
-            break;
+        } elseif (isset($r['nombres'])) {
+            $primero = '';
+            foreach ($r['nombres']['primero'] as $ruta) {
+                if (($primero = $texto(valor_en($cfg, $ruta))) !== '') {
+                    break;
+                }
+            }
+            $lista = valor_en($cfg, $r['nombres']['lista']);
+            $nombres = array_merge([$primero], array_map($texto, is_array($lista) && array_is_list($lista) ? $lista : []));
+            $v = array_values(array_map(static fn ($n) => ['nombre' => $n], array_filter($nombres, static fn ($n) => $n !== '')));
+        } elseif (isset($r['plantilla'])) {
+            $t = str_replace('{año}', date('Y'), $r['plantilla']);
+            $t = (string) preg_replace_callback('/\{([a-z_.]+)\}/', static fn ($m) => $texto(valor_en($cfg, $m[1])), $t);
+            $v = trim((string) preg_replace('/\s+/', ' ', $t));
+        } elseif (isset($r['elegir'])) {
+            $origen = valor_en($cfg, $r['elegir']['de']);
+            $v = [];
+            foreach ($r['elegir']['claves'] as $k) {
+                if (is_array($origen) && !es_vacio($origen[$k] ?? null)) {
+                    $v[$k] = $origen[$k];
+                }
+            }
+        } else {
+            continue;
+        }
+        if (!es_vacio($v)) {
+            $d[$campo] = $v;
+        }
     }
     return $d;
 }
@@ -288,14 +347,6 @@ function etiquetas_geo(array $cfg): array
     return array_filter($geo, static fn ($v) => $v !== '');
 }
 
-/** Secciones que admiten fondo alterno (fondo_alt). */
-const CON_FONDO_ALTERNO = ['categorias', 'cifras', 'contacto', 'faq', 'formulario', 'galeria', 'noticias', 'pasos',
-    'presupuesto', 'productos', 'tabla', 'tarjetas', 'testimonios', 'texto', 'zonas'];
-
-/** Separador entre secciones que va mejor con cada estilo si sitio.json no dice otro. */
-const SEPARADOR_DEL_ESTILO = ['comercial' => 'diagonal', 'elegante' => 'curva', 'brutal' => 'zigzag', 'calido' => 'curva',
-    'collage' => 'onda', 'retro' => 'diagonal'];
-
 /**
  * Relieve (plano|suave|intenso) y separador (ninguno|curva|diagonal|onda|zigzag) de apariencia, con sus valores
  * por defecto: relieve suave y el separador propio del estilo.
@@ -305,10 +356,11 @@ const SEPARADOR_DEL_ESTILO = ['comercial' => 'diagonal', 'elegante' => 'curva', 
  */
 function relieve_de(array $ap, string $estilo): array
 {
-    $relieve = in_array(txt($ap, 'relieve'), ['plano', 'suave', 'intenso'], true) ? $ap['relieve'] : 'suave';
+    $reglas = reglas()['apariencia'];
+    $relieve = in_array(txt($ap, 'relieve'), ['plano', 'suave', 'intenso'], true) ? $ap['relieve'] : $reglas['relieve'];
     $sep = txt($ap, 'separador');
     if (!in_array($sep, ['ninguno', 'curva', 'diagonal', 'onda', 'zigzag'], true)) {
-        $sep = SEPARADOR_DEL_ESTILO[$estilo] ?? 'ninguno';
+        $sep = $reglas['separador_por_estilo'][$estilo] ?? 'ninguno';
     }
     return [$relieve, $relieve === 'plano' ? 'ninguno' : $sep];
 }
@@ -327,7 +379,7 @@ function alternar_fondos(array $piezas, string $relieve): array
     }
     $n = 0;
     foreach ($piezas as $i => [$tipo, $d]) {
-        if (!in_array($tipo, CON_FONDO_ALTERNO, true)) {
+        if (!in_array($tipo, reglas()['apariencia']['con_fondo_alterno'], true)) {
             $n = 0; // tras una portada, banner o llamada se empieza de nuevo
             continue;
         }

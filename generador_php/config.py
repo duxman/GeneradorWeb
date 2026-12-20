@@ -3,7 +3,7 @@
 Es lo único que se edita para cambiar la web: datos del negocio, contacto, menú, redes,
 noticias, galería, estilo, gama y las secciones de cada página. Las páginas PHP lo leen en
 cada petición (src/web.php). Este módulo lo construye, lo valida y publica su esquema.
-Las reglas de aplicar_defectos() son las mismas que con_datos_del_sitio() en web.php.
+Las reglas de aplicar_defectos() están en reglas.py, que también leen web.php y el editor del encargo.
 """
 
 from __future__ import annotations
@@ -14,6 +14,7 @@ from typing import Any
 
 from .componentes import CATALOGO, ENLACE, IMAGEN, LISTA, OBJ, T, ErrorComponente, validar
 from .recetas import ESTILOS, GAMAS
+from .reglas import REGLAS, aplicar as _aplicar_reglas, campos_con_defecto
 
 VERSION = 1
 TIPOS_NEGOCIO = ["Organization", "LocalBusiness", "Store", "OnlineStore", "Restaurant", "Bakery", "CafeOrCoffeeShop",
@@ -65,15 +66,10 @@ ALCANCE["properties"]["zonas"]["description"] = "otras localidades o zonas a las
 ALCANCE["properties"]["paises"]["description"] = "países a los que te diriges (internacional)"
 
 # Datos de una sección que, si faltan, salen de los datos generales del sitio.
-DEFECTOS: dict[str, tuple[str, ...]] = {
-    "cabecera": ("sitio", "logo", "enlaces"),
-    "portada": ("titulo", "texto"),
-    "noticias": ("elementos",),
-    "galeria": ("imagenes",),
-    "contacto": ("direccion", "localidad", "telefono", "correo", "horario", "imagen"),
-    "zonas": ("elementos",),
-    "pie": ("sitio", "texto", "contacto", "redes"),
-}
+# Campos de cada sección que salen de los datos generales: vienen de reglas.py (fuente única con web.php y el editor).
+DEFECTOS: dict[str, tuple[str, ...]] = {t: campos_con_defecto(t) for t in REGLAS["defectos"]}
+# Los de contacto que se copian tal cual del bloque contacto (no las coordenadas, que salen de sitio.alcance).
+_DE_CONTACTO = tuple(r["campo"] for r in REGLAS["defectos"]["contacto"] if r.get("de", [""])[0].startswith("contacto."))
 
 BLOQUES: dict[str, Any] = {
     "$schema": T("ruta al esquema, para que el editor ayude al escribir"),
@@ -144,40 +140,8 @@ def _vacio(d: dict[str, Any], k: str) -> bool:
 
 
 def aplicar_defectos(tipo: str, d: dict[str, Any], cfg: dict[str, Any]) -> dict[str, Any]:
-    """Completa una sección con los datos generales, sin pisar los suyos."""
-    d = copy.deepcopy(d)
-    sitio, contacto = cfg.get("sitio") or {}, cfg.get("contacto") or {}
-    poner = lambda k, v: d.__setitem__(k, v) if _vacio(d, k) and v not in (None, "", [], {}) else None  # noqa: E731
-    if tipo == "cabecera":
-        poner("sitio", sitio.get("nombre"))
-        poner("logo", sitio.get("logo"))
-        poner("enlaces", cfg.get("menu"))
-        if "selector_modo" not in d and (cfg.get("apariencia") or {}).get("selector_modo"):
-            d["selector_modo"] = True
-    elif tipo == "portada":
-        poner("titulo", sitio.get("titulo") or sitio.get("nombre"))
-        poner("texto", sitio.get("descripcion"))
-    elif tipo in ("noticias", "galeria"):
-        clave = "elementos" if tipo == "noticias" else "imagenes"
-        todo = cfg.get(tipo) or []
-        poner(clave, todo[: d["max"]] if d.get("max") else todo)
-    elif tipo == "contacto":
-        for k in DEFECTOS["contacto"]:
-            poner(k, contacto.get(k))
-        alcance = sitio.get("alcance") or {}
-        if _vacio(d, "latitud") and _vacio(d, "longitud"):
-            poner("latitud", alcance.get("latitud"))
-            poner("longitud", alcance.get("longitud"))
-    elif tipo == "zonas":
-        alcance = sitio.get("alcance") or {}
-        nombres = [alcance.get("zona") or contacto.get("localidad"), *(alcance.get("zonas") or [])]
-        poner("elementos", [{"nombre": n} for n in nombres if isinstance(n, str) and n.strip()])
-    elif tipo == "pie":
-        poner("sitio", sitio.get("nombre"))
-        poner("texto", f"© {sitio.get('nombre', '')}")
-        poner("contacto", {k: contacto[k] for k in ("telefono", "whatsapp", "correo", "direccion") if contacto.get(k)})
-        poner("redes", cfg.get("redes"))
-    return d
+    """Completa una sección con los datos generales, sin pisar los suyos (reglas.py, las mismas que web.php)."""
+    return _aplicar_reglas(tipo, d, cfg)
 
 
 def _validar_formulario(donde: str, d: dict[str, Any]) -> None:
@@ -306,7 +270,7 @@ def subir_datos_generales(cfg: dict[str, Any], secciones: list[dict[str, Any]]) 
             if s.get(clave) and not cfg[tipo]:
                 cfg[tipo] = s.pop(clave)
         elif tipo == "contacto":
-            for k in DEFECTOS["contacto"]:
+            for k in _DE_CONTACTO:
                 if s.get(k) and _vacio(cfg["contacto"], k):
                     cfg["contacto"][k] = s.pop(k)
                 elif s.get(k) == cfg["contacto"].get(k):
