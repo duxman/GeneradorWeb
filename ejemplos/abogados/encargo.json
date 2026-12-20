@@ -210,7 +210,7 @@
         },
         {
           "tipo": "noticias",
-          "variante": "lista",
+          "variante": "lateral",
           "titulo": "Del blog",
           "max": 3
         },

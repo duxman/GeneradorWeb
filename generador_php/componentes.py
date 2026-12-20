@@ -75,8 +75,11 @@ CATALOGO: dict[str, dict[str, Any]] = {
     "noticias": {
         "descripcion": "Listado de noticias con imagen, categoría, fecha y resumen.",
         "variantes": {"rejilla": "tarjetas en columnas", "lista": "una debajo de otra con la imagen al lado",
-                      "destacada": "la primera grande y el resto al lado (portada de periódico)"},
-        "esquema": OBJ({"variante": VARIANTE("rejilla", "lista", "destacada"), **CABEZA,
+                      "destacada": "la primera grande y el resto al lado (portada de periódico)",
+                      "lateral": "imagen grande a un lado y texto al otro, alternando lados (revista)",
+                      "fondo": "la imagen de fondo con el titular encima",
+                      "deslizante": "fila que se desliza con el dedo o con flechas"},
+        "esquema": OBJ({"variante": VARIANTE("rejilla", "lista", "destacada", "lateral", "fondo", "deslizante"), **CABEZA,
                         "elementos": LISTA(OBJ({"titulo": T(), "resumen": T(), "fecha": FECHA, "categoria": T(),
                                                 "imagen": IMAGEN, "alt": T(), "url": T()}, ["titulo"]), 1),
                         "max": {"type": "integer", "minimum": 1, "description": "cuántas de la lista general 'noticias' mostrar"}}, ["elementos"]),

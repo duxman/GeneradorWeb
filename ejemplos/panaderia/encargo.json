@@ -63,6 +63,23 @@
       "resumen": "Desde enero, pan recién hecho también el domingo.",
       "fecha": "2026-12-20",
       "alt": "Escaparate en domingo"
+    },
+    {
+      "titulo": "Roscón de Reyes por encargo",
+      "resumen": "Reserva antes del 4 de enero.",
+      "fecha": "2026-12-15",
+      "categoria": "Encargos"
+    },
+    {
+      "titulo": "Nuevo pan de centeno",
+      "resumen": "Con masa madre de centeno y semillas.",
+      "fecha": "2026-12-10",
+      "categoria": "Obrador"
+    },
+    {
+      "titulo": "Horario de Navidad",
+      "resumen": "Abrimos el 24 y el 31 por la mañana.",
+      "fecha": "2026-12-05"
     }
   ],
   "galeria": [
@@ -122,7 +139,7 @@
         {
           "tipo": "noticias",
           "titulo": "Novedades",
-          "max": 3
+          "variante": "deslizante"
         },
         {
           "tipo": "galeria",

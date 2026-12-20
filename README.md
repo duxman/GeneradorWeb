@@ -121,7 +121,7 @@ Cada componente = `{"tipo": ..., "variante": ..., <sus datos>}`. Ejemplo complet
 | `cabecera` | simple, centrada (menú plegable en móvil, sin JS) |
 | `portada` | centrada, izquierda, dividida (texto + imagen), imagen (foto a pantalla completa), partida (panel de color y foto a sangre); `insignia` con punto, `destacado` (palabra resaltada del título), `nota`; los botones a teléfono o WhatsApp llevan icono |
 | `banner` | promocional (bloque con imagen y botón), franja (aviso arriba) |
-| `noticias` | rejilla, lista, destacada (una grande y el resto al lado) |
+| `noticias` | rejilla, lista, destacada (una grande y el resto al lado), lateral (imagen grande alternando lados), fondo (imagen de fondo con el titular encima), deslizante (fila con el dedo o flechas) |
 | `articulo` | artículo completo con entradilla, autor, fecha, imagen con pie y cita |
 | `tarjetas` | imagen, icono, precio (planes con ventajas), servicio (icono sobre la foto y «Ver más →»), sobre-foto (título encima de la foto), mosaico (bento: uno grande y el resto alrededor, sin huecos) |
 | `ventajas` | franja de ventajas con icono bajo la portada |

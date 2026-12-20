@@ -154,6 +154,14 @@ class PruebasSeo(unittest.TestCase):
         self.assertIn('<a class="ui-flotante" href="https://wa.me/34600111222"', html)
         self.assertIn("M4 20l1.3-3.9", html)  # icono de WhatsApp en el botón de la portada
         self.assertTrue((self.base / "public/assets/js/modo.js").is_file())
+        for v, clase in (("lateral", "ui-noticias-lateral"), ("fondo", "ui-noticias-fondo"), ("deslizante", "ui-noticias-deslizante")):
+            cfg["paginas"]["index"]["secciones"] = [{"tipo": "noticias", "variante": v,
+                                                     "elementos": [{"titulo": "Una", "imagen": "assets/img/logo/logo.svg"}]}]
+            (self.base / "config/sitio.json").write_text(json.dumps(cfg, ensure_ascii=False))
+            html = php(self.base, "index.php")
+            self.assertIn(clase, html)
+            self.assertEqual("assets/js/carrusel.js" in html, v == "deslizante")
+        self.assertTrue((self.base / "public/assets/js/carrusel.js").is_file())
 
     def test_alcance_geografico(self) -> None:
         cfg = json.loads((self.base / "config/sitio.json").read_text())

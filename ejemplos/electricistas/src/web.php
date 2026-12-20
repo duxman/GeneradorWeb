@@ -641,6 +641,10 @@ function pintar_pagina(string $id, string $publico = '', ?array $pagina_fija = n
     } elseif ($fin === count($piezas)) {
         echo "</main>\n";
     }
+    $deslizantes = array_filter($piezas, static fn ($p) => $p[0] === 'noticias' && txt($p[1], 'variante') === 'deslizante');
+    if ($deslizantes) {
+        echo "<script src=\"assets/js/carrusel.js\" defer></script>\n";
+    }
     if (in_array('galeria', $tipos, true)) {
         echo "<script src=\"assets/js/galeria.js\" defer></script>\n";
     }

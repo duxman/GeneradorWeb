@@ -72,6 +72,26 @@
       "categoria": "Obrador",
       "url": "articulo.php?a=masa-madre",
       "imagen": "assets/img/ejemplo-terracota-paisaje-4.svg"
+    },
+    {
+      "titulo": "Roscón de Reyes por encargo",
+      "resumen": "Reserva antes del 4 de enero.",
+      "fecha": "2026-12-15",
+      "categoria": "Encargos",
+      "imagen": "assets/img/ejemplo-terracota-paisaje-6.svg"
+    },
+    {
+      "titulo": "Nuevo pan de centeno",
+      "resumen": "Con masa madre de centeno y semillas.",
+      "fecha": "2026-12-10",
+      "categoria": "Obrador",
+      "imagen": "assets/img/ejemplo-terracota-paisaje-1.svg"
+    },
+    {
+      "titulo": "Horario de Navidad",
+      "resumen": "Abrimos el 24 y el 31 por la mañana.",
+      "fecha": "2026-12-05",
+      "imagen": "assets/img/ejemplo-terracota-paisaje-2.svg"
     }
   ],
   "galeria": [
@@ -133,7 +153,7 @@
         {
           "tipo": "noticias",
           "titulo": "Novedades",
-          "max": 3
+          "variante": "deslizante"
         },
         {
           "tipo": "galeria",

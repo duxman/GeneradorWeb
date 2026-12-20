@@ -251,7 +251,8 @@
           "tipo": "noticias",
           "titulo": "Guías",
           "max": 3,
-          "antetitulo": "Consejos"
+          "antetitulo": "Consejos",
+          "variante": "fondo"
         },
         {
           "tipo": "llamada",

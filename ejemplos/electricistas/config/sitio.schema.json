@@ -741,7 +741,10 @@
                         "enum": [
                           "rejilla",
                           "lista",
-                          "destacada"
+                          "destacada",
+                          "lateral",
+                          "fondo",
+                          "deslizante"
                         ],
                         "description": "por defecto rejilla"
                       },
