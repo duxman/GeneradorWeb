@@ -93,6 +93,9 @@ def plantilla_encargo() -> str:
     L = [
         "# Encargo de web · GeneradorWeb",
         "",
+        "> **Obsoleto desde la 0.9.** El encargo es ahora `encargo.json`, que se rellena con `editor-encargo.html` o hablando",
+        "> con el asistente. Esta plantilla se sigue leyendo, pero ya no se mantiene: pide «convierte ENCARGO.md a encargo.json».",
+        "",
         "<!--",
         "Cómo rellenarlo:",
         "1. Escribe después de los dos puntos. Lo marcado con * es obligatorio. Lo que va entre estas marcas es ayuda.",
@@ -404,6 +407,9 @@ def revisar_encargo(texto: Any, destino: str | None = None) -> dict[str, Any]:
     e = _leer(texto)
     faltan = list(e["errores_de_formato"])
     conviene: list[str] = []
+    if isinstance(texto, str) and not texto.lstrip().startswith("{"):
+        conviene.append("ENCARGO.md está obsoleto: pásalo a encargo.json con convertir_encargo (se sigue leyendo, "
+                        "pero ya no se mantiene y se quitará en una versión futura)")
     faltan_ia, conviene_ia, resumen_ia = revisar_ia(e)
     faltan += faltan_ia
     conviene += conviene_ia
@@ -528,6 +534,7 @@ def _datos(e: dict[str, Any]) -> dict[str, Any]:
 # ---------------------------------------------------------------- creación
 
 def crear_plantilla(destino: str, sobrescribir: bool = False) -> dict[str, Any]:
+    """OBSOLETO desde la 0.9: el encargo es encargo.json (iniciar_encargo). Se mantiene solo por compatibilidad."""
     base = Path(destino).expanduser()
     if not base.is_absolute():
         raise ErrorEncargo("'destino' tiene que ser una ruta absoluta")
@@ -536,7 +543,9 @@ def crear_plantilla(destino: str, sobrescribir: bool = False) -> dict[str, Any]:
         raise ErrorEncargo(f"ya existe {f}; pasa sobrescribir=true para empezar uno en blanco")
     base.mkdir(parents=True, exist_ok=True)
     f.write_text(plantilla_encargo(), encoding="utf-8")
-    return {"encargo": str(f), "siguiente": "Que el diseñador lo rellene y luego revisar_encargo para ver qué falta."}
+    return {"encargo": str(f), "obsoleto": "ENCARGO.md ya no es el camino recomendado: usa iniciar_encargo (encargo.json "
+            "y su editor visual). Este archivo se puede pasar a encargo.json con convertir_encargo.",
+            "siguiente": "Que el diseñador lo rellene y luego revisar_encargo para ver qué falta."}
 
 
 def buscar_encargo(destino: str) -> Path | None:
@@ -560,7 +569,7 @@ def generar_desde_encargo(destino: str, archivo: str | None = None, sobrescribir
         archivo = str(encontrado) if encontrado else ARCHIVO_JSON
     ruta = (base / archivo) if not Path(archivo).is_absolute() else Path(archivo)
     if not ruta.is_file():
-        raise ErrorEncargo(f"no existe {ruta}; crea el editor con crear_editor_encargo (o la plantilla con crear_plantilla_encargo)")
+        raise ErrorEncargo(f"no existe {ruta}; créalo con iniciar_encargo")
     e = _leer(ruta.read_text(encoding="utf-8"))
     de_ejemplo = rellenar_encargo(e) if rellenar_ejemplos else []
     rev = revisar_encargo(e, str(base))

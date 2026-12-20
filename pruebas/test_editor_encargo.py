@@ -69,6 +69,54 @@ class Editor(unittest.TestCase):
             self.assertIn("Panader", (Path(t) / "editor-encargo.html").read_text(encoding="utf-8").split("const INICIAL", 1)[1][:3000])
         self.assertFalse(revisar_encargo(EJEMPLO.read_text(encoding="utf-8"))["vacio"])
 
+    def test_el_chat_escribe_en_el_mismo_encargo(self):
+        from generador_php.encargo_edicion import actualizar_encargo
+        with tempfile.TemporaryDirectory() as t:
+            r = actualizar_encargo(t, {"sitio": {"nombre": "Floristería Rosa", "descripcion": "Flores en Teruel"},
+                                       "apariencia": {"estilo": "calido", "gama": "terracota"}})
+            self.assertTrue(Path(r["editor"]).is_file())
+            enc = json.loads((Path(t) / "encargo.json").read_text(encoding="utf-8"))
+            self.assertEqual(enc["sitio"]["nombre"], "Floristería Rosa")
+            self.assertEqual([c["tipo"] for c in enc["paginas"][0]["componentes"]], ["cabecera", "portada", "pie"])
+            self.assertIn("Floristería Rosa", (Path(t) / "editor-encargo.html").read_text(encoding="utf-8"))
+            self.assertTrue(r["revision"]["listo"], r["revision"]["faltan"])
+            # mezcla clave a clave, null borra, la página se sustituye por nombre y se añade otra
+            r = actualizar_encargo(t, {"sitio": {"titulo": "Flores", "descripcion": None},
+                                       "paginas": [{"nombre": "index", "componentes": [
+                                           {"tipo": "cabecera"}, {"tipo": "portada", "generar": "Escaparate con rosas"},
+                                           {"tipo": "pie"}]}, {"nombre": "contacto", "componentes": [{"tipo": "contacto"}]}]})
+            enc = json.loads((Path(t) / "encargo.json").read_text(encoding="utf-8"))
+            self.assertEqual(enc["sitio"], {"nombre": "Floristería Rosa", "titulo": "Flores"})
+            self.assertEqual([p["nombre"] for p in enc["paginas"]], ["index", "contacto"])
+            self.assertFalse(r["revision"]["listo"])  # sin descripción
+            actualizar_encargo(t, {"paginas": [{"nombre": "contacto", "borrar": True}],
+                                   "sitio": {"descripcion": "Flores en Teruel"}})
+            enc = json.loads((Path(t) / "encargo.json").read_text(encoding="utf-8"))
+            self.assertEqual([p["nombre"] for p in enc["paginas"]], ["index"])
+            # nada a medias: con un error no se guarda
+            antes = (Path(t) / "encargo.json").read_text(encoding="utf-8")
+            for malo in ({"paginas": [{"nombre": "index", "componentes": [{"tipo": "carrusel"}]}]}, {"otra": 1}, {"menu": "x"}):
+                with self.assertRaises(ErrorEncargo):
+                    actualizar_encargo(t, malo)
+            self.assertEqual((Path(t) / "encargo.json").read_text(encoding="utf-8"), antes)
+            generar_desde_encargo(t, rellenar_ejemplos=True)
+            self.assertTrue((Path(t) / "config/sitio.json").is_file())
+
+    def test_encargo_md_obsoleto_se_convierte(self):
+        from generador_php.encargo_edicion import actualizar_encargo, convertir_encargo
+        with tempfile.TemporaryDirectory() as t:
+            shutil.copyfile(RAIZ / "ejemplos/ENCARGO-panaderia.md", Path(t) / "ENCARGO.md")
+            self.assertIn("obsoleto", " ".join(revisar_encargo((Path(t) / "ENCARGO.md").read_text(encoding="utf-8"))["conviene"]))
+            with self.assertRaisesRegex(ErrorEncargo, "convertir_encargo"):
+                actualizar_encargo(t, {"sitio": {"nombre": "x"}})
+            md = revisar_encargo((Path(t) / "ENCARGO.md").read_text(encoding="utf-8"))
+            r = convertir_encargo(t)
+            self.assertEqual(r["revision"]["listo"], md["listo"])
+            self.assertEqual(r["revision"]["resumen"], md["resumen"])
+            self.assertTrue((Path(t) / "ENCARGO.md").is_file())
+            with self.assertRaises(ErrorEncargo):
+                convertir_encargo(t)
+
     @unittest.skipUnless(shutil.which("node"), "sin node")
     def test_javascript_valido(self):
         js = editor_html().split("<script>", 1)[1].split("</script>", 1)[0]

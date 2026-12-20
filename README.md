@@ -64,7 +64,7 @@ A partir de ahí puedes seguir de dos formas.
 1. Abre **`editor-encargo.html`** con doble clic. Se abre en tu navegador, ya cargado con tu encargo, y no necesita internet.
 2. Rellénalo con clics:
    - los datos del negocio y del contacto;
-   - el estilo y los colores, viendo cómo queda cada uno;
+   - el diseño: primero eliges uno de los diseños completos (estilo, colores y secciones) y, si quieres, cambias el estilo o los colores por separado en «Avanzado»;
    - las páginas y sus secciones, que se añaden desde una paleta.
 
    Un contador te dice en todo momento lo que falta. Lo que escribes se va guardando en tu navegador, así que puedes cerrarlo y seguir otro día.
@@ -83,8 +83,10 @@ Es la forma más cómoda si un diseñador o un cliente prepara la web.
 
 Si no quieres usar el editor, díselo al asistente y sigue hablando con él:
 
-1. Te enseña los estilos, los colores y las secciones posibles, y **te pregunta qué prefieres**. No crea nada hasta que elijas.
+1. Te enseña unos cuantos **diseños completos** que encajan con tu negocio (cada uno con su estilo, sus colores y sus secciones) y **te pregunta cuál prefieres** y qué cambiarías. No crea nada hasta que elijas.
 2. Contesta a lo que te pregunte (teléfono, dirección, horario…). Lo que no sepas, déjalo: se puede cambiar después.
+
+Todo lo que le digas lo va apuntando en el mismo **`encargo.json`**. Así puedes mezclar las dos formas: empezar hablando y terminar de rellenar con clics en el editor, o al revés.
 
 ---
 

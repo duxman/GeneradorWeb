@@ -18,6 +18,7 @@ from .config import BLOQUES, TIPOS_NEGOCIO, TIPOS_NEGOCIO_ES
 from .imagenes import svg
 from .recetas import ESTILOS, GAMAS
 from .reglas import REGLAS
+from .propuestas import listar_propuestas
 
 ARCHIVO = "editor-encargo.html"
 _PLANTILLAS = Path(__file__).parent / "plantillas"
@@ -56,6 +57,10 @@ def datos_editor() -> dict[str, Any]:
                                                   "para salir en búsquedas locales y en Google Maps."}
     return {
         "reglas": REGLAS,
+        # lo primero que se enseña: diseños completos (estilo + gama + secciones); estilos y gamas sueltos, en «Avanzado»
+        "propuestas": [{"id": p["id"], "categoria": p["categoria"], "nombre": p["nombre"], "resumen": p["resumen"],
+                        "estilo": p["estilo"], "gama": p["gama"], "secciones": [c["tipo"] for c in p["componentes"]]}
+                       for p in listar_propuestas()],
         "componentes": {k: {"descripcion": v["descripcion"], "variantes": v["variantes"] or {}, "esquema": v["esquema"]}
                         for k, v in CATALOGO.items()},
         "imagenes": {k: [[lista, clave, list(variantes or [])] for lista, clave, variantes, _ in v.get("imagenes", [])]

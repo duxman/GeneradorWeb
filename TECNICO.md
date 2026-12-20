@@ -48,7 +48,11 @@ En [`ejemplos/`](ejemplos/LEEME.md) hay cinco webs completas, cada una con su `e
 
 [`editor-encargo.html`](editor-encargo.html) es el editor visual para el diseñador: se abre con doble clic en el navegador (no necesita internet ni servidor) y se rellena con clics: datos del negocio, contacto, estilo y gama eligiendo entre muestras, páginas y componentes desde una paleta, con un formulario para cada uno. Un contador avisa en todo momento de lo que falta y lo guarda solo en el navegador. «Rellenar lo que falta con ejemplos» pone lorem ipsum variado donde falte, para ver ya el formato y cambiarlo después; `generar_desde_encargo` con `rellenar_ejemplos` hace lo mismo al crear la web. Al terminar, «Guardar encargo.json» en la carpeta del proyecto. `crear_editor_encargo` (o `python -m generador_php editor-encargo /ruta/proyecto`) deja una copia en el proyecto. Ejemplo: [`ejemplos/encargo-panaderia.json`](ejemplos/encargo-panaderia.json), que se puede abrir con «Abrir encargo…».
 
-Quien prefiera texto tiene la misma plantilla en Markdown: [`ENCARGO.md`](ENCARGO.md), marcando con `[x]` los componentes estándar de cada página y completando sus datos. `/GeneradorWeb` la revisa (`revisar_encargo`) y, si falta algo, dice exactamente qué y qué imágenes hay que entregar; si está completa, crea la web (`generar_desde_encargo`). Ejemplo rellenado: [`ejemplos/ENCARGO-panaderia.md`](ejemplos/ENCARGO-panaderia.md).
+**`encargo.json` es el único origen al crear una web (0.9).** El editor y el chat escriben en el mismo archivo: por el chat, el asistente guarda lo acordado con `actualizar_encargo` (mezcla `sitio`, `contacto`, `apariencia` e `ia` clave a clave; sustituye las listas; las páginas, por nombre; si el resultado quedara mal formado no guarda nada) y rehace el editor para que se abra con ello. La web se crea siempre con `generar_desde_encargo`; ya creada, se cambia en `config/sitio.json`.
+
+**Propuestas primero.** El paso «Estilo y color» del editor y `opciones_de_inicio` empiezan por las 16 propuestas (estilo, gama y secciones). Elegir una pone su estilo y su gama y, si la portada aún no tiene nada escrito, sus secciones vacías. Estilos y gamas sueltos quedan en «Avanzado».
+
+**`ENCARGO.md` está obsoleto.** Se sigue leyendo (`revisar_encargo` avisa en `conviene`), pero ya no se mantiene y se quitará en una versión futura. `convertir_encargo` lo pasa a `encargo.json` sin tocar el original. Ejemplo antiguo: [`ejemplos/ENCARGO-panaderia.md`](ejemplos/ENCARGO-panaderia.md).
 
 ## Artículos e imágenes con IA desde el encargo
 
@@ -107,7 +111,9 @@ Si hace falta una sección que no está en el catálogo, se crea a medida para e
 | `validar_config(config)` | Comprueba un `sitio.json` editado a mano |
 | `revisar_seo(config)` | Avisos de SEO y posicionamiento |
 | `iniciar_encargo(destino)` | Primera vez: `encargo.json` en blanco y su editor, con los pasos para rellenarlo |
-| `crear_editor_encargo` / `crear_plantilla_encargo` / `revisar_encargo` / `generar_desde_encargo` | Encargo del diseñador: editor visual (encargo.json) o plantilla Markdown, qué falta y creación |
+| `actualizar_encargo(destino, cambios)` | Guarda en `encargo.json` lo acordado por el chat y rehace el editor |
+| `crear_editor_encargo` / `revisar_encargo` / `generar_desde_encargo` | Editor visual, qué falta y creación de la web |
+| `convertir_encargo` / `crear_plantilla_encargo` | Obsoletos: pasar `ENCARGO.md` a `encargo.json` / crear la plantilla Markdown |
 | `formato_articulo` / `crear_articulo` / `revisar_articulo` / `registrar_articulo` | Artículos HTML con formato revisado |
 | `anadir_noticia` / `anadir_imagen_galeria` / `revisar_contenido` | Noticias, galería y revisión de todo el contenido |
 | `revisar_diseno(destino)` | Revisión de diseño con el detector de Impeccable sobre las páginas generadas |

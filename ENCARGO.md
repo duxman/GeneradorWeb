@@ -1,5 +1,8 @@
 # Encargo de web · GeneradorWeb
 
+> **Obsoleto desde la 0.9.** El encargo es ahora `encargo.json`, que se rellena con `editor-encargo.html` o hablando
+> con el asistente. Esta plantilla se sigue leyendo, pero ya no se mantiene: pide «convierte ENCARGO.md a encargo.json».
+
 <!--
 Cómo rellenarlo:
 1. Escribe después de los dos puntos. Lo marcado con * es obligatorio. Lo que va entre estas marcas es ayuda.
@@ -23,10 +26,12 @@ Cuando esté listo, pide /GeneradorWeb usar ENCARGO.md: lo revisará y te dirá 
 - imagen_social: <!-- imagen al compartir en redes, 1200x630 (assets/img/social.jpg) -->
 - favicon: <!-- icono de la pestaña (assets/img/logo/favicon.png) -->
 - rango_precios: <!-- para la ficha del negocio en buscadores: €, €€, €€€ -->
+- alcance: nivel:  | zona:  | zonas:  | paises:  | codigo_region:  | latitud:  | longitud:
 - tipo:  <!-- Organization | LocalBusiness | Store | OnlineStore | Restaurant | Bakery | CafeOrCoffeeShop | BeautySalon | HairSalon | BookStore | JewelryStore | ToyStore | HardwareStore | ClothingStore | ProfessionalService | AccountingService | LegalService | HomeAndConstructionBusiness | FoodEstablishment | NewsMediaOrganization | EducationalOrganization | MedicalBusiness | LodgingBusiness | SportsActivityLocation | AutomotiveBusiness | TravelAgency -->
 
 ## 2. Contacto, redes y menú
 - telefono: 
+- whatsapp: <!-- número de WhatsApp con prefijo, p. ej. +34 600 000 000 -->
 - correo: 
 - direccion: <!-- calle y número -->
 - localidad: 
@@ -42,9 +47,12 @@ Cuando esté listo, pide /GeneradorWeb usar ENCARGO.md: lo revisará y te dirá 
   - texto: Inicio | url: ./
 
 ## 3. Apariencia
-- estilo*:  <!-- base | editorial | revista | minimal | brutal | elegante | amable | tech | comercial -->
-- gama*:  <!-- marino | esmeralda | terracota | lavanda | coral | oliva | pizarra | oro | ciruela | menta -->
+- estilo*:  <!-- base | editorial | revista | minimal | brutal | elegante | amable | tech | comercial | calido | collage | cristal | retro -->
+- gama*:  <!-- marino | esmeralda | terracota | lavanda | coral | oliva | pizarra | oro | ciruela | menta | vibrante | citrico -->
 - modo: auto  <!-- auto | claro | oscuro -->
+- relieve: suave  <!-- suave | intenso | plano -->
+- movimiento: suave  <!-- suave | ninguno -->
+- separador:  <!-- curva | diagonal | onda | zigzag | ninguno; vacío = el del estilo -->
 
 ## 4. Listas generales (las usan las secciones de noticias y galería)
 - noticias:
@@ -60,16 +68,18 @@ Cuando esté listo, pide /GeneradorWeb usar ENCARGO.md: lo revisará y te dirá 
 ### Componentes
 <!-- Marca con [x] y ordena. Para repetir uno, duplica su línea y su bloque de datos con (2), (3)... -->
 - [ ] cabecera  <!-- Barra superior fija con el nombre del sitio, menú (plegable en móvil) y un botón opcional. (variantes: simple, centrada) -->
-- [ ] portada  <!-- Portada (hero) grande al principio: titular, texto y botones. (variantes: centrada, izquierda, dividida, imagen) -->
+- [ ] portada  <!-- Portada (hero) grande al principio: titular, texto y botones. (variantes: centrada, izquierda, dividida, imagen, partida) -->
 - [ ] banner  <!-- Banner publicitario o de aviso. (variantes: promocional, franja) -->
-- [ ] noticias  <!-- Listado de noticias con imagen, categoría, fecha y resumen. (variantes: rejilla, lista, destacada) -->
+- [ ] noticias  <!-- Listado de noticias con imagen, categoría, fecha y resumen. (variantes: rejilla, lista, destacada, lateral, fondo, deslizante) -->
 - [ ] articulo  <!-- Artículo completo para leer: categoría, titular, entradilla, autor, fecha, imagen con pie, párrafos y cita destacada. -->
-- [ ] tarjetas  <!-- Rejilla de tarjetas para servicios, productos, artículos relacionados o planes de precios. (variantes: imagen, icono, precio) -->
+- [ ] tarjetas  <!-- Rejilla de tarjetas para servicios, productos, artículos relacionados o planes de precios. (variantes: imagen, icono, precio, servicio, sobre-foto, mosaico) -->
+- [ ] ventajas  <!-- Franja de ventajas con icono (24 horas, cobertura, garantía...); queda bien justo bajo la portada. -->
 - [ ] galeria  <!-- Galería de imágenes con visor a pantalla completa (flechas, Esc). (variantes: rejilla, mosaico, carrusel) -->
 - [ ] testimonios  <!-- Opiniones de clientes o usuarios con nombre, cargo y foto opcional. -->
 - [ ] cifras  <!-- Cifras destacadas (años, clientes, premios...). -->
-- [ ] faq  <!-- Preguntas frecuentes plegables. -->
-- [ ] llamada  <!-- Llamada a la acción: titular, texto y uno o dos botones. -->
+- [ ] faq  <!-- Preguntas frecuentes plegables. (variantes: lista, dos-columnas) -->
+- [ ] llamada  <!-- Llamada a la acción: titular, texto y uno o dos botones (tel:, mailto: y WhatsApp llevan icono). (variantes: suave, oscura) -->
+- [ ] zonas  <!-- Zonas a las que das servicio (salen de sitio.alcance si no pones otras): ayuda al SEO local. (variantes: lista, etiquetas) -->
 - [ ] texto  <!-- Sección de texto plano con título opcional. -->
 - [ ] formulario  <!-- Formulario por POST con CSRF y validación en el servidor; guarda los envíos válidos en datos/. -->
 - [ ] tabla  <!-- Tabla de datos con cabecera de columnas. -->
@@ -77,7 +87,7 @@ Cuando esté listo, pide /GeneradorWeb usar ENCARGO.md: lo revisará y te dirá 
 - [ ] categorias  <!-- Categorías o secciones del sitio, como mosaico de fotos o como fila de botones. (variantes: imagen, chips) -->
 - [ ] presupuesto  <!-- Configurador de presupuesto: el cliente marca servicios o indica cantidades, ve el total con IVA al momento y lo envía con sus datos. El servidor recalcula el total con sus propios precios. -->
 - [ ] pasos  <!-- Cómo funciona: pasos numerados con icono opcional. -->
-- [ ] contacto  <!-- Datos del negocio: dirección, teléfono, correo, horario e imagen del local. -->
+- [ ] contacto  <!-- Datos del negocio: dirección, teléfono, correo, horario, mapa con «Cómo llegar» e imagen del local. -->
 - [ ] logos  <!-- Franja de clientes, marcas o medios (con logotipo o solo el nombre). -->
 - [ ] pie  <!-- Pie de página. (variantes: simple, columnas) -->
 
@@ -92,16 +102,20 @@ Cuando esté listo, pide /GeneradorWeb usar ENCARGO.md: lo revisará y te dirá 
 - enlaces:
   - texto*:  | url*:
 - boton: texto*:  | url*:
+- selector_modo: <!-- si o no; botón de modo claro/oscuro (si falta, apariencia.selector_modo) -->
 
 #### portada
-- variante: <!-- centrada | izquierda | dividida | imagen; por defecto centrada -->
+- variante: <!-- centrada | izquierda | dividida | imagen | partida; por defecto centrada -->
 - antetitulo: 
+- insignia: <!-- aviso corto con un punto que late, p. ej. «Servicio 24 h · 365 días» -->
 - titulo*: 
+- destacado: <!-- palabra o frase del título que sale resaltada -->
 - texto: 
 - imagen: <!-- ruta relativa (assets/img/x.jpg) o https://; si falta, se pone una imagen de ejemplo -->
 - alt: 
 - botones:
   - texto*:  | url*:
+- nota: <!-- línea pequeña bajo los botones, p. ej. «En 20 minutos en tu casa» -->
 
 #### banner
 - variante: <!-- promocional | franja; por defecto promocional -->
@@ -112,7 +126,8 @@ Cuando esté listo, pide /GeneradorWeb usar ENCARGO.md: lo revisará y te dirá 
 - boton: texto*:  | url*:
 
 #### noticias
-- variante: <!-- rejilla | lista | destacada; por defecto rejilla -->
+- variante: <!-- rejilla | lista | destacada | lateral | fondo | deslizante; por defecto rejilla -->
+- antetitulo: <!-- rótulo pequeño encima del título, p. ej. «Servicios» -->
 - titulo: 
 - intro: 
 - ver_todo: texto*:  | url*:
@@ -136,16 +151,23 @@ Cuando esté listo, pide /GeneradorWeb usar ENCARGO.md: lo revisará y te dirá 
 - cita_tras: <!-- número; párrafo tras el que va la cita (por defecto 1) -->
 
 #### tarjetas
-- variante: <!-- imagen | icono | precio; por defecto imagen -->
+- variante: <!-- imagen | icono | precio | servicio | sobre-foto | mosaico; por defecto imagen -->
+- antetitulo: <!-- rótulo pequeño encima del título, p. ej. «Servicios» -->
 - titulo: 
 - intro: 
 - ver_todo: texto*:  | url*:
 - fondo_alt: <!-- si o no -->
+- enlace_texto: <!-- texto del enlace de cada tarjeta en la variante servicio (por defecto «Ver más») -->
 - elementos*:
   - titulo*:  | texto:  | imagen:  | alt:  | icono:  | etiqueta:  | url:  | precio:  | periodo:  | ventajas:  | boton:  | destacada:
 
+#### ventajas
+- elementos*:
+  - icono:  | titulo*:  | texto:  | url:
+
 #### galeria
 - variante: <!-- rejilla | mosaico | carrusel; por defecto rejilla -->
+- antetitulo: <!-- rótulo pequeño encima del título, p. ej. «Servicios» -->
 - titulo: 
 - intro: 
 - ver_todo: texto*:  | url*:
@@ -155,6 +177,7 @@ Cuando esté listo, pide /GeneradorWeb usar ENCARGO.md: lo revisará y te dirá 
 - max: <!-- número; cuántas de la lista general 'galeria' mostrar -->
 
 #### testimonios
+- antetitulo: <!-- rótulo pequeño encima del título, p. ej. «Servicios» -->
 - titulo: 
 - intro: 
 - ver_todo: texto*:  | url*:
@@ -163,6 +186,7 @@ Cuando esté listo, pide /GeneradorWeb usar ENCARGO.md: lo revisará y te dirá 
   - texto*:  | nombre*:  | cargo:  | foto:
 
 #### cifras
+- antetitulo: <!-- rótulo pequeño encima del título, p. ej. «Servicios» -->
 - titulo: 
 - intro: 
 - ver_todo: texto*:  | url*:
@@ -171,6 +195,8 @@ Cuando esté listo, pide /GeneradorWeb usar ENCARGO.md: lo revisará y te dirá 
   - valor*:  | texto*:
 
 #### faq
+- variante: <!-- lista | dos-columnas; por defecto lista -->
+- antetitulo: <!-- rótulo pequeño encima del título, p. ej. «Servicios» -->
 - titulo: 
 - intro: 
 - ver_todo: texto*:  | url*:
@@ -179,10 +205,25 @@ Cuando esté listo, pide /GeneradorWeb usar ENCARGO.md: lo revisará y te dirá 
   - pregunta*:  | respuesta*:
 
 #### llamada
+- variante: <!-- suave | oscura; por defecto suave -->
 - titulo*: 
 - texto: 
 - boton: texto*:  | url*:
 - boton2: texto*:  | url*:
+
+#### zonas
+- variante: <!-- lista | etiquetas; por defecto lista -->
+- antetitulo: <!-- rótulo pequeño encima del título, p. ej. «Servicios» -->
+- titulo: 
+- intro: 
+- ver_todo: texto*:  | url*:
+- fondo_alt: <!-- si o no -->
+- texto: 
+- imagen: <!-- ruta relativa (assets/img/x.jpg) o https://; si falta, se pone una imagen de ejemplo -->
+- alt: 
+- elementos*:
+  - nombre*:  | url:
+- boton: texto*:  | url*:
 
 #### texto
 - titulo: 
@@ -191,6 +232,7 @@ Cuando esté listo, pide /GeneradorWeb usar ENCARGO.md: lo revisará y te dirá 
   - 
 
 #### formulario
+- antetitulo: <!-- rótulo pequeño encima del título, p. ej. «Servicios» -->
 - titulo: 
 - intro: 
 - ver_todo: texto*:  | url*:
@@ -201,6 +243,7 @@ Cuando esté listo, pide /GeneradorWeb usar ENCARGO.md: lo revisará y te dirá 
   - nombre*:  | etiqueta*:  | tipo:  | obligatorio:  | max:  | opciones:
 
 #### tabla
+- antetitulo: <!-- rótulo pequeño encima del título, p. ej. «Servicios» -->
 - titulo: 
 - intro: 
 - ver_todo: texto*:  | url*:
@@ -213,6 +256,7 @@ Cuando esté listo, pide /GeneradorWeb usar ENCARGO.md: lo revisará y te dirá 
 
 #### productos
 - variante: <!-- rejilla | compacta | escaparate; por defecto rejilla -->
+- antetitulo: <!-- rótulo pequeño encima del título, p. ej. «Servicios» -->
 - titulo: 
 - intro: 
 - ver_todo: texto*:  | url*:
@@ -223,6 +267,7 @@ Cuando esté listo, pide /GeneradorWeb usar ENCARGO.md: lo revisará y te dirá 
 
 #### categorias
 - variante: <!-- imagen | chips; por defecto imagen -->
+- antetitulo: <!-- rótulo pequeño encima del título, p. ej. «Servicios» -->
 - titulo: 
 - intro: 
 - ver_todo: texto*:  | url*:
@@ -231,6 +276,7 @@ Cuando esté listo, pide /GeneradorWeb usar ENCARGO.md: lo revisará y te dirá 
   - nombre*:  | detalle:  | url:  | imagen:  | alt:
 
 #### presupuesto
+- antetitulo: <!-- rótulo pequeño encima del título, p. ej. «Servicios» -->
 - titulo: 
 - intro: 
 - ver_todo: texto*:  | url*:
@@ -246,6 +292,7 @@ Cuando esté listo, pide /GeneradorWeb usar ENCARGO.md: lo revisará y te dirá 
   - nombre*:  | etiqueta*:  | tipo:  | obligatorio:  | max:
 
 #### pasos
+- antetitulo: <!-- rótulo pequeño encima del título, p. ej. «Servicios» -->
 - titulo: 
 - intro: 
 - ver_todo: texto*:  | url*:
@@ -254,13 +301,18 @@ Cuando esté listo, pide /GeneradorWeb usar ENCARGO.md: lo revisará y te dirá 
   - titulo*:  | texto:  | icono:
 
 #### contacto
+- antetitulo: <!-- rótulo pequeño encima del título, p. ej. «Servicios» -->
 - titulo: 
 - intro: 
 - ver_todo: texto*:  | url*:
 - fondo_alt: <!-- si o no -->
 - direccion: 
+- localidad: 
 - telefono: 
 - correo: 
+- mapa: <!-- si o no; mapa y botón «Cómo llegar» (por defecto, sí si hay dirección); con latitud y longitud usa OpenStreetMap, si no, Google Maps. Por RGPD no se carga hasta que el visitante pulsa «Ver mapa» -->
+- latitud: <!-- número -->
+- longitud: <!-- número -->
 - horario:
   - dias*:  | horas*:  | schema:
 - imagen: <!-- ruta relativa (assets/img/x.jpg) o https://; si falta, se pone una imagen de ejemplo -->
@@ -278,6 +330,7 @@ Cuando esté listo, pide /GeneradorWeb usar ENCARGO.md: lo revisará y te dirá 
 - texto: 
 - columnas:
   - titulo*:  | enlaces:
-- contacto: telefono:  | correo:  | direccion:
+- contacto: telefono:  | whatsapp:  | correo:  | direccion:
 - redes:
   - texto*:  | url*:
+- flotante: <!-- si o no; botón fijo abajo a la derecha para escribir por WhatsApp (contacto.whatsapp) o llamar (contacto.telefono) -->

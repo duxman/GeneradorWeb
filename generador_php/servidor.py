@@ -23,6 +23,7 @@ from .contenido import FORMATO, ErrorContenido, anadir_imagen, anadir_noticia, c
 from .despliegue import ErrorDespliegue, preparar_despliegue
 from .encargo import ErrorEncargo, buscar_encargo, crear_plantilla, generar_desde_encargo, revisar_encargo
 from .encargo_visual import crear_editor, iniciar_encargo
+from .encargo_edicion import actualizar_encargo, convertir_encargo
 from .contenido_ia import ErrorContenidoIA, editar_imagen, generar_imagenes, plan as plan_contenido
 from .ia import ErrorIA
 from .muestrario import crear_muestrario
@@ -34,31 +35,33 @@ from .recetas import proponer
 INSTRUCCIONES = """Genera webs PHP para un servidor LAMP a partir de un contexto y una lista de componentes.
 Todo lo configurable (datos del negocio, contacto, menú, redes, noticias, galería, estilo, gama y secciones) queda en
 config/sitio.json, fuera de public/: para cambiar la web solo se edita ese JSON (estándar en esquema_config).
+ENCARGO.JSON ES EL ÚNICO ORIGEN AL CREAR UNA WEB: el editor visual y tú (por el chat, con actualizar_encargo) escribís
+   en el mismo encargo.json, y la web se crea siempre con generar_desde_encargo. Ya creada, se cambia en config/sitio.json.
 PRIMERA VEZ en un proyecto (no hay config/sitio.json, encargo.json ni ENCARGO.md): llama a iniciar_encargo. Crea
    encargo.json en blanco y editor-encargo.html cargado con él. Dile al usuario dónde están los dos archivos y dale,
    paso a paso, como_actualizarlo. Dile también que, si lo prefiere, puede seguir hablando contigo sin el editor.
    Si revisar_encargo devuelve vacio=true, el encargo sigue en blanco: no sueltes la lista de lo que falta; recuérdale
-   como_actualizarlo (crear_editor_encargo lo devuelve) o sigue con él por el chat (AL EMPEZAR sin encargo).
-0. Si el proyecto tiene un encargo del diseñador (encargo.json del editor visual, o ENCARGO.md): revisar_encargo.
-   Si faltan datos, NO generes: di exactamente qué falta y qué imágenes hay que entregar, y ofrece crearla ya con texto
-   de ejemplo (generar_desde_encargo con rellenar_ejemplos=true) para ver el formato. Si está listo, generar_desde_encargo.
-   Si el usuario quiere que el diseñador lo rellene, crear_editor_encargo (página visual que se rellena con clics y
-   guarda encargo.json); crear_plantilla_encargo solo si prefiere el Markdown.
+   como_actualizarlo o sigue con él por el chat.
+0. Con encargo: revisar_encargo. Si solo hay ENCARGO.md (obsoleto), ofrece convertir_encargo. Si faltan datos, NO
+   generes: di exactamente qué falta y qué imágenes hay que entregar (puede completarlo en el editor o decírtelo a ti:
+   actualizar_encargo), y ofrece crearla ya con texto de ejemplo (generar_desde_encargo con rellenar_ejemplos=true).
+   Si está listo, generar_desde_encargo.
    Tras generar_desde_encargo, si 'siguiente' lo pide: plan_de_contenido. Escribe tú cada sección pedida solo con
    una descripción (rellenar_seccion, con su 'encargo' y 'esquema') y cada artículo pendiente con crear_articulo
    (siguiendo su 'encargo' y el formato). No pidas al usuario los datos de esas secciones: la descripción basta. Para las imágenes con IA, di al usuario cuántas son y que
    cuestan dinero en su cuenta de OpenAI, Gemini u OpenRouter; con su visto bueno, generar_imagenes. Si no hay clave, explica
    cómo añadirla (plan_de_contenido.ia.como_activarlo) y sigue: se quedan las imágenes de ejemplo.
-   AL EMPEZAR sin encargo, antes de generar nada: llama a opciones_de_inicio y ENSEÑA al usuario los estilos, las gamas, las
-   propuestas que encajan con su web y el catálogo de componentes (si quiere verlos, crear_muestrario). PREGUNTA qué
-   estilo, qué gama y qué componentes quiere y espera su respuesta. Si pide algo que ningún componente cubre, ofrécele
-   crear un componente propio (guia_componente_propio y crear_componente): siempre con los tokens del estilo elegido.
-1. Con el contexto del usuario (sitio, descripción, público, tono) llama a proponer_pagina, o mira listar_propuestas (diseños completos de noticias, tienda, presupuestos y negocio) y parte del que más se parezca.
-2. Ajusta la propuesta a lo que haya pedido el usuario (sus componentes mandan) y consulta listar_componentes para los datos de cada uno.
-3. Rellena los datos de cada componente con textos acordes al contexto y en su idioma. Si no hay imágenes reales, omítelas: se ponen de ejemplo.
-4. Pide al usuario los datos generales que falten (teléfono, correo, dirección, horario, redes) y pásalos en 'datos'.
-5. Llama a generar_pagina con destino = la carpeta del proyecto (ruta absoluta). No uses sobrescribir sin preguntar.
-   Para otra página del mismo sitio, vuelve a llamarla con otro 'nombre': se añade al mismo JSON.
+POR EL CHAT, antes de generar nada: llama a opciones_de_inicio y ENSEÑA primero 3 o 4 PROPUESTAS que encajen (estilo,
+   gama y secciones). Estilos y gamas sueltos y el catálogo completo, solo si los pide (opción avanzada). PREGUNTA cuál
+   prefiere y qué cambiar, y espera. Si pide algo que ningún componente cubre, ofrécele un componente propio
+   (guia_componente_propio y crear_componente): siempre con los tokens del estilo elegido.
+1. Con el contexto (nombre, de qué va, público, tono) usa proponer_pagina o listar_propuestas como punto de partida.
+2. Ajusta la propuesta a lo que pida (sus componentes mandan); listar_componentes da los datos de cada uno.
+3. Pide los datos generales que falten (teléfono, correo, dirección, horario, redes). Lo que no tenga, se deja.
+4. Guarda todo con actualizar_encargo (sitio, contacto, redes, menu, apariencia con estilo y gama, paginas con sus
+   componentes y datos; "generar": "<descripción>" si quiere que la IA escriba una sección). Puedes llamarla varias veces.
+5. Cuando revision.listo sea true, generar_desde_encargo (ver 0). No uses sobrescribir sin preguntar. Página nueva en
+   una web ya creada: generar_pagina con otro 'nombre'.
 6. SEO y posicionamiento: da a cada página titulo, descripcion (70-160 caracteres) y palabra_clave (contexto.palabra_clave),
    pide la URL pública (datos.sitio.url) y a quién va dirigida (datos.sitio.alcance: nivel local, comarcal, provincial,
    regional, nacional o internacional, y zona); ajusta títulos y palabras clave a ese alcance. Si es un negocio local,
@@ -105,13 +108,15 @@ def _opciones_de_inicio(categoria: str | None = None, destino: str | None = None
     """
     propios = cargar_propios(Path(destino).expanduser()) if destino else {}
     return {
-        "preguntar": ["¿Qué estilo de web? (o una de las propuestas)", "¿Qué gama de color?",
-                      "¿Qué componentes quieres y en qué orden? ¿Hace falta alguno a medida?"],
-        "estilos": listar_estilos(),
-        "gamas": listar_gamas(),
+        "como_ensenarlo": "Primero 3 o 4 propuestas que encajen (estilo, gama y secciones). Estilos, gamas y el "
+                          "catálogo completo de componentes son la opción avanzada: solo si los pide o no le convence ninguna.",
+        "preguntar": ["¿Qué propuesta se parece más a lo que quieres?",
+                      "¿Qué cambiarías: secciones, orden o colores? ¿Hace falta alguna sección a medida?"],
         "propuestas": [{"id": p["id"], "categoria": p["categoria"], "nombre": p["nombre"], "resumen": p["resumen"],
                         "estilo": p["estilo"], "gama": p["gama"], "secciones": [c["tipo"] for c in p["componentes"]]}
                        for p in listar_propuestas(categoria)],
+        "avanzado_estilos": listar_estilos(),
+        "avanzado_gamas": listar_gamas(),
         "componentes": [{"tipo": c["tipo"], "descripcion": c["descripcion"], "variantes": list(c["variantes"])}
                         for c in listar_componentes()],
         "propios": [{"tipo": t, "descripcion": c["descripcion"]} for t, c in propios.items()],
@@ -239,8 +244,8 @@ def _preparar_despliegue(destino: str, servidor: str, usuario: str = "", protoco
 
 @mcp.tool(name="crear_plantilla_encargo")
 def _crear_plantilla_encargo(destino: str, sobrescribir: bool = False) -> dict[str, Any]:
-    """Deja ENCARGO.md en el proyecto: la plantilla que rellena el diseñador eligiendo los componentes estándar
-    (datos del negocio, contacto, apariencia, listas, páginas, componentes marcados con [x] y sus datos)."""
+    """OBSOLETO: usa iniciar_encargo (encargo.json y su editor). Deja ENCARGO.md, la plantilla en Markdown, solo para
+    quien la pida expresamente; se sigue leyendo, pero ya no se mantiene."""
     try:
         _comprobar_raiz(destino)
         return crear_plantilla(destino, sobrescribir)
@@ -256,6 +261,33 @@ def _iniciar_encargo(destino: str) -> dict[str, Any]:
         _comprobar_raiz(destino)
         return iniciar_encargo(destino)
     except (ValueError, ErrorPagina) as err:
+        raise ToolError(str(err)) from err
+
+
+@mcp.tool(name="actualizar_encargo")
+def _actualizar_encargo(destino: str, cambios: dict[str, Any]) -> dict[str, Any]:
+    """Guarda en encargo.json lo acordado por el chat (lo crea en blanco si no existe) y rehace el editor para que se
+    abra con ello. Devuelve la revisión (qué falta) y el siguiente paso.
+
+    cambios, con las claves de encargo.json: sitio, contacto, apariencia, ia se mezclan clave a clave (null borra;
+    un objeto dentro, como sitio.alcance, se sustituye entero); redes, menu, noticias, galeria, articulos sustituyen
+    la lista entera; paginas: cada página [{nombre, titulo, descripcion, palabra_clave, componentes: [{tipo, ...datos}]}]
+    sustituye a la de su nombre o se añade al final; {"nombre": "x", "borrar": true} la quita.
+    Una sección que debe escribir la IA lleva solo {"tipo": ..., "generar": "<descripción>"}."""
+    try:
+        _comprobar_raiz(destino)
+        return actualizar_encargo(destino, cambios)
+    except (ErrorEncargo, ErrorPagina) as err:
+        raise ToolError(str(err)) from err
+
+
+@mcp.tool(name="convertir_encargo")
+def _convertir_encargo(destino: str, sobrescribir: bool = False) -> dict[str, Any]:
+    """Pasa ENCARGO.md (obsoleto) a encargo.json y crea el editor con él. ENCARGO.md no se toca."""
+    try:
+        _comprobar_raiz(destino)
+        return convertir_encargo(destino, sobrescribir)
+    except (ErrorEncargo, ErrorPagina) as err:
         raise ToolError(str(err)) from err
 
 
