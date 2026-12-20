@@ -9,11 +9,13 @@ from __future__ import annotations
 
 import json
 import re
+from urllib.parse import quote
 from pathlib import Path
 from typing import Any
 
 from .componentes import CATALOGO
 from .config import BLOQUES, TIPOS_NEGOCIO
+from .imagenes import svg
 from .recetas import ESTILOS, GAMAS
 
 ARCHIVO = "editor-encargo.html"
@@ -33,16 +35,20 @@ def _tokens(css: str, prefijo: str) -> dict[str, str]:
 def datos_editor() -> dict[str, Any]:
     css = _PLANTILLAS / "css"
     base = _tokens((css / "base.css").read_text(encoding="utf-8"), "")
-    estilos = {}
+    estilos, css_estilos, css_gamas = {}, {}, {}
     for nombre, desc in ESTILOS.items():
         f = css / "estilos" / f"{nombre}.css"
-        t = _tokens(f.read_text(encoding="utf-8"), "") if f.is_file() else {}
+        css_estilos[nombre] = f.read_text(encoding="utf-8") if f.is_file() else ""
+        t = _tokens(css_estilos[nombre], "")
         estilos[nombre] = {"descripcion": desc, "fuente": t.get("f-titulos", base.get("f-titulos", "serif")),
                            "radio": t.get("r-md", base.get("r-md", "12px"))}
     gamas = {}
     for nombre, desc in GAMAS.items():
-        t = _tokens((css / "gamas" / f"{nombre}.css").read_text(encoding="utf-8"), "c-")
-        gamas[nombre] = {"descripcion": desc, "colores": {k: t.get(k, "#888") for k in _COLORES}}
+        css_gamas[nombre] = (css / "gamas" / f"{nombre}.css").read_text(encoding="utf-8")
+        t = _tokens(css_gamas[nombre], "c-")
+        gamas[nombre] = {"descripcion": desc, "colores": {k: t.get(k, "#888") for k in _COLORES},
+                         "imagenes": ["data:image/svg+xml," + quote(svg("paisaje", n, css_gamas[nombre]), safe=" =:/;,'()-.")
+                                      for n in range(1, 7)]}
     sitio = json.loads(json.dumps(BLOQUES["sitio"]))
     sitio["properties"]["tipo"] = {**sitio["properties"].get("tipo", {}), "type": "string", "enum": TIPOS_NEGOCIO}
     return {
@@ -52,6 +58,9 @@ def datos_editor() -> dict[str, Any]:
         "bloques": {"sitio": sitio, **{k: BLOQUES[k] for k in ("contacto", "redes", "menu", "noticias", "galeria")}},
         "estilos": estilos,
         "gamas": gamas,
+        # Para las miniaturas y la vista previa: una página generada de verdad pintada con el CSS real.
+        "css": {"base": (css / "base.css").read_text(encoding="utf-8"), "estilos": css_estilos, "gamas": css_gamas},
+        "muestra": (_PLANTILLAS / "encargo" / "muestra.html").read_text(encoding="utf-8"),
     }
 
 

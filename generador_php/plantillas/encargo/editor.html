@@ -17,7 +17,7 @@ header{position:sticky;top:0;z-index:20;background:var(--panel);border-bottom:1p
 .barra{display:flex;align-items:center;gap:12px;padding:10px 16px;flex-wrap:wrap}
 .barra h1{font-size:17px;margin:0;flex:1 1 auto}
 .pasos{display:flex;gap:4px;overflow-x:auto;padding:0 12px 8px}
-.pasos button{border:0;background:none;padding:8px 12px;border-radius:999px;color:var(--soft);white-space:nowrap;cursor:pointer;display:flex;gap:6px;align-items:center}
+.pasos button{flex:none;border:0;background:none;padding:8px 12px;border-radius:999px;color:var(--soft);white-space:nowrap;cursor:pointer;display:flex;gap:6px;align-items:center}
 .pasos button[aria-current=step]{background:var(--ink);color:var(--bg)}
 .pasos .num{font-variant-numeric:tabular-nums;opacity:.7}
 .estado{font-size:13px;padding:6px 10px;border-radius:999px;background:var(--chip);cursor:pointer;border:0}
@@ -43,6 +43,10 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid v
 .opcion{border:2px solid var(--line);border-radius:14px;padding:12px;cursor:pointer;background:var(--panel);text-align:left;display:grid;gap:8px}
 .opcion[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 25%,transparent)}
 .opcion strong{font-size:16px}.opcion small{color:var(--soft)}
+.mini{position:relative;aspect-ratio:16/11;overflow:hidden;border-radius:9px;border:1px solid var(--line);background:#fff}
+.mini iframe{position:absolute;top:0;left:0;border:0;transform-origin:0 0;pointer-events:none}
+.grande{position:relative;overflow:hidden;border-radius:12px;border:1px solid var(--line);background:#fff;margin:0 auto}
+.grande iframe{position:absolute;top:0;left:0;border:0;transform-origin:0 0}
 .muestras{display:flex;gap:4px}.muestras i{width:26px;height:26px;border-radius:7px;border:1px solid rgb(0 0 0 / .1)}
 .seg{display:flex;flex-wrap:wrap;gap:6px}
 .seg button{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:5px 11px;cursor:pointer;font-size:13px}
@@ -214,12 +218,13 @@ contacto(){const esq=D.bloques.contacto;const c=h("div",{class:"tarjeta dos"});
   return h("section",{},h("h2",{},"Contacto, redes y menú"),h("p",{class:"sub"},"Sale en la cabecera, el pie, la sección de contacto y la ficha para buscadores."),c,r,siguiente());},
 apariencia(){const ap=E.apariencia;
   const est=h("div",{class:"rej"},...Object.entries(D.estilos).map(([k,v])=>h("button",{type:"button",class:"opcion","aria-pressed":String(ap.estilo===k),style:`border-radius:${Math.min(parseInt(v.radio)||12,22)}px`,on:{click:()=>{ap.estilo=k;guardar();redibujar();}}},
-    h("strong",{style:`font-family:${v.fuente}`},k),h("small",{},v.descripcion))));
+    marco("mini",k,ap.gama||"marino",1280,880,false),h("strong",{style:`font-family:${v.fuente}`},k),h("small",{},v.descripcion))));
   const gam=h("div",{class:"rej"},...Object.entries(D.gamas).map(([k,v])=>h("button",{type:"button",class:"opcion","aria-pressed":String(ap.gama===k),on:{click:()=>{ap.gama=k;guardar();redibujar();}}},
+    marco("mini",ap.estilo||"base",k,1280,880,false),
     h("div",{class:"muestras"},...["primario","acento","portada-1","portada-2","superficie-alt"].map(c=>h("i",{style:`background:${v.colores[c]}`}))),h("strong",{},k),h("small",{},v.descripcion))));
   const modo=campo("modo",{type:"string",enum:["auto","claro","oscuro"]},ap,false,null,"Modo claro u oscuro");
-  return h("section",{},h("h2",{},"Estilo y color"),h("p",{class:"sub"},"El estilo cambia la forma (letra, bordes, espacios); la gama, los colores. Se combinan."),
-    h("h3",{},"Estilo"),est,h("h3",{},"Gama de color"),gam,h("div",{class:"tarjeta",style:"margin-top:12px"},modo),vista(E.paginas[0]),siguiente());},
+  return h("section",{},h("h2",{},"Estilo y color"),h("p",{class:"sub"},"El estilo cambia la forma (letra, bordes, espacios); la gama, los colores. Cada miniatura se ve con lo que tengas elegido en la otra parte."),
+    h("h3",{},"Estilo"),est,h("h3",{},"Gama de color"),gam,h("div",{class:"tarjeta",style:"margin-top:12px"},modo),vistaReal(),siguiente());},
 listas(){return h("section",{},h("h2",{},"Noticias y galería"),h("p",{class:"sub"},"Listas generales: las secciones de noticias y galería las muestran si no llevan las suyas. Las imágenes se entregan en la ruta indicada."),
   h("div",{class:"tarjeta"},campo("noticias",D.bloques.noticias,E,false,null,"Noticias")),h("div",{class:"tarjeta",style:"margin-top:12px"},campo("galeria",D.bloques.galeria,E,false,null,"Imágenes de la galería")),siguiente());},
 paginas(){if(paginaActual>=E.paginas.length)paginaActual=0;const p=E.paginas[paginaActual];
@@ -259,6 +264,23 @@ revisar(){const r=revisar();const enlace=f=>h("a",{href:"#",on:{click:e=>{e.prev
       h("button",{type:"button",class:"btn",on:{click:copiar}},"Copiar al portapapeles"),
       h("button",{type:"button",class:"btn x",on:{click:()=>{if(confirm("¿Empezar un encargo en blanco? Se pierde lo que no hayas descargado.")){E=vacio();guardar();ir("negocio");}}}},"Empezar de nuevo")));}
 };
+
+// ---------- muestra real: una página generada pintada con el CSS de verdad ----------
+function docMuestra(estilo,gama,modo){const c=D.css;const g=D.gamas[gama]?gama:"marino";
+  const css=c.base+"\n"+(c.estilos[estilo]||"")+"\n"+c.gamas[g]+"\nhtml{scrollbar-width:thin}";
+  const cuerpo=D.muestra.replace(/__IMG_(\d)__/g,(_,n)=>D.gamas[g].imagenes[n-1]);
+  return `<!DOCTYPE html><html lang="es"${modo==="claro"||modo==="oscuro"?` data-modo="${modo}"`:""}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><style>${css}</style></head><body>${cuerpo}</body></html>`;}
+function marco(clase,estilo,gama,ancho,alto,interactivo){const caja=h("div",{class:clase});
+  const f=h("iframe",{sandbox:"",title:`Muestra del estilo ${estilo} con la gama ${gama}`,loading:"lazy",tabindex:interactivo?false:"-1","aria-hidden":interactivo?false:"true"});
+  f.style.width=ancho+"px";f.style.height=alto+"px";f.srcdoc=docMuestra(estilo,gama,E.apariencia.modo);caja.append(f);
+  const ajustar=()=>{const e=Math.min(1,caja.clientWidth/ancho);f.style.transform=`scale(${e})`;if(clase==="grande")caja.style.height=(alto*e)+"px";};
+  new ResizeObserver(ajustar).observe(caja);return caja;}
+let anchoVista=innerWidth<700?390:1280;
+function vistaReal(){const ap=E.apariencia;const est=ap.estilo||"base",gam=ap.gama||"marino";
+  const conm=h("div",{class:"seg",role:"group"},...[[1280,"Escritorio"],[390,"Móvil"]].map(([a,t])=>h("button",{type:"button","aria-pressed":String(anchoVista===a),on:{click:()=>{anchoVista=a;redibujar();}}},t)));
+  const g=marco("grande",est,gam,anchoVista,anchoVista===390?780:860,true);g.style.maxWidth=anchoVista===390?"390px":"none";
+  return h("div",{},h("div",{style:"display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:22px 0 10px"},h("h3",{style:"margin:0"},`Vista previa: ${est} + ${gam}`),conm),
+    h("p",{class:"sub",style:"margin:0 0 10px"},"Página de ejemplo con el CSS real del estilo y la gama; se puede desplazar dentro."),g);}
 
 // ---------- vista previa aproximada con la gama y el estilo ----------
 function vista(p){const g=D.gamas[E.apariencia.gama||"marino"].colores,est=D.estilos[E.apariencia.estilo||"base"]||{};

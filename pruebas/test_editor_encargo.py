@@ -29,6 +29,16 @@ class Editor(unittest.TestCase):
         self.assertNotIn("/*__DATOS__*/", html)
         self.assertNotIn("</script><", html.split("const D =", 1)[1].split("\n", 1)[0])
 
+    def test_muestra_real_autonoma(self):
+        d = datos_editor()
+        self.assertIn("ui-cabecera", d["muestra"])
+        self.assertNotIn("assets/", d["muestra"])
+        self.assertNotIn("<script", d["muestra"])
+        self.assertEqual(set(d["css"]["estilos"]), set(ESTILOS))
+        for g in d["gamas"].values():
+            self.assertEqual(len(g["imagenes"]), 6)
+            self.assertTrue(all(i.startswith("data:image/svg+xml,") for i in g["imagenes"]))
+
     def test_copia_del_repo_al_dia(self):
         self.assertEqual((RAIZ / "editor-encargo.html").read_text(encoding="utf-8"), editor_html(),
                          "regenera editor-encargo.html con encargo_visual.editor_html()")
