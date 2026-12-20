@@ -95,12 +95,37 @@ function dinero(float $valor, string $moneda = '€'): string
  */
 function componente(string $nombre, array $d, array $estado = []): void
 {
-    if (!in_array($nombre, COMPONENTES, true)) {
+    if (in_array($nombre, COMPONENTES, true)) {
+        $archivo = __DIR__ . '/componentes/' . $nombre . '.php';
+    } elseif (in_array($nombre, componentes_propios(), true)) {
+        $archivo = __DIR__ . '/componentes_propios/' . $nombre . '.php';
+    } else {
         throw new InvalidArgumentException('Componente desconocido.');
     }
-    (static function (array $d, array $estado) use ($nombre): void {
-        require __DIR__ . '/componentes/' . $nombre . '.php';
+    (static function (array $d, array $estado) use ($archivo): void {
+        require $archivo;
     })($d, $estado);
+}
+
+/**
+ * Componentes propios del proyecto (src/componentes_propios/*.php). La lista sale de los archivos que
+ * existen, nunca de los datos: un nombre que no esté aquí no se incluye.
+ *
+ * @return array<int, string>
+ */
+function componentes_propios(): array
+{
+    static $lista = null;
+    if ($lista === null) {
+        $lista = [];
+        foreach (glob(__DIR__ . '/componentes_propios/*.php') ?: [] as $f) {
+            $n = basename($f, '.php');
+            if (preg_match('/^[a-z][a-z0-9-]{2,40}$/', $n) === 1 && !in_array($n, COMPONENTES, true)) {
+                $lista[] = $n;
+            }
+        }
+    }
+    return $lista;
 }
 
 /**

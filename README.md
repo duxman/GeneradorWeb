@@ -1,4 +1,4 @@
-# GeneradorWeb · generador-php (prototipo 0.5)
+# GeneradorWeb · generador-php (prototipo 0.6)
 
 Servidor MCP que recibe el **contexto de la página** (de qué va, para quién) y la **lista de componentes** elegidos, y escribe una página PHP lista para un servidor LAMP. Funciona con Claude Code, GitHub Copilot (VS Code) y OpenAI Codex: los tres lanzan el servidor por stdio.
 
@@ -35,6 +35,14 @@ Todo lo configurable está en **`config/sitio.json`**, fuera de `public/`: nombr
 
 El estándar (qué hay que aportar, dónde van las imágenes y un ejemplo completo) está en [`generador_php/ESTANDAR.md`](generador_php/ESTANDAR.md), que se copia a cada proyecto como `config/LEEME.md`. Junto al JSON va `sitio.schema.json`, para que VS Code avise y complete al editar. Comprobarlo: `python -m generador_php validar config/sitio.json`.
 
+## Al empezar: elegir estilo y componentes
+
+`/GeneradorWeb` no genera nada hasta que eliges. Primero enseña los estilos, las gamas, las propuestas que encajan con tu web y el catálogo de componentes (`opciones_de_inicio`), y si quieres verlas, deja un muestrario en `muestrario/index.html` (`crear_muestrario`).
+
+## Componentes propios
+
+Si hace falta una sección que no está en el catálogo, se crea a medida para el proyecto (`guia_componente_propio`, `crear_componente`): esquema en `config/componentes/`, PHP en `src/componentes_propios/` y CSS en `public/assets/css/propios/`. Al crearlo se rechaza todo lo que rompería el estilo elegido: colores o fuentes fijas, reglas fuera de `.ui-<nombre>` y `!important`. También lo que rompería la seguridad: salida sin escapar, estilos o scripts en línea y lectura de la petición. Así sigue al estilo y a la gama como los demás.
+
 ## SEO, carpetas y despliegue
 
 - **SEO en todas las páginas**: canónica, Open Graph, un solo `h1`, schema.org del negocio (SEO local), FAQ y artículos, `robots.txt` y `sitemap.xml` desde el JSON, caché y compresión. `revisar_seo` (o `validar`) avisa de lo que falta para posicionar: URL, títulos, descripciones, palabra clave por página, datos del negocio local, texto e imágenes.
@@ -46,7 +54,10 @@ El estándar (qué hay que aportar, dónde van las imágenes y un ejemplo comple
 | Herramienta | Qué hace |
 |---|---|
 | `proponer_pagina(contexto)` | Propone componentes, variantes y gama según el contexto (periódico, blog, portfolio, tienda, evento, restaurante, educación, turismo, inmobiliaria, moda o empresa) |
-| `listar_componentes` | Catálogo con variantes y esquema JSON de los datos de cada componente |
+| `opciones_de_inicio(categoria, destino)` | Lo que se enseña y se pregunta al empezar: estilos, gamas, propuestas y componentes |
+| `crear_muestrario(destino)` | Las propuestas en HTML en `<destino>/muestrario/` para verlas y elegir |
+| `listar_componentes(destino)` | Catálogo con variantes y esquema JSON de los datos de cada componente, más los propios del proyecto |
+| `guia_componente_propio` / `crear_componente(...)` | Reglas y creación de un componente a medida que cuadra con el estilo |
 | `listar_gamas` | Las 10 gamas de color |
 | `listar_estilos` | Los 8 estilos de página (más `base`) |
 | `listar_propuestas(categoria)` | 16 páginas completas listas para adaptar: 4 de noticias, 4 de tienda, 4 de presupuestos y 4 de negocio |

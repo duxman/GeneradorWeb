@@ -89,6 +89,23 @@ Lo que depende de ti, y que revisa `python -m generador_php validar config/sitio
 
 Cuando la web esté terminada, `/GeneradorWeb` crea `desplegar.cmd` (Windows), `desplegar.sh` (Linux y macOS) y `despliegue.ini` con los datos del hosting (sin contraseña). Primero `desplegar.cmd --simular` para ver qué se sube y adónde; luego `desplegar.cmd`. Sube `public/` a `public_html` y `config/`, `src/` y `datos/` fuera de ella (o a `public_html/_privado`, protegida, si el hosting no deja otra cosa). Nunca borra nada ni pisa los envíos de formularios. Necesita PHP 8.1 o superior en el hosting.
 
+## Componentes propios
+
+Si ningún componente del catálogo sirve, se crea uno a medida, del proyecto, con `/GeneradorWeb` (herramientas `guia_componente_propio` y `crear_componente`). Son tres archivos:
+
+```
+config/componentes/<nombre>.json         descripción y esquema de sus datos
+src/componentes_propios/<nombre>.php     su HTML
+public/assets/css/propios/<nombre>.css   su estilo
+```
+
+Se usa como cualquier otro: `{ "tipo": "<nombre>", ...sus datos }` en las secciones de una página. Para que **siempre cuadre con el estilo y la gama elegidos**, al crearlo se comprueba que:
+
+- el CSS solo usa los tokens del sistema (colores `--c-*`, fuentes `--f-*`, tamaños `--t-*`, espacios `--e*`, radios `--r-*`, sombras `--sombra-*`), sin colores ni fuentes fijas ni `!important`, y todas sus reglas cuelgan de `.ui-<nombre>`;
+- el PHP reutiliza las piezas comunes (`ui-seccion`, `ui-contenedor`, la cabeza de sección, `ui-boton`...), escapa todo con `e()` y no lleva estilos ni scripts en línea.
+
+Así, al cambiar `apariencia.estilo` o `apariencia.gama`, el componente cambia con el resto de la web. Su CSS se carga después del estilo y antes de la gama.
+
 ## Reglas
 
 1. **Lo general arriba, una sola vez.** Las secciones `cabecera`, `portada`, `noticias`, `galeria`, `contacto` y `pie` toman de `sitio`, `contacto`, `redes`, `menu`, `noticias` y `galeria` lo que no lleven. Si una sección trae su propio dato, manda el suyo.

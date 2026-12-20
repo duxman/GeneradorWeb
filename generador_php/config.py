@@ -132,8 +132,12 @@ def _validar_formulario(donde: str, d: dict[str, Any]) -> None:
         vistos.add(o["campo"])
 
 
-def validar_config(cfg: Any) -> dict[str, Any]:
-    """Comprueba el JSON entero. Devuelve el mismo objeto o lanza ErrorConfig con la ruta del fallo."""
+def validar_config(cfg: Any, propios: dict[str, dict[str, Any]] | None = None) -> dict[str, Any]:
+    """Comprueba el JSON entero. Devuelve el mismo objeto o lanza ErrorConfig con la ruta del fallo.
+
+    propios: componentes propios del proyecto (propios.cargar_propios), que se admiten como tipos de sección.
+    """
+    catalogo = {**CATALOGO, **(propios or {})}
     if not isinstance(cfg, dict):
         raise ErrorConfig("la configuración tiene que ser un objeto JSON")
     try:
@@ -153,11 +157,12 @@ def validar_config(cfg: Any) -> dict[str, Any]:
         for i, s in enumerate(pagina["secciones"]):
             ds = f"{donde}.secciones[{i}]"
             tipo = s.get("tipo")
-            if tipo not in CATALOGO:
-                raise ErrorConfig(f"{ds}: tipo desconocido {tipo!r}; los que hay: {', '.join(CATALOGO)}")
+            if tipo not in catalogo:
+                raise ErrorConfig(f"{ds}: tipo desconocido {tipo!r}; los que hay: {', '.join(catalogo)} "
+                                  "(o créalo como componente propio)")
             d = aplicar_defectos(tipo, {k: v for k, v in s.items() if k != "tipo"}, cfg)
             try:
-                validar(d, CATALOGO[tipo]["esquema"], f"{ds} ({tipo})")
+                validar(d, catalogo[tipo]["esquema"], f"{ds} ({tipo})")
             except ErrorComponente as err:
                 pista = ""
                 if tipo in ("noticias", "galeria"):
@@ -168,10 +173,11 @@ def validar_config(cfg: Any) -> dict[str, Any]:
     return cfg
 
 
-def esquema_json() -> dict[str, Any]:
+def esquema_json(propios: dict[str, dict[str, Any]] | None = None) -> dict[str, Any]:
     """JSON Schema de config/sitio.json para que VS Code y otros editores completen y avisen."""
+    catalogo = {**CATALOGO, **(propios or {})}
     secciones = []
-    for tipo, c in CATALOGO.items():
+    for tipo, c in catalogo.items():
         esq = copy.deepcopy(c["esquema"])
         esq["properties"] = {"tipo": {"const": tipo}, **esq["properties"]}
         esq["required"] = ["tipo"] + [r for r in esq.get("required", []) if r not in DEFECTOS.get(tipo, ())]
@@ -181,7 +187,7 @@ def esquema_json() -> dict[str, Any]:
     pagina = copy.deepcopy(PAGINA)
     pagina["properties"]["secciones"]["items"] = {
         "type": "object", "required": ["tipo"],
-        "properties": {"tipo": {"enum": list(CATALOGO)}}, "allOf": secciones,
+        "properties": {"tipo": {"enum": list(catalogo)}}, "allOf": secciones,
     }
     bloques = copy.deepcopy(BLOQUES)
     bloques["paginas"]["additionalProperties"] = pagina

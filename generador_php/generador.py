@@ -12,6 +12,7 @@ from typing import Any
 
 from .componentes import CATALOGO, ErrorComponente, catalogo_publico, validar
 from .config import ErrorConfig, esquema_json, nueva_config, subir_datos_generales, validar_config
+from .propios import cargar_propios
 from .seo import revisar_seo
 from .imagenes import MOTIVOS, N_POR_MOTIVO, escribir as escribir_imagenes
 from .recetas import ESTILOS, GAMAS
@@ -73,8 +74,14 @@ class ErrorPagina(ValueError):
     """La especificación de la página no es válida."""
 
 
-def listar_componentes() -> list[dict[str, Any]]:
-    return catalogo_publico()
+def listar_componentes(destino: str | None = None) -> list[dict[str, Any]]:
+    """Catálogo común y, si se da la carpeta del proyecto, sus componentes propios (marcados con propio: true)."""
+    lista = catalogo_publico()
+    if destino:
+        for tipo, c in cargar_propios(Path(destino).expanduser()).items():
+            lista.append({"tipo": tipo, "descripcion": c["descripcion"], "variantes": c["variantes"], "datos": c["esquema"],
+                          "propio": True})
+    return lista
 
 
 def listar_gamas() -> list[dict[str, str]]:
@@ -131,7 +138,8 @@ def _validar_contexto(contexto: Any) -> dict[str, Any]:
     return contexto
 
 
-def _secciones(componentes: list[Any], contexto: dict[str, Any], ej: _Ejemplos) -> list[dict[str, Any]]:
+def _secciones(componentes: list[Any], contexto: dict[str, Any], ej: _Ejemplos,
+               propios: dict[str, dict[str, Any]]) -> list[dict[str, Any]]:
     if not isinstance(componentes, list) or not componentes:
         raise ErrorPagina("la página necesita al menos un componente")
     salida = []
@@ -139,20 +147,23 @@ def _secciones(componentes: list[Any], contexto: dict[str, Any], ej: _Ejemplos) 
         if not isinstance(comp, dict) or "tipo" not in comp:
             raise ErrorPagina(f"componente {i}: falta 'tipo'")
         tipo = comp["tipo"]
-        if tipo not in CATALOGO:
-            raise ErrorPagina(f"componente {i}: tipo desconocido {tipo!r}; los que hay: {', '.join(CATALOGO)}")
+        if tipo not in CATALOGO and tipo not in propios:
+            raise ErrorPagina(f"componente {i}: tipo desconocido {tipo!r}; los que hay: {', '.join([*CATALOGO, *propios])}. "
+                              "Si hace falta uno nuevo, créalo con crear_componente.")
         motivo = comp.get("motivo") or contexto.get("motivo") or "paisaje"
         if motivo not in MOTIVOS:
             raise ErrorPagina(f"componente {i}: motivo {motivo!r} no existe; usa {', '.join(MOTIVOS)}")
         d = {"tipo": tipo, **copy.deepcopy({k: v for k, v in comp.items() if k not in ("tipo", "motivo")})}
-        _rellenar_imagenes(tipo, d, ej, motivo)
+        if tipo in CATALOGO:
+            _rellenar_imagenes(tipo, d, ej, motivo)
         salida.append(d)
     return salida
 
 
 def construir_config(contexto: dict[str, Any], componentes: list[Any], gama: str = "marino", estilo: str = "base",
                      nombre: str = "index", titulo: str | None = None, datos: dict[str, Any] | None = None,
-                     actual: dict[str, Any] | None = None) -> tuple[dict[str, Any], set[str]]:
+                     actual: dict[str, Any] | None = None,
+                     propios: dict[str, dict[str, Any]] | None = None) -> tuple[dict[str, Any], set[str]]:
     """Devuelve (config/sitio.json con la página añadida, motivos de imágenes de ejemplo usados). No escribe nada.
 
     Si ya hay una configuración (actual), la página se añade a ella y se respetan sus datos generales y su apariencia.
@@ -171,11 +182,11 @@ def construir_config(contexto: dict[str, Any], componentes: list[Any], gama: str
         else:
             cfg = nueva_config(contexto, estilo, gama, datos)
         ej = _Ejemplos(gama)
-        secciones = _secciones(componentes, contexto, ej)
+        secciones = _secciones(componentes, contexto, ej, propios or {})
         subir_datos_generales(cfg, secciones)
         cfg["paginas"][nombre] = {"titulo": titulo or cfg["sitio"].get("titulo") or contexto["sitio"], "descripcion": contexto["descripcion"],
                                   "palabra_clave": contexto.get("palabra_clave", ""), "secciones": secciones}
-        validar_config(cfg)
+        validar_config(cfg, propios)
     except ErrorConfig as err:
         raise ErrorPagina(str(err)) from err
     return cfg, set(ej.cuenta)
@@ -268,7 +279,8 @@ def generar_pagina(
             raise ErrorPagina(f"{ruta_cfg} no es un JSON válido: {err}") from err
         if nombre in actual.get("paginas", {}) and not sobrescribir:
             raise ErrorPagina(f"la página {nombre!r} ya está en {ruta_cfg}; pasa sobrescribir=true para reemplazarla")
-    cfg, motivos = construir_config(contexto, componentes, gama, estilo, nombre, titulo, datos, actual)
+    propios = cargar_propios(base)
+    cfg, motivos = construir_config(contexto, componentes, gama, estilo, nombre, titulo, datos, actual, propios)
     gama = cfg["apariencia"]["gama"]
 
     w = _Escritor(base)
@@ -295,7 +307,7 @@ def generar_pagina(
     w.texto("", "public/assets/docs/.gitkeep")
     w.escribir(stub_especial("pintar_robots", "robots.txt"), "public/robots.php")
     w.escribir(stub_especial("pintar_sitemap", "sitemap.xml"), "public/sitemap.php")
-    w.escribir(json_bonito(esquema_json()), "config/sitio.schema.json")
+    w.escribir(json_bonito(esquema_json(propios)), "config/sitio.schema.json")
     w.escribir(json_bonito(cfg), "config/sitio.json")
     pagina = base / "public" / f"{nombre}.php"
     w.escribir(stub_php(nombre), f"public/{nombre}.php")

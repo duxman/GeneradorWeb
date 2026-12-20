@@ -26,7 +26,10 @@ if len(sys.argv) > 1 and sys.argv[1] == "generar":
 elif len(sys.argv) > 2 and sys.argv[1] == "validar":
     from .config import ErrorConfig, validar_config
     try:
-        cfg = validar_config(json.loads(open(sys.argv[2], encoding="utf-8").read()))
+        from pathlib import Path
+        from .propios import cargar_propios
+        ruta = Path(sys.argv[2]).resolve()
+        cfg = validar_config(json.loads(ruta.read_text(encoding="utf-8")), cargar_propios(ruta.parent.parent))
         print("correcto")
         from .seo import revisar_seo
         for aviso in revisar_seo(cfg):

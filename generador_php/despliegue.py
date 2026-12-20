@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any
 
 from .config import ErrorConfig, validar_config
+from .propios import cargar_propios
 
 PLANTILLA = Path(__file__).parent / "plantillas" / "despliegue"
 PROTOCOLOS = {"sftp": 22, "ftps": 21, "ftp": 21, "carpeta": 0}
@@ -58,7 +59,7 @@ def preparar_despliegue(destino: str, servidor: str, usuario: str = "", protocol
     if not ruta_cfg.exists():
         raise ErrorDespliegue(f"no hay web en {base}: falta config/sitio.json (genera antes la página)")
     try:
-        cfg = validar_config(json.loads(ruta_cfg.read_text(encoding="utf-8")))
+        cfg = validar_config(json.loads(ruta_cfg.read_text(encoding="utf-8")), cargar_propios(base))
     except (ErrorConfig, json.JSONDecodeError) as err:
         raise ErrorDespliegue(f"config/sitio.json no es válido, arréglalo antes de desplegar: {err}") from err
     if protocolo not in PROTOCOLOS:

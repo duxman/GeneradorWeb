@@ -33,6 +33,10 @@ async def main() -> None:
             await sesion.initialize()
             herramientas = await sesion.list_tools()
             print("herramientas:", [h.name for h in herramientas.tools])
+            inicio = await sesion.call_tool("opciones_de_inicio", {"categoria": "negocio"})
+            datos_inicio = json.loads(inicio.content[0].text)
+            print("inicio:", len(datos_inicio["estilos"]), "estilos,", len(datos_inicio["propuestas"]), "propuestas,",
+                  len(datos_inicio["componentes"]), "componentes")
             props = await sesion.call_tool("listar_propuestas", {"categoria": "tienda"})
             print("propuestas tienda:", [json.loads(c.text)["id"] for c in props.content])
             spec = json.loads((RAIZ / "ejemplos/muestra.json").read_text(encoding="utf-8"))

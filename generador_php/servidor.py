@@ -9,6 +9,7 @@ Variable opcional GENERADOR_PHP_RAIZ: si existe, solo se escribe dentro de esa c
 from __future__ import annotations
 
 import os
+import subprocess
 from pathlib import Path
 from typing import Any
 
@@ -22,6 +23,8 @@ except ImportError:  # SDK de MCP 1.x
 from .config import ErrorConfig, esquema_json, validar_config
 from .generador import ErrorPagina, construir_config, generar_pagina, listar_componentes, listar_estilos, listar_gamas
 from .despliegue import ErrorDespliegue, preparar_despliegue
+from .muestrario import crear_muestrario
+from .propios import GUIA, ErrorPropio, cargar_propios, crear_componente
 from .propuestas import listar_propuestas
 from .seo import revisar_seo
 from .recetas import proponer
@@ -29,6 +32,10 @@ from .recetas import proponer
 INSTRUCCIONES = """Genera webs PHP para un servidor LAMP a partir de un contexto y una lista de componentes.
 Todo lo configurable (datos del negocio, contacto, menú, redes, noticias, galería, estilo, gama y secciones) queda en
 config/sitio.json, fuera de public/: para cambiar la web solo se edita ese JSON (estándar en esquema_config).
+0. AL EMPEZAR, antes de generar nada: llama a opciones_de_inicio y ENSEÑA al usuario los estilos, las gamas, las
+   propuestas que encajan con su web y el catálogo de componentes (si quiere verlos, crear_muestrario). PREGUNTA qué
+   estilo, qué gama y qué componentes quiere y espera su respuesta. Si pide algo que ningún componente cubre, ofrécele
+   crear un componente propio (guia_componente_propio y crear_componente): siempre con los tokens del estilo elegido.
 1. Con el contexto del usuario (sitio, descripción, público, tono) llama a proponer_pagina, o mira listar_propuestas (diseños completos de noticias, tienda, presupuestos y negocio) y parte del que más se parezca.
 2. Ajusta la propuesta a lo que haya pedido el usuario (sus componentes mandan) y consulta listar_componentes para los datos de cada uno.
 3. Rellena los datos de cada componente con textos acordes al contexto y en su idioma. Si no hay imágenes reales, omítelas: se ponen de ejemplo.
@@ -56,9 +63,72 @@ def _comprobar_raiz(destino: str) -> None:
 
 
 @mcp.tool(name="listar_componentes")
-def _listar_componentes() -> list[dict[str, Any]]:
-    """Catálogo de componentes (secciones de página) con sus variantes y el esquema JSON de sus datos."""
-    return listar_componentes()
+def _listar_componentes(destino: str | None = None) -> list[dict[str, Any]]:
+    """Catálogo de componentes (secciones de página) con sus variantes y el esquema JSON de sus datos.
+
+    destino: carpeta del proyecto; si se da, se añaden sus componentes propios (propio: true).
+    """
+    return listar_componentes(destino)
+
+
+@mcp.tool(name="opciones_de_inicio")
+def _opciones_de_inicio(categoria: str | None = None, destino: str | None = None) -> dict[str, Any]:
+    """Lo que hay que enseñar y preguntar al empezar un proyecto: estilos, gamas, propuestas completas y componentes.
+
+    categoria: noticias, tienda, presupuestos o negocio, para filtrar las propuestas. destino: incluye sus componentes propios.
+    Enseña esto al usuario de forma breve y pregúntale estilo, gama y componentes antes de generar.
+    """
+    propios = cargar_propios(Path(destino).expanduser()) if destino else {}
+    return {
+        "preguntar": ["¿Qué estilo de web? (o una de las propuestas)", "¿Qué gama de color?",
+                      "¿Qué componentes quieres y en qué orden? ¿Hace falta alguno a medida?"],
+        "estilos": listar_estilos(),
+        "gamas": listar_gamas(),
+        "propuestas": [{"id": p["id"], "categoria": p["categoria"], "nombre": p["nombre"], "resumen": p["resumen"],
+                        "estilo": p["estilo"], "gama": p["gama"], "secciones": [c["tipo"] for c in p["componentes"]]}
+                       for p in listar_propuestas(categoria)],
+        "componentes": [{"tipo": c["tipo"], "descripcion": c["descripcion"], "variantes": list(c["variantes"])}
+                        for c in listar_componentes()],
+        "propios": [{"tipo": t, "descripcion": c["descripcion"]} for t, c in propios.items()],
+        "ver_en_el_navegador": "crear_muestrario(destino) deja las propuestas en <destino>/muestrario/index.html",
+        "componente_a_medida": "guia_componente_propio y luego crear_componente",
+    }
+
+
+@mcp.tool(name="crear_muestrario")
+def _crear_muestrario(destino: str) -> dict[str, Any]:
+    """Deja en <destino>/muestrario/ las propuestas pintadas (HTML estático) para que el usuario las vea y elija.
+
+    No se publica: el despliegue solo sube public/, config/, src/ y datos/. Necesita PHP en el equipo.
+    """
+    try:
+        _comprobar_raiz(destino)
+        return crear_muestrario(str(Path(destino).expanduser() / "muestrario"))
+    except (ErrorPagina, OSError, subprocess.CalledProcessError) as err:
+        raise ToolError(f"no se pudo crear el muestrario: {err}") from err
+
+
+@mcp.tool(name="guia_componente_propio")
+def _guia_componente_propio() -> str:
+    """Reglas y plantilla para crear un componente a medida que cuadre con el estilo y la gama elegidos."""
+    return GUIA
+
+
+@mcp.tool(name="crear_componente")
+def _crear_componente(destino: str, nombre: str, descripcion: str, esquema: dict[str, Any], php: str, css: str = "",
+                      variantes: dict[str, str] | None = None, ejemplo: dict[str, Any] | None = None,
+                      sobrescribir: bool = False) -> dict[str, Any]:
+    """Crea un componente propio del proyecto (lee antes guia_componente_propio).
+
+    nombre: minúsculas y guiones, distinto de los del catálogo. esquema: JSON Schema de sus datos ($d).
+    php: el partial; css: su estilo, solo con tokens (--c-*, --f-*, --t-*, --e*, --r-*) y reglas bajo .ui-<nombre>.
+    ejemplo: datos de prueba que deben cumplir el esquema. Si algo no cumple las reglas, devuelve todos los fallos.
+    """
+    try:
+        _comprobar_raiz(destino)
+        return crear_componente(destino, nombre, descripcion, esquema, php, css, variantes, ejemplo, sobrescribir)
+    except ErrorPropio as err:
+        raise ToolError(str(err)) from err
 
 
 @mcp.tool(name="listar_gamas")
@@ -99,10 +169,13 @@ def _esquema_config() -> dict[str, Any]:
 
 
 @mcp.tool(name="validar_config")
-def _validar_config(config: dict[str, Any]) -> str:
-    """Comprueba un config/sitio.json (por ejemplo, después de editarlo a mano). Devuelve 'correcto' o el primer error con su ruta."""
+def _validar_config(config: dict[str, Any], destino: str | None = None) -> str:
+    """Comprueba un config/sitio.json (por ejemplo, después de editarlo a mano). Devuelve 'correcto' o el primer error con su ruta.
+
+    destino: carpeta del proyecto, para admitir sus componentes propios.
+    """
     try:
-        validar_config(config)
+        validar_config(config, cargar_propios(Path(destino).expanduser()) if destino else None)
     except ErrorConfig as err:
         raise ToolError(str(err)) from err
     return "correcto"

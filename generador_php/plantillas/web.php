@@ -150,7 +150,7 @@ function preparar_secciones(array $secciones, array $cfg): array
     $piezas = [];
     $formularios = [];
     foreach ($secciones as $s) {
-        if (!is_array($s) || !in_array($s['tipo'] ?? null, COMPONENTES, true)) {
+        if (!is_array($s) || !(in_array($s['tipo'] ?? null, COMPONENTES, true) || in_array($s['tipo'] ?? null, componentes_propios(), true))) {
             error_log('generadorweb: sección sin tipo válido, se omite');
             continue;
         }
@@ -467,6 +467,11 @@ function pintar_pagina(string $id, string $publico = ''): void
 <?php if ($estilo !== ''): ?>
   <link rel="stylesheet" href="assets/css/estilos/<?= e($estilo) ?>.css">
 <?php endif; ?>
+<?php foreach (array_unique(array_intersect($tipos, componentes_propios())) as $propio): ?>
+<?php if (is_file("$css/propios/$propio.css")): ?>
+  <link rel="stylesheet" href="assets/css/propios/<?= e($propio) ?>.css">
+<?php endif; ?>
+<?php endforeach; ?>
   <link rel="stylesheet" href="assets/css/gamas/<?= e($gama) ?>.css">
 </head>
 <body>
