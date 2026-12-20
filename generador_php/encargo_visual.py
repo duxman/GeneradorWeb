@@ -56,7 +56,8 @@ def datos_editor() -> dict[str, Any]:
     return {
         "componentes": {k: {"descripcion": v["descripcion"], "variantes": v["variantes"] or {}, "esquema": v["esquema"]}
                         for k, v in CATALOGO.items()},
-        "imagenes": {k: [[lista, clave] for lista, clave, *_ in v.get("imagenes", [])] for k, v in CATALOGO.items()},
+        "imagenes": {k: [[lista, clave, list(variantes or [])] for lista, clave, variantes, _ in v.get("imagenes", [])]
+                     for k, v in CATALOGO.items()},
         "bloques": {"sitio": sitio, **{k: BLOQUES[k] for k in ("contacto", "redes", "menu", "noticias", "galeria")}},
         "estilos": estilos,
         "gamas": gamas,
