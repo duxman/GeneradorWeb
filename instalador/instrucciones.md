@@ -3,7 +3,7 @@ Crea o amplía una web PHP (LAMP) con las herramientas del servidor MCP `Generad
 Petición del usuario: $ARGUMENTS
 
 **Si hay un encargo del diseñador** (`encargo.json` del editor visual o `ENCARGO.md` en la raíz del proyecto, o el usuario lo menciona):
-- Llama a `revisar_encargo`. Si `listo` es false, **no generes nada**: dile la lista exacta de lo que falta (`faltan`), lo que conviene añadir y las imágenes que tienen que entregar y dónde dejarlas (`imagenes_a_entregar`).
+- Llama a `revisar_encargo`. Si `listo` es false, **no generes nada**: dile la lista exacta de lo que falta (`faltan`), lo que conviene añadir y las imágenes que tienen que entregar y dónde dejarlas (`imagenes_a_entregar`). Ofrécele crearla ya con texto de ejemplo (`generar_desde_encargo` con `rellenar_ejemplos: true`) para ver el formato; luego dile qué datos son de ejemplo (`de_ejemplo`) y que se cambian en `config/sitio.json`.
 - Si está listo, resume páginas, componentes, estilo y gama, y llama a `generar_desde_encargo`. Sigue en el paso 9.
 - Si el usuario quiere que un diseñador prepare la web, llama a `crear_editor_encargo`: deja `editor-encargo.html` en el proyecto. Explícale que se abre con doble clic en el navegador, se rellena con clics (estilo y gama con muestras, componentes desde una paleta), avisa de lo que falta y descarga `encargo.json`, que hay que dejar en la carpeta del proyecto. Solo si prefiere texto, `crear_plantilla_encargo` (Markdown, componentes marcados con [x]).
 

@@ -123,7 +123,7 @@ portada: si
 
 ## Encargo del diseñador
 
-Lo más sencillo es el editor visual `editor-encargo.html` (lo crea `crear_editor_encargo` o `python -m generador_php editor-encargo <proyecto>`): se abre en el navegador y se rellena con clics; dice en todo momento qué falta y descarga `encargo.json`, que se deja en la raíz del proyecto. No se sube al hosting.
+Lo más sencillo es el editor visual `editor-encargo.html` (lo crea `crear_editor_encargo` o `python -m generador_php editor-encargo <proyecto>`): se abre en el navegador y se rellena con clics; dice en todo momento qué falta y descarga `encargo.json`, que se deja en la raíz del proyecto. No se sube al hosting. Para ver la web antes de tener todos los textos, «Rellenar lo que falta con ejemplos» (o `generar_desde_encargo` con `rellenar_ejemplos`) pone lorem ipsum donde falte; luego se cambia en `config/sitio.json`.
 
 También vale `ENCARGO.md`, una plantilla en Markdown que rellena el diseñador: datos del negocio, contacto, apariencia, listas generales y, por cada página, los componentes estándar marcados con `[x]` y sus datos. `python -m generador_php encargo > ENCARGO.md` la crea en blanco y `revisar-encargo` dice qué falta (lo que impide crear la web), qué conviene añadir y qué imágenes hay que entregar y dónde. Con todo completo, `/GeneradorWeb` crea la web a partir de él. Ejemplos rellenados: `ejemplos/encargo-panaderia.json` y `ejemplos/ENCARGO-panaderia.md` del repositorio. Si están los dos, manda `encargo.json`.
 

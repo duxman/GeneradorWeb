@@ -369,6 +369,8 @@ def leer_encargo_json(dato: Any) -> dict[str, Any]:
 
 def _leer(encargo: Any) -> dict[str, Any]:
     """Acepta el Markdown de ENCARGO.md, el texto de encargo.json o el JSON ya leído."""
+    if isinstance(encargo, dict) and "errores_de_formato" in encargo:  # ya leído (y quizá rellenado con ejemplos)
+        return encargo
     if isinstance(encargo, dict) or (isinstance(encargo, str) and encargo.lstrip().startswith("{")):
         return leer_encargo_json(encargo)
     return leer_encargo(encargo)
@@ -517,8 +519,13 @@ def buscar_encargo(destino: str) -> Path | None:
     return next((base / a for a in (ARCHIVO_JSON, ARCHIVO) if (base / a).is_file()), None)
 
 
-def generar_desde_encargo(destino: str, archivo: str | None = None, sobrescribir: bool = False) -> dict[str, Any]:
-    """Crea la web a partir del encargo (encargo.json o ENCARGO.md). Si falta algo, no crea nada y lo dice."""
+def generar_desde_encargo(destino: str, archivo: str | None = None, sobrescribir: bool = False,
+                          rellenar_ejemplos: bool = False) -> dict[str, Any]:
+    """Crea la web a partir del encargo (encargo.json o ENCARGO.md). Si falta algo, no crea nada y lo dice.
+
+    rellenar_ejemplos: en vez de pararse, pone texto de ejemplo (lorem ipsum) en lo que falte, para ver ya el
+    formato; la lista 'de_ejemplo' dice qué hay que cambiar luego en config/sitio.json."""
+    from .ejemplos import rellenar_encargo
     from .generador import generar_pagina
 
     base = Path(destino).expanduser()
@@ -528,11 +535,12 @@ def generar_desde_encargo(destino: str, archivo: str | None = None, sobrescribir
     ruta = (base / archivo) if not Path(archivo).is_absolute() else Path(archivo)
     if not ruta.is_file():
         raise ErrorEncargo(f"no existe {ruta}; crea el editor con crear_editor_encargo (o la plantilla con crear_plantilla_encargo)")
-    texto = ruta.read_text(encoding="utf-8")
-    rev = revisar_encargo(texto, str(base))
+    e = _leer(ruta.read_text(encoding="utf-8"))
+    de_ejemplo = rellenar_encargo(e) if rellenar_ejemplos else []
+    rev = revisar_encargo(e, str(base))
     if not rev["listo"]:
-        raise ErrorEncargo("Faltan datos para crear la web:\n- " + "\n- ".join(rev["faltan"]))
-    e = _leer(texto)
+        raise ErrorEncargo("Faltan datos para crear la web:\n- " + "\n- ".join(rev["faltan"]) +
+                           ("" if rellenar_ejemplos else "\n(o créala con rellenar_ejemplos=true para verla ya con texto de ejemplo)"))
     paginas = sorted(e["paginas"], key=lambda p: p["nombre"] != "index")
     resultados = []
     for i, p in enumerate(paginas):
@@ -548,4 +556,5 @@ def generar_desde_encargo(destino: str, archivo: str | None = None, sobrescribir
         cfg["apariencia"]["modo"] = modo
         f.write_text(json.dumps(cfg, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return {"paginas": [r["pagina"] for r in resultados], "config": resultados[0]["config"],
-            "seo": resultados[-1]["seo"], "conviene": rev["conviene"], "imagenes_a_entregar": rev["imagenes_a_entregar"]}
+            "seo": resultados[-1]["seo"], "conviene": rev["conviene"], "imagenes_a_entregar": rev["imagenes_a_entregar"],
+            "de_ejemplo": de_ejemplo}

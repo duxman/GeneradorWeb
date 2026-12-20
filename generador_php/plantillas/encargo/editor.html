@@ -98,6 +98,7 @@ ul.problemas a{color:inherit}
   <div class="barra">
     <h1>Encargo de web</h1>
     <button class="estado" id="estado" type="button"></button>
+    <button class="btn" type="button" id="ejemplos" title="Pone texto de ejemplo (lorem ipsum) donde falte, para ver el formato. Luego se cambia por el real.">Rellenar lo que falta con ejemplos</button>
     <button class="btn" type="button" id="importar">Abrir encargo…</button>
     <button class="btn pri" type="button" id="exportar">Descargar encargo.json</button>
     <input class="oculto" type="file" id="archivo" accept="application/json,.json">
@@ -131,7 +132,9 @@ function campo(nombre,esq,obj,req,alCambiar,etiqueta){
   const caja=h("label",{class:"campo"+(falta?" falta":"")},h("span",{},etiqueta||nombre.replace(/_/g," "),req?h("span",{class:"req"}," *"):null));
   const cambiar=v=>{if(vacioV(v))delete obj[nombre];else obj[nombre]=v;guardar();alCambiar&&alCambiar();};
   const t=esq.type;
-  if(esq.enum){const sel=h("div",{class:"seg",role:"group"});
+  if(esq["x-etiquetas"]){const et=esq["x-etiquetas"];const sel=h("select",{on:{change:e=>cambiar(e.target.value)}},h("option",{value:""},"— Elige —"),
+      ...Object.entries(et).sort((x,y)=>x[1].localeCompare(y[1],"es")).map(([v,t])=>h("option",{value:v,selected:obj[nombre]===v},t)));caja.append(sel);}
+  else if(esq.enum){const sel=h("div",{class:"seg",role:"group"});
     for(const op of esq.enum){const b=h("button",{type:"button","aria-pressed":String(obj[nombre]===op),on:{click:()=>{cambiar(obj[nombre]===op?"":op);redibujar();}}},op);sel.append(b);}
     caja.append(sel);}
   else if(t==="boolean"){const c=h("input",{type:"checkbox",on:{change:e=>cambiar(e.target.checked?true:"")}});c.checked=!!obj[nombre];
@@ -192,7 +195,7 @@ function revisar(){const faltan=[],conviene=[];const s=E.sitio;
       for(const[k,sub]of Object.entries(esq.properties||{}))faltasEsquema(sub,d[k],`${k}.`,out);
       if(out.length)faltan.push(["paginas",`Página ${p.nombre} › ${c.tipo}: falta ${out.join(", ")}`+((c.tipo==="noticias"||c.tipo==="galeria")?" (o rellena la lista general)":""),pi,ci]);});});
   if(!s.url)conviene.push(["negocio","Negocio: dirección pública de la web (url)"]);
-  if((s.tipo||"Organization")==="Organization"&&E.contacto.direccion)conviene.push(["negocio","Negocio: con local físico, mejor tipo LocalBusiness o uno concreto (SEO local)"]);
+  if((s.tipo||"Organization")==="Organization"&&E.contacto.direccion)conviene.push(["negocio","Negocio: con local físico, elige qué tipo de negocio es (ayuda a salir en Google Maps)"]);
   if(!E.contacto.telefono&&!E.contacto.correo)conviene.push(["contacto","Contacto: teléfono o correo"]);
   const imgs=new Set();const buscar=(v)=>{if(Array.isArray(v))v.forEach(buscar);else if(v&&typeof v==="object")for(const[k,x]of Object.entries(v)){if(/^(imagen|src|logo|imagen_social|favicon|grande)$/.test(k)&&typeof x==="string"&&x&&!/^https?:/.test(x))imgs.add("public/"+x.replace(/^public\//,""));else buscar(x);}};
   buscar([E.sitio,E.noticias,E.galeria,E.paginas.map(p=>p.componentes.map(c=>c.datos))]);
@@ -210,7 +213,7 @@ function siguiente(){const i=PASOS.findIndex(p=>p[0]===paso);return h("div",{cla
 
 const VISTAS={
 negocio(){const esq=D.bloques.sitio;const req=new Set(["nombre","descripcion"]);const c=h("div",{class:"tarjeta dos"});
-  for(const[k,s]of Object.entries(esq.properties))c.append(campo(k,s,E.sitio,req.has(k),null,{nombre:"Nombre del negocio",titulo:"Título",descripcion:"Descripción del proyecto",url:"Dirección pública (https://…)",tipo:"Tipo de negocio",imagen_social:"Imagen para redes",rango_precios:"Rango de precios"}[k]));
+  for(const[k,s]of Object.entries(esq.properties))c.append(campo(k,s,E.sitio,req.has(k),null,{nombre:"Nombre del negocio",titulo:"Título",descripcion:"Descripción del proyecto",url:"Dirección pública (https://…)",tipo:"¿Qué tipo de negocio es?",imagen_social:"Imagen para redes",rango_precios:"Rango de precios"}[k]));
   return h("section",{},h("h2",{},"Negocio"),h("p",{class:"sub"},"Lo básico: nombre, de qué va y dónde estará la web."),c,siguiente());},
 contacto(){const esq=D.bloques.contacto;const c=h("div",{class:"tarjeta dos"});
   for(const[k,s]of Object.entries(esq.properties))c.append(campo(k,s,E.contacto,false));
@@ -260,10 +263,48 @@ revisar(){const r=revisar();const enlace=f=>h("a",{href:"#",on:{click:e=>{e.prev
       h("div",{class:"tarjeta"},h("h3",{},`Falta (${r.faltan.length})`),r.faltan.length?h("ul",{class:"problemas"},...r.faltan.map(f=>h("li",{},enlace(f)))):h("p",{},"Nada. ✓")),
       h("div",{class:"tarjeta"},h("h3",{},`Conviene (${r.conviene.length})`),r.conviene.length?h("ul",{class:"problemas"},...r.conviene.map(f=>h("li",{},enlace(f)))):h("p",{},"Nada.")),
       h("div",{class:"tarjeta"},h("h3",{},`Imágenes a entregar (${r.imagenes.length})`),r.imagenes.length?h("ul",{class:"problemas"},...r.imagenes.map(x=>h("li",{},h("code",{},x)))):h("p",{},"Ninguna indicada; se pondrán de ejemplo."))),
+    r.faltan.length?h("div",{class:"tarjeta",style:"margin-top:12px"},h("p",{style:"margin:0 0 8px"},"¿Quieres ver ya cómo queda? Rellena lo que falta con texto de ejemplo (lorem ipsum) y cámbialo luego por el real."),
+      h("button",{type:"button",class:"btn",on:{click:rellenarEjemplos}},"Rellenar lo que falta con ejemplos")):null,
     h("div",{class:"pie-acc"},h("button",{type:"button",class:"btn pri",on:{click:exportar}},"Descargar encargo.json"),
       h("button",{type:"button",class:"btn",on:{click:copiar}},"Copiar al portapapeles"),
       h("button",{type:"button",class:"btn x",on:{click:()=>{if(confirm("¿Empezar un encargo en blanco? Se pierde lo que no hayas descargado.")){E=vacio();guardar();ir("negocio");}}}},"Empezar de nuevo")));}
 };
+
+// ---------- rellenar lo que falta con ejemplos (misma regla que generador_php/ejemplos.py) ----------
+const LOREM="lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod tempor incididunt ut labore et dolore magna aliqua enim ad minim veniam quis nostrud exercitation ullamco laboris nisi aliquip ex ea commodo consequat duis aute irure in reprehenderit voluptate velit esse cillum fugiat nulla pariatur excepteur sint occaecat cupidatat non proident sunt culpa qui officia deserunt mollit anim id est laborum".split(" ");
+const CORTOS_EJ=new Set(["titulo","nombre","categoria","cargo","pregunta"]),LARGOS_EJ=new Set(["texto","resumen","intro","descripcion","respuesta","entradilla","detalle","nota"]);
+const NO_INVENTAR=new Set(["imagen","src","grande","logo","foto","alt","url","correo","telefono","direccion","icono","schema","variante","pie_imagen","mensaje_ok","texto_vacia"]);
+function Lorem(){let n=7;const sig=()=>(n=(n*1103515245+12345)%2147483648,Math.floor(n/256));const num=(a,b)=>a+sig()%(b-a+1);
+  const pal=(a,b)=>Array.from({length:num(a,b)},()=>LOREM[sig()%LOREM.length]);const cap=t=>t[0].toUpperCase()+t.slice(1);
+  const frase=(a=8,b=16)=>cap(pal(a,b).join(" "))+".";
+  return {num,titulo:()=>cap(pal(2,4).join(" ")),frase,parrafo:()=>Array.from({length:2+sig()%2},()=>frase()).join(" ")};}
+function ejTexto(k,esq,i,L){if(esq.enum)return esq.enum[0];
+  if(k==="fecha"||(esq.pattern&&esq.pattern.includes("\\d{4}")))return `2026-${String(12-i%12).padStart(2,"0")}-${String(L.num(1,28)).padStart(2,"0")}`;
+  if(esq.pattern)return `${k}_${i+1}`;if(k==="valor")return String(L.num(5,950));
+  if(LARGOS_EJ.has(k))return k==="texto"?L.frase(8,18):L.frase(10,22);return L.titulo();}
+function ejValor(k,esq,i,L){const t=esq.type;
+  if(t==="object")return ejElemento(esq,i,L);
+  if(t==="array")return Array.from({length:Math.max(esq.minItems||0,3)},(_,j)=>ejValor(k,esq.items||{},j,L));
+  if(t==="number"||t==="integer")return ["precio","precio_anterior"].includes(k)?L.num(9,149)+(t==="integer"?0:0.9):Math.max(esq.minimum??1,Math.min(esq.maximum??5,L.num(1,5)));
+  if(t==="boolean")return false;if(Array.isArray(t))return L.titulo();
+  return k==="parrafos"?L.parrafo():ejTexto(k,esq,i,L);}
+function ejElemento(esq,i,L){const req=new Set(esq.required||[]);const d={};
+  for(const[k,s]of Object.entries(esq.properties||{})){if(NO_INVENTAR.has(k)&&!req.has(k))continue;
+    if(req.has(k)||(s.type==="string"&&!s.enum&&(CORTOS_EJ.has(k)||LARGOS_EJ.has(k)||k==="fecha")))d[k]=ejValor(k,s,i,L);}
+  return d;}
+function ejDentro(esq,v,L,n){if(esq.type==="object"&&v&&typeof v==="object"&&!Array.isArray(v)){
+    for(const k of esq.required||[])if(vacioV(v[k])&&esq.properties&&esq.properties[k]){v[k]=ejValor(k,esq.properties[k],0,L);n.c++;}
+    for(const[k,s]of Object.entries(esq.properties||{}))if(!vacioV(v[k]))ejDentro(s,v[k],L,n);}
+  else if(esq.type==="array"&&Array.isArray(v))v.forEach(x=>ejDentro(esq.items||{},x,L,n));}
+function rellenarEjemplos(){const L=Lorem();const n={c:0};const s=E.sitio;
+  if(!s.nombre){s.nombre="Lorem Ipsum";n.c++;}if(!s.descripcion){s.descripcion=L.frase(12,20);n.c++;}
+  if(!E.apariencia.estilo){E.apariencia.estilo="base";n.c++;}if(!E.apariencia.gama){E.apariencia.gama="marino";n.c++;}
+  for(const p of E.paginas)for(const c of p.componentes){const esq=D.componentes[c.tipo].esquema;const d=c.datos;const g=datosConDefectos(c.tipo,d);
+    for(const k of [...(esq.required||[]),...("titulo" in (esq.properties||{})?["titulo"]:[])])if(vacioV(g[k])&&vacioV(d[k])){d[k]=ejValor(k,esq.properties[k],0,L);n.c++;}
+    if(c.tipo==="tabla"&&!vacioV(d.columnas)&&vacioV(d.filas)){d.filas=[0,1,2].map(()=>d.columnas.map(()=>L.titulo()));n.c++;}
+    if(c.tipo==="formulario"&&(d.campos||[]).some(x=>(x.nombre||"").startsWith("nombre_")))d.campos=[{nombre:"nombre",etiqueta:"Nombre",obligatorio:true},{nombre:"correo",etiqueta:"Correo",tipo:"email",obligatorio:true},{nombre:"mensaje",etiqueta:"Mensaje",tipo:"textarea"}];
+    for(const[k,sub]of Object.entries(esq.properties||{}))if(!vacioV(d[k]))ejDentro(sub,d[k],L,n);}
+  guardar();redibujar();toast(n.c?`Rellenados ${n.c} datos con texto de ejemplo`:"No faltaba nada");}
 
 // ---------- muestra real: una página generada pintada con el CSS de verdad ----------
 function docMuestra(estilo,gama,modo){const c=D.css;const g=D.gamas[gama]?gama:"marino";
@@ -312,6 +353,7 @@ document.getElementById("exportar").addEventListener("click",exportar);
 document.getElementById("importar").addEventListener("click",()=>document.getElementById("archivo").click());
 document.getElementById("archivo").addEventListener("change",e=>{const f=e.target.files[0];if(f)f.text().then(importar);e.target.value="";});
 document.getElementById("estado").addEventListener("click",()=>ir("revisar"));
+document.getElementById("ejemplos").addEventListener("click",rellenarEjemplos);
 redibujar();
 </script>
 </body>

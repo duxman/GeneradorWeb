@@ -36,7 +36,8 @@ INSTRUCCIONES = """Genera webs PHP para un servidor LAMP a partir de un contexto
 Todo lo configurable (datos del negocio, contacto, menú, redes, noticias, galería, estilo, gama y secciones) queda en
 config/sitio.json, fuera de public/: para cambiar la web solo se edita ese JSON (estándar en esquema_config).
 0. Si el proyecto tiene un encargo del diseñador (encargo.json del editor visual, o ENCARGO.md): revisar_encargo.
-   Si faltan datos, NO generes: di exactamente qué falta y qué imágenes hay que entregar. Si está listo, generar_desde_encargo.
+   Si faltan datos, NO generes: di exactamente qué falta y qué imágenes hay que entregar, y ofrece crearla ya con texto
+   de ejemplo (generar_desde_encargo con rellenar_ejemplos=true) para ver el formato. Si está listo, generar_desde_encargo.
    Si el usuario quiere que el diseñador lo rellene, crear_editor_encargo (página visual que se rellena con clics y
    descarga encargo.json); crear_plantilla_encargo solo si prefiere el Markdown.
    AL EMPEZAR sin encargo, antes de generar nada: llama a opciones_de_inicio y ENSEÑA al usuario los estilos, las gamas, las
@@ -254,12 +255,14 @@ def _revisar_encargo(destino: str, archivo: str = "") -> dict[str, Any]:
 
 
 @mcp.tool(name="generar_desde_encargo")
-def _generar_desde_encargo(destino: str, archivo: str = "", sobrescribir: bool = False) -> dict[str, Any]:
+def _generar_desde_encargo(destino: str, archivo: str = "", sobrescribir: bool = False,
+                           rellenar_ejemplos: bool = False) -> dict[str, Any]:
     """Crea la web (config/sitio.json y una página por página del encargo) a partir de encargo.json o ENCARGO.md,
-    si no falta nada."""
+    si no falta nada. Con rellenar_ejemplos=true, lo que falte se rellena con texto de ejemplo (lorem ipsum) para
+    ver ya el formato; 'de_ejemplo' dice qué datos son inventados y hay que cambiar."""
     try:
         _comprobar_raiz(destino)
-        return generar_desde_encargo(destino, archivo or None, sobrescribir)
+        return generar_desde_encargo(destino, archivo or None, sobrescribir, rellenar_ejemplos)
     except (ErrorEncargo, ErrorPagina) as err:
         raise ToolError(str(err)) from err
 

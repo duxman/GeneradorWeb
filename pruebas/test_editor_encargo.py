@@ -82,6 +82,32 @@ class EncargoJson(unittest.TestCase):
         for trozo in ("nombre", "descripcion", "estilo", "gama", "index", "inventado"):
             self.assertIn(trozo, texto)
 
+    def test_rellenar_con_ejemplos(self):
+        todos = ["cabecera", "portada", "tarjetas", "noticias", "cifras", "faq", "formulario", "tabla", "presupuesto",
+                 "productos", "pasos", "testimonios", "galeria", "logos", "categorias", "texto", "articulo", "llamada",
+                 "banner", "contacto", "pie"]
+        with tempfile.TemporaryDirectory() as t:
+            (Path(t) / "encargo.json").write_text(json.dumps({"version": 1, "sitio": {}, "paginas": [
+                {"nombre": "index", "componentes": [{"tipo": x} for x in todos]}]}), encoding="utf-8")
+            with self.assertRaises(ErrorEncargo) as err:
+                generar_desde_encargo(t)
+            self.assertIn("rellenar_ejemplos", str(err.exception))
+            r = generar_desde_encargo(t, rellenar_ejemplos=True)
+            self.assertIn("Negocio › nombre", r["de_ejemplo"])
+            self.assertTrue(any("tarjetas › elementos" in x for x in r["de_ejemplo"]))
+            php = subprocess.run(["php", "index.php"], cwd=f"{t}/public", capture_output=True, text=True)
+            self.assertEqual(php.returncode, 0, php.stderr)
+            self.assertIn("Lorem Ipsum", php.stdout)
+
+    def test_no_pisa_lo_del_disenador(self):
+        e = json.loads(EJEMPLO.read_text(encoding="utf-8"))
+        from generador_php.ejemplos import rellenar_encargo
+        from generador_php.encargo import leer_encargo_json
+        leido = leer_encargo_json(e)
+        antes = json.dumps(leido, sort_keys=True)
+        self.assertEqual(rellenar_encargo(leido), [])
+        self.assertEqual(json.dumps(leido, sort_keys=True), antes)
+
     def test_json_roto(self):
         self.assertIn("no es JSON válido", revisar_encargo("{ roto")["faltan"][0])
 

@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Any
 
 from .componentes import CATALOGO
-from .config import BLOQUES, TIPOS_NEGOCIO
+from .config import BLOQUES, TIPOS_NEGOCIO, TIPOS_NEGOCIO_ES
 from .imagenes import svg
 from .recetas import ESTILOS, GAMAS
 
@@ -50,7 +50,9 @@ def datos_editor() -> dict[str, Any]:
                          "imagenes": ["data:image/svg+xml," + quote(svg("paisaje", n, css_gamas[nombre]), safe=" =:/;,'()-.")
                                       for n in range(1, 7)]}
     sitio = json.loads(json.dumps(BLOQUES["sitio"]))
-    sitio["properties"]["tipo"] = {**sitio["properties"].get("tipo", {}), "type": "string", "enum": TIPOS_NEGOCIO}
+    sitio["properties"]["tipo"] = {"type": "string", "enum": TIPOS_NEGOCIO, "x-etiquetas": TIPOS_NEGOCIO_ES,
+                                   "description": "No cambia el aspecto de la web: le dice a Google qué clase de negocio es, "
+                                                  "para salir en búsquedas locales y en Google Maps."}
     return {
         "componentes": {k: {"descripcion": v["descripcion"], "variantes": v["variantes"] or {}, "esquema": v["esquema"]}
                         for k, v in CATALOGO.items()},

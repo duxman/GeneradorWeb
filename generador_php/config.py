@@ -21,6 +21,21 @@ TIPOS_NEGOCIO = ["Organization", "LocalBusiness", "Store", "OnlineStore", "Resta
                  "ProfessionalService", "AccountingService", "LegalService", "HomeAndConstructionBusiness",
                  "FoodEstablishment", "NewsMediaOrganization", "EducationalOrganization", "MedicalBusiness",
                  "LodgingBusiness", "SportsActivityLocation", "AutomotiveBusiness", "TravelAgency"]
+# Lo que ve el diseñador en el editor: el tipo solo sirve a los buscadores (schema.org), no cambia el aspecto.
+TIPOS_NEGOCIO_ES = {
+    "Organization": "Empresa u organización sin local al público", "LocalBusiness": "Negocio local (otro)",
+    "Store": "Tienda física", "OnlineStore": "Tienda online", "Restaurant": "Restaurante", "Bakery": "Panadería o pastelería",
+    "CafeOrCoffeeShop": "Cafetería", "BeautySalon": "Centro de estética", "HairSalon": "Peluquería",
+    "BookStore": "Librería", "JewelryStore": "Joyería", "ToyStore": "Juguetería", "HardwareStore": "Ferretería",
+    "ClothingStore": "Tienda de ropa", "ProfessionalService": "Servicios profesionales",
+    "AccountingService": "Asesoría o gestoría", "LegalService": "Abogados", "HomeAndConstructionBusiness": "Reformas y construcción",
+    "FoodEstablishment": "Comida y bebida (otro)", "NewsMediaOrganization": "Medio de comunicación",
+    "EducationalOrganization": "Academia o centro educativo", "MedicalBusiness": "Clínica o consulta médica",
+    "LodgingBusiness": "Alojamiento (hotel, casa rural)", "SportsActivityLocation": "Gimnasio o centro deportivo",
+    "AutomotiveBusiness": "Taller o concesionario", "TravelAgency": "Agencia de viajes",
+}
+assert set(TIPOS_NEGOCIO_ES) == set(TIPOS_NEGOCIO)
+
 NOMBRE_PAGINA = re.compile(r"^[a-z0-9][a-z0-9-]{0,60}$")
 NOMBRE_CAMPO = re.compile(r"^[a-z][a-z0-9_]{0,40}$")
 
