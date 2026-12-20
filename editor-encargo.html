@@ -275,7 +275,8 @@ function revisar(){const faltan=[],conviene=[];autoImg=0;const s=E.sitio;
   if(!E.paginas.some(p=>p.nombre==="index"))faltan.push(["paginas","Tiene que haber una página index (portada)"]);
   E.paginas.forEach((p,pi)=>{if(!p.componentes.length)faltan.push(["paginas",`Página ${p.nombre}: añade componentes`,pi]);
     for(const k of ["titulo","descripcion","palabra_clave"])if(!p[k])conviene.push(["paginas",`Página ${p.nombre}: ${k.replace("_"," ")} (buscadores)`,pi]);
-    p.componentes.forEach((c,ci)=>{if(c.datos.generar!=null){if(!String(c.datos.generar).trim())faltan.push(["paginas",`Página ${p.nombre} › ${c.tipo}: describe qué quieres en esta sección`,pi,ci]);return;}
+    // como revisar_encargo: sin nombre y descripción no se revisan los componentes (muchos se rellenan con ellos)
+    if(s.nombre&&s.descripcion)p.componentes.forEach((c,ci)=>{if(c.datos.generar!=null){if(!String(c.datos.generar).trim())faltan.push(["paginas",`Página ${p.nombre} › ${c.tipo}: describe qué quieres en esta sección`,pi,ci]);return;}
       const esq=D.componentes[c.tipo].esquema;const out=[];const d=conEjemplos(c.tipo,datosConDefectos(c.tipo,c.datos));
       for(const r of esq.required||[])if(vacioV(d[r]))out.push(r);
       for(const[k,sub]of Object.entries(esq.properties||{}))faltasEsquema(sub,d[k],`${k}.`,out);

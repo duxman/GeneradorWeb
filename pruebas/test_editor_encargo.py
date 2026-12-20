@@ -151,6 +151,37 @@ def _hay_playwright() -> bool:
 
 class EditorEnNavegador(unittest.TestCase):
     @unittest.skipUnless(_hay_playwright(), "sin node o playwright")
+    def test_falta_lo_mismo_que_en_python(self):
+        """El editor y revisar_encargo cuentan lo mismo como «falta» (los textos pueden ser distintos)."""
+        import copy
+        from generador_php.encargo_visual import ENCARGO_VACIO
+        casos = {n: json.loads((RAIZ / f"ejemplos/{n}/encargo.json").read_text(encoding="utf-8"))
+                 for n in ("panaderia", "abogados", "electricistas", "jugueteria", "taller")}
+        casos["vacio"] = ENCARGO_VACIO
+        e = copy.deepcopy(casos["panaderia"])
+        e["sitio"].pop("nombre")
+        e["apariencia"].pop("gama")
+        casos["sin_nombre_ni_gama"] = e
+        e = copy.deepcopy(casos["abogados"])
+        e["contacto"], e["noticias"] = {}, []
+        casos["sin_contacto_ni_noticias"] = e
+        with tempfile.TemporaryDirectory() as t:
+            (Path(t) / "casos.json").write_text(json.dumps(casos, ensure_ascii=False), encoding="utf-8")
+            codigo = (
+                "const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage();"
+                f"await p.goto({json.dumps((RAIZ / 'editor-encargo.html').as_uri())});"
+                f"const c=JSON.parse(require('fs').readFileSync({json.dumps(str(Path(t) / 'casos.json'))},'utf8'));const out={{}};"
+                "for(const k in c){out[k]=await p.evaluate(x=>{E=desdeEncargo(x);return revisar().faltan.map(f=>f[1]);},c[k]);}"
+                "console.log(JSON.stringify(out));await b.close();})();")
+            r = subprocess.run(["node", "-e", codigo], capture_output=True, text=True, cwd=RAIZ)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        js = json.loads(r.stdout)
+        for nombre, enc in casos.items():
+            with self.subTest(nombre):
+                py = revisar_encargo(enc)["faltan"]
+                self.assertEqual(len(js[nombre]), len(py), f"editor: {js[nombre]}\nPython: {py}")
+
+    @unittest.skipUnless(_hay_playwright(), "sin node o playwright")
     def test_modos_de_imagen_y_articulos(self):
         with tempfile.TemporaryDirectory() as t:
             crear_editor(t)
