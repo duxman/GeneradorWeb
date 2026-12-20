@@ -61,6 +61,28 @@ class PruebasInstalador(unittest.TestCase):
         toml = tomllib.loads((self.home / ".codex/config.toml").read_text())
         self.assertEqual(toml["mcp_servers"]["GeneradorWeb"]["env"]["OPENROUTER_API_KEY"], "sk-or-prueba")
 
+    def test_asistente_ia_guiado(self) -> None:
+        from unittest import mock
+        # sí · OpenRouter · clave vacía y luego rara → usarla · otro modelo · no probar
+        respuestas = iter(["1", "1", "2", "5", "mi/modelo", "2"])
+        claves = iter(["", "clave-rara"])
+        ins = instalar_global.Instalador(self.home, False, False)
+        with mock.patch("builtins.print"):
+            env = instalar_global.asistente_ia(ins, preguntar=lambda _: next(respuestas), secreto=lambda _: next(claves))
+        self.assertEqual(env, {"OPENROUTER_API_KEY": "clave-rara", "GENERADORWEB_IMAGENES": "openrouter",
+                               "GENERADORWEB_MODELO_IMAGEN": "mi/modelo"})
+        # instala con lo elegido y una reinstalación normal no lo pierde
+        with mock.patch.object(instalar_global, "asistente_ia", return_value=env), mock.patch("builtins.print"):
+            self.instalar("--configurar-ia")
+        with mock.patch("builtins.print"):
+            self.instalar()
+        guardado = json.loads((self.home / ".claude.json").read_text())["mcpServers"]["GeneradorWeb"]["env"]
+        self.assertEqual(guardado["OPENROUTER_API_KEY"], "clave-rara")
+        # «dejar la que tengo» devuelve None; «no» la quita
+        for eleccion, esperado in (("3", None), ("2", {})):
+            with mock.patch("builtins.print"):
+                self.assertEqual(instalar_global.asistente_ia(ins, preguntar=lambda _: eleccion, secreto=lambda _: ""), esperado)
+
     def test_desinstala_y_deja_lo_ajeno(self) -> None:
         self.instalar()
         desinstalar_global.main(["--home", str(self.home)])

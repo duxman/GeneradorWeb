@@ -57,9 +57,10 @@ def estado() -> dict[str, Any]:
     if p:
         return {"disponible": True, "proveedor": p["nombre"], "modelo": p["modelo"]}
     return {"disponible": False,
-            "como_activarlo": "Añade OPENAI_API_KEY, GEMINI_API_KEY u OPENROUTER_API_KEY al entorno del servidor MCP (en la configuración "
-                              "del cliente, sección env; o exporta la variable y ejecuta instalar_global.py --claves-ia) y reinícialo. Opcional: GENERADORWEB_IMAGENES=openai|gemini|openrouter y "
-                              "GENERADORWEB_MODELO_IMAGEN. Mientras tanto las imágenes siguen siendo las de ejemplo."}
+            "como_activarlo": "En la carpeta donde descargaste GeneradorWeb, ejecuta: python3 instalar_global.py "
+                              "--configurar-ia. Es un asistente paso a paso: eliges proveedor (OpenRouter recomendado), "
+                              "pegas la clave (no se ve en pantalla), eliges modelo y puedes probarla con una imagen. "
+                              "Después reinicia el cliente. Mientras tanto las imágenes siguen siendo las de ejemplo."}
 
 
 def _pedir(url: str, datos: bytes, cabeceras: dict[str, str]) -> dict[str, Any]:

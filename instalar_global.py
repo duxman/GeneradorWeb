@@ -10,6 +10,7 @@ Uso:
   python3 instalar_global.py --clientes claude,codex
   python3 instalar_global.py --sin-venv      usa este Python (necesita `pip install mcp`)
   python3 instalar_global.py --forzar        sobrescribe comandos que no son de GeneradorWeb
+  python3 instalar_global.py --configurar-ia  asistente paso a paso para crear imágenes con IA (clave y modelo)
   python3 instalar_global.py --claves-ia     copia OPENROUTER_API_KEY, OPENAI_API_KEY o GEMINI_API_KEY de tu entorno
                                              a la configuración MCP de cada cliente (para crear imágenes con IA)
 
@@ -19,6 +20,8 @@ Para quitarlo: python3 desinstalar_global.py
 from __future__ import annotations
 
 import argparse
+import getpass
+import importlib.util
 import json
 import os
 import platform
@@ -204,6 +207,111 @@ VARIABLES_IA = ("OPENROUTER_API_KEY", "OPENAI_API_KEY", "GEMINI_API_KEY", "GENER
                 "GENERADORWEB_MODELO_IMAGEN")
 
 
+IA_OPCIONES = [
+    # (proveedor, variable de la clave, cómo conseguirla, empieza por, modelos [(id, explicación)])
+    ("openrouter", "OPENROUTER_API_KEY", "https://openrouter.ai/settings/keys", "sk-or-", [
+        ("openai/gpt-image-2", "recomendado: el mejor valorado y de los más baratos (unos 0,006 $ por imagen)"),
+        ("sourceful/riverflow-v2.5-pro", "aún mejor en imágenes difíciles, unas 10 veces más caro (0,064 $)"),
+        ("google/gemini-3.1-flash-image", "bueno retocando fotos (0,067 $)"),
+        ("black-forest-labs/flux.2-pro", "fotos realistas a buen precio (0,03 $)")]),
+    ("openai", "OPENAI_API_KEY", "https://platform.openai.com/api-keys", "sk-", [
+        ("gpt-image-2.6-flare", "recomendado")]),
+    ("gemini", "GEMINI_API_KEY", "https://aistudio.google.com/apikey", "", [
+        ("gemini-3.1-flash-image", "recomendado")]),
+]
+
+
+def _cargar_ia():
+    spec = importlib.util.spec_from_file_location("generadorweb_ia", RAIZ_REPO / "generador_php/ia.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def env_ia_anterior(ins: Instalador) -> dict:
+    """Las variables de IA que ya tenía GeneradorWeb registradas, para no perderlas al reinstalar."""
+    for ruta, seccion in ((ins.home / ".claude.json", "mcpServers"), (ins.home / ".copilot/mcp-config.json", "mcpServers"),
+                          (carpeta_vscode(ins.home) / "mcp.json", "servers")):
+        try:
+            env = json.loads(ruta.read_text(encoding="utf-8"))[seccion][NOMBRE].get("env") or {}
+        except (OSError, ValueError, KeyError, TypeError, AttributeError):
+            continue
+        ia = {k: v for k, v in env.items() if k in VARIABLES_IA}
+        if ia:
+            return ia
+    return {}
+
+
+def asistente_ia(ins: Instalador, preguntar=input, secreto=getpass.getpass) -> dict | None:
+    """Pregunta paso a paso proveedor, clave (sin mostrarla) y modelo, y permite probarla con una imagen.
+    Devuelve las variables para el entorno del servidor MCP, {} para no usar IA o None para dejarlo como estaba."""
+    def elegir(texto: str, opciones: list[str], defecto: int = 1) -> int:
+        for i, o in enumerate(opciones, 1):
+            print(f"   {i}. {o}")
+        while True:
+            r = preguntar(f"{texto} [{defecto}]: ").strip() or str(defecto)
+            if r.isdigit() and 1 <= int(r) <= len(opciones):
+                return int(r)
+            print(f"   Escribe un número del 1 al {len(opciones)}.")
+
+    print("\n=== Imágenes con IA (paso 1 de 4) ===")
+    print("GeneradorWeb puede crear el banner, las fotos de noticias, galería y artículos, y retocar tus fotos.")
+    print("Cada imagen cuesta dinero en tu cuenta del proveedor; el asistente siempre te dirá cuántas son antes.")
+    anterior = env_ia_anterior(ins)
+    opciones = ["Sí, configurarla ahora", "No, usar imágenes de ejemplo"]
+    if anterior:
+        opciones.append("Dejar la que ya tengo (" + ", ".join(k for k in anterior if k.endswith("_KEY")) + ")")
+    r = elegir("¿Quieres crear imágenes con IA?", opciones, 3 if anterior else 1)
+    if r == 2:
+        return {}
+    if r == 3:
+        return None
+
+    print("\n=== Paso 2 de 4: proveedor ===")
+    n = elegir("¿Con qué cuenta?", ["OpenRouter (recomendado: muchos modelos con una sola clave)", "OpenAI", "Google Gemini"])
+    nombre, var, web, prefijo, modelos = IA_OPCIONES[n - 1]
+
+    print(f"\n=== Paso 3 de 4: clave de {nombre} ===")
+    print(f"Si no la tienes, créala en {web} (y añade saldo a la cuenta).")
+    print("Pégala aquí; no se verá en pantalla ni se guarda en ningún proyecto, solo en la configuración MCP de tus clientes.")
+    while True:
+        clave = secreto(f"{var}: ").strip()
+        if not clave:
+            print("   No has escrito nada. Pégala otra vez (o pulsa Ctrl+C para salir).")
+            continue
+        if prefijo and not clave.startswith(prefijo):
+            if elegir(f"   Las claves de {nombre} suelen empezar por {prefijo}. ¿Usarla igualmente?", ["No, la pego otra vez", "Sí"]) == 1:
+                continue
+        break
+
+    print("\n=== Paso 4 de 4: modelo ===")
+    m = elegir("¿Qué modelo?", [f"{mid}: {txt}" for mid, txt in modelos] + ["Otro (lo escribo yo)"])
+    modelo = modelos[m - 1][0] if m <= len(modelos) else (preguntar("Identificador del modelo: ").strip() or modelos[0][0])
+    env = {var: clave, "GENERADORWEB_IMAGENES": nombre, "GENERADORWEB_MODELO_IMAGEN": modelo}
+
+    if not ins.simular and elegir("\n¿Probarla ahora creando una imagen pequeña? (cuesta lo que una imagen)", ["Sí", "No"], 2) == 1:
+        ia = _cargar_ia()
+        destino = ins.base / "prueba-ia" / "prueba"
+        viejo = {k: os.environ.get(k) for k in VARIABLES_IA}
+        try:
+            for k in VARIABLES_IA:
+                os.environ.pop(k, None)
+            os.environ.update(env)
+            f = ia.crear_imagen("Una barra de pan recién hecha sobre una mesa de madera, luz de mañana", destino, "cuadrada")
+            print(f"   Funciona. Imagen de prueba en {f}")
+        except ia.ErrorIA as err:
+            print(f"   No ha funcionado: {err}")
+            if elegir("   ¿Guardarla igualmente?", ["No, salir sin cambiar nada", "Sí"]) == 1:
+                return None
+        finally:
+            for k, v in viejo.items():
+                if v is None:
+                    os.environ.pop(k, None)
+                else:
+                    os.environ[k] = v
+    return env
+
+
 def claves_ia(ins: Instalador) -> dict:
     """Las variables de IA que haya en el entorno de quien instala. Nunca se muestran ni se guardan en un proyecto."""
     env = {k: os.environ[k] for k in VARIABLES_IA if os.environ.get(k)}
@@ -261,6 +369,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--simular", action="store_true", help="no escribe nada, solo informa")
     p.add_argument("--forzar", action="store_true", help="sobrescribe comandos ajenos (con copia de seguridad)")
     p.add_argument("--sin-venv", action="store_true", help="usa este Python en vez de crear un entorno")
+    p.add_argument("--configurar-ia", action="store_true",
+                   help="asistente paso a paso para las imágenes con IA (también se ofrece al instalar)")
+    p.add_argument("--sin-preguntas", action="store_true", help="no pregunta nada (instalaciones automáticas)")
     p.add_argument("--claves-ia", action="store_true",
                    help="copia las claves de IA de imágenes de tu entorno a la configuración MCP de los clientes")
     a = p.parse_args(argv)
@@ -271,15 +382,32 @@ def main(argv: list[str] | None = None) -> int:
         p.error("clientes desconocidos: " + ", ".join(malos))
 
     ins = Instalador(a.home.expanduser().resolve(), a.simular, a.forzar)
-    python, env = instalar_codigo(ins, a.sin_venv)
+    ia_env = env_ia_anterior(ins)
     if a.claves_ia:
-        env = {**env, **claves_ia(ins)}
+        ia_env = {**ia_env, **claves_ia(ins)}
+    elif a.configurar_ia or (not a.sin_preguntas and not a.simular and sys.stdin.isatty()):
+        try:
+            nuevo = asistente_ia(ins)
+        except (KeyboardInterrupt, EOFError):
+            print("\nCancelado: las imágenes con IA se quedan como estaban.")
+            nuevo = None
+        if nuevo is not None:
+            ia_env = nuevo
+    python, env = instalar_codigo(ins, a.sin_venv)
+    env = {**env, **ia_env}
     instalar_clientes(ins, clientes, python, env)
 
     if not ins.simular:
         ins.base.mkdir(parents=True, exist_ok=True)
         (ins.base / "manifiesto.json").write_text(json.dumps(ins.manifiesto, ensure_ascii=False, indent=2),
                                                  encoding="utf-8")
+    if ia_env:
+        print(f"Imágenes con IA: {ia_env.get('GENERADORWEB_IMAGENES') or 'según la clave'}"
+              f"{' · ' + ia_env['GENERADORWEB_MODELO_IMAGEN'] if ia_env.get('GENERADORWEB_MODELO_IMAGEN') else ''}. "
+              "Para cambiarlo: python3 instalar_global.py --configurar-ia")
+    else:
+        print("Imágenes con IA: sin configurar (se usan imágenes de ejemplo). Para activarlas: "
+              "python3 instalar_global.py --configurar-ia")
     print(f"\n{NOMBRE} instalado. Reinicia el cliente y escribe /{NOMBRE} <de qué va la página>.")
     print("  Claude Code: /GeneradorWeb   ·   Copilot (VS Code): /GeneradorWeb   ·   "
           "Copilot CLI: /generadorweb   ·   Codex: $generadorweb o /prompts:GeneradorWeb")

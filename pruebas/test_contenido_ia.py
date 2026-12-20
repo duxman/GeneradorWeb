@@ -190,7 +190,7 @@ class ContenidoIA(unittest.TestCase):
             self.assertTrue(r["siguiente"])
             g = generar_imagenes(str(self.base))
             self.assertEqual(g["hechas"], [])
-            self.assertIn("OPENAI_API_KEY", g["errores"][0]["error"])
+            self.assertIn("--configurar-ia", g["errores"][0]["error"])
             with self.assertRaises(ErrorIA):
                 editar_imagen(str(self.base), "assets/img/galeria/" + next(
                     (self.base / "public/assets/img/galeria").glob("hogaza*")).name, "x")

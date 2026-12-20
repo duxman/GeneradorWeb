@@ -9,7 +9,7 @@ Sigue las reglas de PHP de [duxman/agentes](https://github.com/duxman/agentes) (
 ```
 git clone https://github.com/duxman/GeneradorWeb.git
 cd GeneradorWeb
-python3 instalar_global.py            # Python 3.10 o superior
+python3 instalar_global.py            # Python 3.10 o superior; al final pregunta, paso a paso, si quieres imágenes con IA
 ```
 
 Instala el servidor en `~/.generadorweb` (con su propio entorno virtual) y lo registra **para tu usuario**, así sirve en cualquier proyecto. Reinicia el cliente y escribe `/GeneradorWeb <de qué va la página>`.
@@ -52,7 +52,7 @@ En el editor, cada imagen tiene cuatro opciones: **Automática** (imagen de ejem
 
 Al crear la web, lo que hay que generar se marca con una imagen provisional y se apunta en `contenido-pendiente.json` (raíz del proyecto, no se sube). Después, `plan_de_contenido` dice qué queda: el asistente escribe los artículos con el formato de siempre, y `generar_imagenes` crea las imágenes y cambia las rutas provisionales en `config/sitio.json` y en los artículos. `editar_imagen` retoca cualquier imagen ya puesta (el original queda en `originales/`).
 
-Las imágenes necesitan una clave en el entorno del servidor MCP: `OPENAI_API_KEY` (modelo por defecto `gpt-image-2.6-flare`) `GEMINI_API_KEY` (`gemini-3.1-flash-image`) u `OPENROUTER_API_KEY` (`openai/gpt-image-2`: el mejor valorado en las comparativas de septiembre de 2026 y de los más baratos, y retoca fotos; vale cualquier modelo de imagen de OpenRouter, como `sourceful/riverflow-v2.5-pro` o `google/gemini-3.1-flash-image`). Opcionales: `GENERADORWEB_IMAGENES` (`openai`, `gemini` u `openrouter`, si hay varias) y `GENERADORWEB_MODELO_IMAGEN`. Lo más fácil: `export OPENROUTER_API_KEY=sk-or-...` (en Windows `set`) y `python3 instalar_global.py --claves-ia`, que la copia al bloque `env` del servidor en la configuración MCP de cada cliente (también se puede poner a mano ahí). La clave nunca se guarda en el proyecto. Cada imagen cuesta dinero: el asistente dice cuántas son y espera el visto bueno antes de crearlas. Sin clave, la web funciona con las imágenes de ejemplo.
+Las imágenes necesitan una clave en el entorno del servidor MCP: `OPENAI_API_KEY` (modelo por defecto `gpt-image-2.6-flare`) `GEMINI_API_KEY` (`gemini-3.1-flash-image`) u `OPENROUTER_API_KEY` (`openai/gpt-image-2`: el mejor valorado en las comparativas de septiembre de 2026 y de los más baratos, y retoca fotos; vale cualquier modelo de imagen de OpenRouter, como `sourceful/riverflow-v2.5-pro` o `google/gemini-3.1-flash-image`). Opcionales: `GENERADORWEB_IMAGENES` (`openai`, `gemini` u `openrouter`, si hay varias) y `GENERADORWEB_MODELO_IMAGEN`. Lo más fácil es el asistente guiado: `python3 instalar_global.py --configurar-ia` (también se ofrece al instalar). Pregunta paso a paso si quieres IA, el proveedor (OpenRouter recomendado), la clave (no se ve al pegarla), el modelo con su precio y si quieres probarla creando una imagen; luego la deja en el bloque `env` del servidor en la configuración MCP de cada cliente. Reinstalar no la borra. Sin preguntas: `export OPENROUTER_API_KEY=...` y `--claves-ia`. La clave nunca se guarda en el proyecto. Cada imagen cuesta dinero: el asistente dice cuántas son y espera el visto bueno antes de crearlas. Sin clave, la web funciona con las imágenes de ejemplo.
 
 ## Contenido: /GeneradorWebContenido
 
