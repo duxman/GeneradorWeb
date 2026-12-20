@@ -109,6 +109,21 @@ class PruebasSeo(unittest.TestCase):
         self.assertIn('class="ui-relieve--plano ui-sep--ninguno ui-mov--suave"', html)
         self.assertNotIn("ui-seccion--alt", html)
 
+    def test_mapa_en_contacto(self) -> None:
+        generar_pagina(CTX, [{"tipo": "contacto"}], str(self.base), nombre="contacto", titulo="Contacto")
+        html = php(self.base, "contacto.php")
+        self.assertIn('src="https://maps.google.com/maps?q=C%2F+Mayor+1%2C+Huesca&amp;z=16&amp;output=embed"', html)
+        self.assertIn("Cómo llegar", html)
+        cfg = json.loads((self.base / "config/sitio.json").read_text())
+        cfg["sitio"]["alcance"] = {"nivel": "local", "latitud": 42.14, "longitud": -0.41}
+        (self.base / "config/sitio.json").write_text(json.dumps(cfg, ensure_ascii=False))
+        html = php(self.base, "contacto.php")
+        self.assertIn("https://www.openstreetmap.org/export/embed.html?", html)
+        self.assertIn("marker=42.14000%2C-0.41000", html)
+        cfg["paginas"]["contacto"]["secciones"][0]["mapa"] = False
+        (self.base / "config/sitio.json").write_text(json.dumps(cfg, ensure_ascii=False))
+        self.assertNotIn("<iframe", php(self.base, "contacto.php"))
+
     def test_alcance_geografico(self) -> None:
         cfg = json.loads((self.base / "config/sitio.json").read_text())
         self.assertIn("sitio.alcance.nivel", " ".join(revisar_seo(cfg)))

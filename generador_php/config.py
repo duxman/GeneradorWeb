@@ -70,7 +70,7 @@ DEFECTOS: dict[str, tuple[str, ...]] = {
     "portada": ("titulo", "texto"),
     "noticias": ("elementos",),
     "galeria": ("imagenes",),
-    "contacto": ("direccion", "telefono", "correo", "horario", "imagen"),
+    "contacto": ("direccion", "localidad", "telefono", "correo", "horario", "imagen"),
     "pie": ("sitio", "texto", "contacto", "redes"),
 }
 
@@ -159,6 +159,10 @@ def aplicar_defectos(tipo: str, d: dict[str, Any], cfg: dict[str, Any]) -> dict[
     elif tipo == "contacto":
         for k in DEFECTOS["contacto"]:
             poner(k, contacto.get(k))
+        alcance = sitio.get("alcance") or {}
+        if _vacio(d, "latitud") and _vacio(d, "longitud"):
+            poner("latitud", alcance.get("latitud"))
+            poner("longitud", alcance.get("longitud"))
     elif tipo == "pie":
         poner("sitio", sitio.get("nombre"))
         poner("texto", f"© {sitio.get('nombre', '')}")

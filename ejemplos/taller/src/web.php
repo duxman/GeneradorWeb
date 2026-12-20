@@ -98,8 +98,13 @@ function con_datos_del_sitio(string $tipo, array $d, array $cfg): array
             }
             break;
         case 'contacto':
-            foreach (['direccion', 'telefono', 'correo', 'horario'] as $k) {
+            foreach (['direccion', 'localidad', 'telefono', 'correo', 'horario'] as $k) {
                 if ($vacio($k) && isset($contacto[$k])) { $d[$k] = $contacto[$k]; }
+            }
+            $alcance = bloque($sitio, 'alcance');
+            if ($vacio('latitud') && $vacio('longitud') && is_numeric($alcance['latitud'] ?? null) && is_numeric($alcance['longitud'] ?? null)) {
+                $d['latitud'] = $alcance['latitud'];
+                $d['longitud'] = $alcance['longitud'];
             }
             if ($vacio('imagen') && txt($contacto, 'imagen') !== '') { $d['imagen'] = $contacto['imagen']; }
             break;

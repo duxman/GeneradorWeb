@@ -14,7 +14,9 @@
     "alcance": {
       "nivel": "local",
       "zona": "Huesca",
-      "codigo_region": "ES-HU"
+      "codigo_region": "ES-HU",
+      "latitud": 42.1401,
+      "longitud": -0.4089
     }
   },
   "contacto": {

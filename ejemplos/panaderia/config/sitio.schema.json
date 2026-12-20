@@ -2001,11 +2001,24 @@
                       "direccion": {
                         "type": "string"
                       },
+                      "localidad": {
+                        "type": "string"
+                      },
                       "telefono": {
                         "type": "string"
                       },
                       "correo": {
                         "type": "string"
+                      },
+                      "mapa": {
+                        "type": "boolean",
+                        "description": "mapa y botón «Cómo llegar» (por defecto, sí si hay dirección); con latitud y longitud usa OpenStreetMap, si no, Google Maps"
+                      },
+                      "latitud": {
+                        "type": "number"
+                      },
+                      "longitud": {
+                        "type": "number"
                       },
                       "horario": {
                         "type": "array",
@@ -2057,7 +2070,7 @@
                       "tipo"
                     ],
                     "additionalProperties": false,
-                    "description": "Datos del negocio: dirección, teléfono, correo, horario e imagen del local."
+                    "description": "Datos del negocio: dirección, teléfono, correo, horario, mapa con «Cómo llegar» e imagen del local."
                   }
                 },
                 {

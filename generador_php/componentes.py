@@ -193,9 +193,12 @@ CATALOGO: dict[str, dict[str, Any]] = {
                                                          ["titulo"]), 2)}, ["elementos"]),
     },
     "contacto": {
-        "descripcion": "Datos del negocio: dirección, teléfono, correo, horario e imagen del local.",
+        "descripcion": "Datos del negocio: dirección, teléfono, correo, horario, mapa con «Cómo llegar» e imagen del local.",
         "variantes": {},
-        "esquema": OBJ({**CABEZA, "direccion": T(), "telefono": T(), "correo": T(),
+        "esquema": OBJ({**CABEZA, "direccion": T(), "localidad": T(), "telefono": T(), "correo": T(),
+                        "mapa": {"type": "boolean", "description": "mapa y botón «Cómo llegar» (por defecto, sí si hay "
+                                 "dirección); con latitud y longitud usa OpenStreetMap, si no, Google Maps"},
+                        "latitud": {"type": "number"}, "longitud": {"type": "number"},
                         "horario": LISTA(OBJ({"dias": T(), "horas": T(),
                                               "schema": T("para buscadores, p. ej. Mo-Fr 09:00-14:00")}, ["dias", "horas"])),
                         "imagen": IMAGEN, "alt": T(), "boton": ENLACE}),

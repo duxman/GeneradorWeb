@@ -334,6 +334,10 @@ a:hover { color: var(--c-primario-hover); }
 .ui-horario dt { font-weight: 600; }
 .ui-horario dd { margin: 0; color: var(--c-texto-suave); }
 .ui-contacto__imagen { border-radius: var(--r-lg); width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.ui-contacto__acciones { display: flex; flex-wrap: wrap; gap: var(--e3); }
+.ui-contacto__visual { display: grid; gap: var(--e4); }
+.ui-contacto__visual:has(.ui-mapa) .ui-contacto__imagen { aspect-ratio: 16 / 7; }
+.ui-mapa { display: block; width: 100%; aspect-ratio: 4 / 3; min-height: 280px; border: 1px solid var(--c-borde); border-radius: var(--r-lg); background: var(--c-superficie-alt); }
 
 /* ---------- Logos ---------- */
 .ui-logos__titulo { text-align: center; color: var(--c-texto-suave); font-size: var(--t-sm); margin-bottom: var(--e4); }
@@ -400,7 +404,7 @@ a:hover { color: var(--c-primario-hover); }
 @keyframes ui-entra { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
 @keyframes ui-aparece { from { opacity: 0; transform: scale(.97); } to { opacity: 1; transform: none; } }
 @keyframes ui-cabecera-sombra { to { box-shadow: var(--sombra-1); } }
-@media (prefers-reduced-motion: no-preference) {
+@media screen and (prefers-reduced-motion: no-preference) {
   .ui-mov--suave .ui-portada__texto > * { animation: ui-entra 700ms cubic-bezier(.2, .7, .2, 1) both; }
   .ui-mov--suave .ui-portada__texto > :nth-child(2) { animation-delay: 90ms; }
   .ui-mov--suave .ui-portada__texto > :nth-child(3) { animation-delay: 180ms; }

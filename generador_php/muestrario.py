@@ -110,7 +110,7 @@ def crear_muestrario(salida: str, miniaturas: bool = False, extra: str = "") -> 
             for p in PROPUESTAS:
                 png = Path(tempfile.mktemp(suffix=".png"))
                 subprocess.run(["google-chrome", "--headless=new", "--no-sandbox", "--disable-gpu", "--hide-scrollbars",
-                                "--window-size=1200,1500", f"--screenshot={png}", f"http://127.0.0.1:8799/{p['id']}.html"],
+                                "--window-size=1200,1500", "--force-prefers-reduced-motion", f"--screenshot={png}", f"http://127.0.0.1:8799/{p['id']}.html"],
                                capture_output=True, timeout=60)
                 from PIL import Image
                 Image.open(png).convert("RGB").resize((480, 600)).save(out / "img" / f"{p['id']}.jpg", quality=82)
